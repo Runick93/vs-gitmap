@@ -23,6 +23,16 @@ El producto es una extensión de VS Code de solo lectura que dibuja el mapa hori
 
 En todo el documento, `Ctrl` equivale a `Cmd` en macOS y todos los atajos son reasignables.
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: ¿Qué debe mostrar la vista "Cambios del commit" cuando el editor activo deja de ser un mapa (por ejemplo, tras abrir un diff)? → A: Mantiene el commit seleccionado del último mapa que estuvo activo, aunque el editor activo sea un diff u otro archivo.
+- Q: ¿Qué fecha y hora se muestra en la franja del commit? → A: La de quien aplicó el commit (committer), no la de autoría.
+- Q: ¿En cuánto tiempo máximo debe reflejarse un cambio externo en un mapa a la vista? → A: Hasta 1 segundo tras terminar el cambio.
+- Q: ¿Qué pasa con el mapa abierto de un repositorio al usar "Quitar de la lista"? → A: Se cierra junto con la entrada de la lista.
+- Q: ¿Los repositorios agregados manualmente se guardan para toda la instalación o por workspace? → A: Globales: la lista de agregados es la misma en todas las ventanas y workspaces.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Abrir un repositorio local y ver su mapa (Priority: P1)
@@ -158,7 +168,7 @@ La persona ve en una vista los repositorios del workspace y los que agregó, abr
 1. **Given** un workspace con dos carpetas raíz que son repositorios, **When** abre la vista "Repositorios", **Then** ve ambos sin pulsar "Abrir carpeta" y al activar uno se abre su mapa. (AC-10)
 2. **Given** dos repositorios en `C:\Trabajo\app` y `C:\Personal\app`, **When** mira la lista, **Then** ambos muestran `app` y la ruta completa aparece al pasar el cursor. (AC-11)
 3. **Given** dos mapas A y B, **When** hace zoom y paneo en A, cambia a B y vuelve a A, **Then** A conserva paneo, zoom y commit seleccionado. (AC-12)
-4. **Given** 3 mapas abiertos, **When** cierra uno con su pestaña, **Then** quedan 2; con "Cerrar todos los mapas" se cierran todos y los repositorios siguen en la lista; y al quitar de la lista el último agregado sin repositorios en el workspace, aparece el estado vacío. (AC-13)
+4. **Given** 3 mapas abiertos, **When** cierra uno con su pestaña, **Then** quedan 2; con "Cerrar todos los mapas" se cierran todos y los repositorios siguen en la lista; y al quitar de la lista un repositorio agregado se cierra también su mapa si estaba abierto; y al quitar el último agregado sin repositorios en el workspace, aparece el estado vacío. (AC-13)
 5. **Given** 3 mapas abiertos con el segundo activo y un repositorio agregado manualmente, **When** reinicia VS Code, **Then** se restauran los 3 con el segundo activo, con su zoom y selección, el repositorio agregado sigue en la lista y no se creó ningún archivo dentro de los repositorios. (AC-14)
 6. **Given** 2 mapas guardados, **When** se elimina una carpeta del disco y reinicia VS Code, **Then** el mapa faltante muestra "No Data" y el otro carga normalmente. (AC-15)
 
@@ -174,7 +184,7 @@ Cuando el historial o las referencias cambian desde la terminal u otra herramien
 
 **Acceptance Scenarios**:
 
-1. **Given** un mapa abierto, **When** crea un commit o cambia de rama desde una terminal externa, **Then** el mapa se actualiza solo; y si estaba en una pestaña oculta, se actualiza al volver a mostrarse. (AC-27)
+1. **Given** un mapa abierto, **When** crea un commit o cambia de rama desde una terminal externa, **Then** el mapa se actualiza solo, dentro de 1 segundo desde que termina el cambio; y si estaba en una pestaña oculta, se actualiza al volver a mostrarse. (AC-27)
 2. **Given** un mapa activo, **When** pulsa "Refrescar" o ejecuta `GitMap: Refrescar`, **Then** se relee el repositorio y se actualiza el mapa. (AC-28)
 3. **Given** un mapa con zoom, paneo y selección, **When** el repositorio cambia externamente, **Then** el mapa se actualiza, conserva el zoom y centra la vista en `HEAD`. (AC-70)
 
@@ -264,7 +274,7 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 - **FR-004** (RF-04): El sistema DEBE validar que la carpeta elegida sea la raíz de un repositorio, es decir, que contenga directamente `.git` (directorio o, en *worktrees* y submódulos, archivo); si no, DEBE rechazarla con un mensaje claro y sin agregar nada a la lista ni abrir mapa, aunque una carpeta padre sea un repositorio.
 - **FR-005** (RF-05): Si el repositorio ya está en la lista o tiene un mapa abierto (rutas normalizadas, sin distinguir mayúsculas y minúsculas en Windows y macOS, sin barras finales y resolviendo enlaces simbólicos), el sistema NO DEBE duplicarlo y DEBE enfocar el mapa existente o abrirlo si solo estaba en la lista.
 - **FR-006** (RF-06): Con un repositorio sin commits, dañado o ilegible, el sistema DEBE abrir el mapa con "No Data" y una explicación breve sin fallar; si `git` no se encuentra, DEBE indicarlo y ofrecer abrir el ajuste de ruta de `git`; las referencias `reftable` DEBEN admitirse solo si el `git` instalado las soporta (2.45 o superior) y, si no, mostrar "No Data" con explicación.
-- **FR-007** (RF-07): La vista "Repositorios" DEBE listar, en una lista vertical desplazable, (a) automáticamente los repositorios de las carpetas del workspace y los que la extensión Git integrada detecte en él, y (b) los agregados con "Abrir carpeta", que se recuerdan entre sesiones; cada uno con el nombre de su carpeta y su ruta completa al pasar el cursor, la cantidad de repositorios en la insignia de la vista, apertura del mapa al activarlo y la acción "Quitar de la lista" solo para los agregados manualmente.
+- **FR-007** (RF-07): La vista "Repositorios" DEBE listar, en una lista vertical desplazable, (a) automáticamente los repositorios de las carpetas del workspace y los que la extensión Git integrada detecte en él, y (b) los agregados con "Abrir carpeta", que se recuerdan entre sesiones y son los mismos en todas las ventanas y workspaces; cada uno con el nombre de su carpeta y su ruta completa al pasar el cursor, la cantidad de repositorios en la insignia de la vista, apertura del mapa al activarlo y la acción "Quitar de la lista" solo para los agregados manualmente, que además cierra el mapa de ese repositorio si estaba abierto.
 - **FR-008** (RF-08): El sistema DEBE abrir el mapa de cada repositorio en un editor propio titulado "GitMap · <nombre>", con la ruta completa en su descripción emergente, un único mapa por repositorio y sin límite fijo de mapas abiertos.
 - **FR-009** (RF-09): El sistema DEBE conservar, al alternar entre pestañas o grupos de editores, el paneo, el zoom, el commit seleccionado, las ramas ocultas y el texto de búsqueda de cada mapa, salvo que el mapa se actualice; en ese caso conserva el zoom y centra la vista en `HEAD` o en el commit más reciente.
 - **FR-010** (RF-10): El sistema DEBE permitir cerrar cada mapa con el cierre normal de pestañas y ofrecer el comando y botón "Cerrar todos" (`GitMap: Cerrar todos los mapas`); cerrar un mapa NO DEBE quitar el repositorio de la lista; sin repositorios en la lista DEBE volver el estado vacío (FR-002).
@@ -285,7 +295,7 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
   - El color reservado a las integraciones (FR-016) NO DEBE usarse en ninguna rama ni carril, y cada color DEBE tener variantes para tema claro, oscuro y de alto contraste que se distingan y lean sobre el fondo del editor.
 - **FR-016** (RF-16): El sistema DEBE representar cada commit como un nodo conectado a sus padres con aristas visibles y cambios de carril en curva suave; en los merges, las aristas a padres distintos del primero DEBEN ser discontinuas, con flecha y en un color propio de las integraciones, y el nodo del merge DEBE dibujarse hueco.
 - **FR-017** (RF-17): El sistema DEBE mostrar etiquetas de ramas locales (borde del color de su carril) y de tags (borde gris) sobre sus commits, e indicar `HEAD` con "HEAD · <rama>" o "HEAD" si está suelto; el commit seleccionado DEBE marcarse con un anillo punteado del color de su carril que gira despacio mientras está a la vista, salvo con reducción de movimiento activada.
-- **FR-018** (RF-18): El sistema DEBE vigilar los cambios en referencias e historial (incluidos *worktrees* y submódulos) y actualizar automáticamente el mapa cuando cambien externamente; los mapas no visibles NO DEBEN releerse: se marcan como desactualizados y se actualizan al mostrarse.
+- **FR-018** (RF-18): El sistema DEBE vigilar los cambios en referencias e historial (incluidos *worktrees* y submódulos) y actualizar automáticamente el mapa cuando cambien externamente, dentro de 1 segundo desde que termina el cambio (agrupando las ráfagas de una misma operación); los mapas no visibles NO DEBEN releerse: se marcan como desactualizados y se actualizan al mostrarse.
 - **FR-019** (RF-19): El sistema DEBE ofrecer el botón "Refrescar" y el comando `GitMap: Refrescar` para releer el repositorio y redibujar el mapa bajo demanda.
 
 **Navegación del mapa**
@@ -300,13 +310,13 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 
 **Cambios del commit**
 
-- **FR-025** (RF-25): Con doble click, `Enter` o "Ver cambios", el sistema DEBE revelar la vista "Cambios del commit" y abrir el diff del primer archivo de texto en el editor de diferencias nativo, en un grupo de editores al costado; la vista DEBE reflejar siempre el commit seleccionado en el mapa activo (título y hash corto) y, sin selección, mostrar "Seleccioná un commit del mapa"; seleccionar otro archivo abre su diff en la misma pestaña de vista previa; una actualización del mapa NO DEBE cerrar los diffs abiertos ni la lista (si el commit ya no está, la lista lo avisa); el mapa NO DEBE perder zoom, posición ni selección.
+- **FR-025** (RF-25): Con doble click, `Enter` o "Ver cambios", el sistema DEBE revelar la vista "Cambios del commit" y abrir el diff del primer archivo de texto en el editor de diferencias nativo, en un grupo de editores al costado; la vista DEBE reflejar siempre el commit seleccionado en el último mapa que estuvo activo (título y hash corto), aunque el editor activo sea un diff u otro archivo, y, sin selección o sin ningún mapa abierto, mostrar "Seleccioná un commit del mapa"; seleccionar otro archivo abre su diff en la misma pestaña de vista previa; una actualización del mapa NO DEBE cerrar los diffs abiertos ni la lista (si el commit ya no está, la lista lo avisa); el mapa NO DEBE perder zoom, posición ni selección.
 - **FR-026** (RF-26): La franja DEBE mostrar:
   - hash corto y completo, con copia del completo al portapapeles al pulsar el corto y la ficha "Hash copiado" durante unos segundos;
   - la rama de la línea del mapa (si la tiene) y la marca "Merge" o "Revert" cuando corresponde;
   - el mensaje completo (título y cuerpo), con las líneas que empiezan con `- ` o `* ` como viñetas;
   - cada coautor (`Co-authored-by:`) aparte del cuerpo;
-  - autor (nombre y email) y fecha/hora, con el formato del idioma de VS Code;
+  - autor (nombre y email) y la fecha y hora en que se aplicó el commit al repositorio (la del committer, no la de autoría), con el formato del idioma de VS Code;
   - ramas locales y tags asociados;
   - hash corto de cada padre, o "Commit inicial" si no tiene.
 - **FR-027** (RF-27): La vista "Cambios del commit" DEBE listar los archivos de texto cambiados respecto al padre comparado, con nombre, carpeta y estado Agregado (`A`), Modificado (`M`), Eliminado (`D`) o Renombrado (`R`) consistentes con Control de código fuente; al seleccionar un archivo DEBE abrir en el editor de diferencias el archivo completo, con la versión del padre a la izquierda y la del commit a la derecha, en solo lectura y con el título "<archivo> (<hash corto>)"; el coloreado de sintaxis, el modo lado a lado o en línea, el resaltado dentro de la línea, el tamaño de letra y la navegación entre cambios los aporta el editor nativo.
@@ -360,6 +370,7 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 - **SC-009** (RNF-09, AC-24, AC-64): La interfaz es legible en temas claro, oscuro y de alto contraste con contraste de texto de al menos 4,5:1, y todas las acciones del mapa se pueden realizar con teclado.
 - **SC-010** (RNF-10, AC-69): La extensión no ejecuta configuración definida por el repositorio (diff externo, conversión de texto, monitor del sistema de archivos) y no se activa en Modo restringido hasta que se confía en el workspace.
 - **SC-011** (RNF-11): La extensión no agrega tiempo al arranque de VS Code: solo se activa al abrir su vista, ejecutar uno de sus comandos o restaurar un mapa.
+- **SC-012** (RF-18, AC-27): Tras un cambio externo en el repositorio (nuevo commit o cambio de rama), un mapa que está a la vista refleja el cambio en menos de 1 segundo desde que termina la operación.
 
 ## Assumptions
 

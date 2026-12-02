@@ -76,6 +76,11 @@
         "title": "%command.refresh.title%"
       },
       {
+        "command": "gitmap.findCommit",
+        "category": "%command.category%",
+        "title": "%command.findCommit.title%"
+      },
+      {
         "command": "gitmap.fitView",
         "category": "%command.category%",
         "title": "%command.fitView.title%"
@@ -169,6 +174,12 @@
       }
     },
     "keybindings": [
+      {
+        "command": "gitmap.findCommit",
+        "key": "ctrl+f",
+        "mac": "cmd+f",
+        "when": "activeWebviewPanelId == 'gitmap.map'"
+      },
       {
         "command": "gitmap.resetView",
         "key": "ctrl+0",

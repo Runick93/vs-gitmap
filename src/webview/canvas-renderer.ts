@@ -24,6 +24,7 @@ import { textVisible } from './lod';
 import type { MapData } from './state';
 import type { Palette, UiColors } from './theme';
 import type { Viewport } from './viewport';
+import { isEdgeVisible, type Visibility } from './visibility';
 
 export interface RenderScene {
   data: MapData | null;
@@ -37,6 +38,8 @@ export interface RenderScene {
   t(key: string): string;
   /** Index of the selected commit, or -1. */
   selected: number;
+  /** What the hidden branches leave on the map; null shows everything. */
+  visibility: Visibility | null;
   /** Phase of the rotating selection ring, in milliseconds; 0 keeps it still. */
   ringTime: number;
 }
@@ -44,6 +47,8 @@ export interface RenderScene {
 const LABEL_FONT_PX = 11;
 const PILL_STEP = LABEL_HEIGHT + 4;
 const LABEL_MARGIN = 3 * X_STEP;
+/** How much of its strength the guide and the name of the lane of a hidden branch keep. */
+const FADED = 0.3;
 
 function lineColor(scene: RenderScene, line: Line | undefined): string {
   return scene.palette.lines[line?.colorKey ?? 'grey'];
@@ -63,7 +68,8 @@ function drawGuides(
     // The guide of a shared row is grey; the one of an own lane is the quiet one of the editor.
     const own = data.lanes[lane]?.own ?? false;
     ctx.strokeStyle = own ? scene.ui.guide : scene.palette.tag;
-    ctx.globalAlpha = own ? 0.7 : 0.45;
+    const faded = scene.visibility?.hiddenLanes.has(lane) ? FADED : 1;
+    ctx.globalAlpha = (own ? 0.7 : 0.45) * faded;
     const y = worldY(lane);
     ctx.beginPath();
     ctx.moveTo(bounds.minX, y);
@@ -82,6 +88,7 @@ function drawEdges(ctx: CanvasRenderingContext2D, scene: RenderScene, data: MapD
     const child = data.commits[edge.from];
     const parent = data.commits[edge.to];
     if (!child || !parent) continue;
+    if (scene.visibility && !isEdgeVisible(scene.visibility, edge)) continue;
     if (!edgeIntersects(bounds, parent.x, parent.lane, child.x, child.lane, LABEL_MARGIN)) continue;
 
     const x1 = worldX(parent.x);
@@ -149,11 +156,14 @@ function drawNodes(
   for (let i = range[0]; i < range[1]; i++) {
     const commit = data.commits[i];
     if (!commit || commit.lane < lanes[0] || commit.lane > lanes[1]) continue;
+    if (scene.visibility && !scene.visibility.commits[i]) continue;
     const x = worldX(commit.x);
     const y = worldY(commit.lane);
     const color = lineColor(scene, data.lineOfCommit[i]);
+    // The repeated node of develop is hollow, unless it is all that is left of the commit.
+    const hollow = commit.ghostOf !== -1 && !scene.visibility?.promoted.has(i);
     ctx.beginPath();
-    if (commit.kind === 'merge' || commit.ghostOf !== -1) {
+    if (commit.kind === 'merge' || hollow) {
       // A merge, and the repeated node of develop, are hollow.
       ctx.arc(x, y, MERGE_RADIUS, 0, Math.PI * 2);
       ctx.fillStyle = scene.ui.background;
@@ -191,6 +201,8 @@ interface Pill {
 function pillsOf(scene: RenderScene, data: MapData, refs: readonly Ref[]): Pill[] {
   const pills: Pill[] = [];
   for (const ref of refs) {
+    // The label of a hidden branch is not drawn, wherever its commit is.
+    if (ref.kind === 'branch' && scene.visibility?.hiddenRefs.has(ref.name)) continue;
     if (ref.kind === 'branch') {
       const color = lineColor(scene, data.lineByBranch.get(ref.name));
       pills.push(
@@ -219,13 +231,14 @@ function drawLabels(
   for (let i = range[0]; i < range[1]; i++) {
     const commit = data.commits[i];
     if (!commit || commit.lane < lanes[0] || commit.lane > lanes[1]) continue;
+    if (scene.visibility && !scene.visibility.commits[i]) continue;
     const x = worldX(commit.x);
     const y = worldY(commit.lane);
     // Labels go above the node, except in the lowest lane, where they go below.
     const below = commit.lane === lastLane && lastLane > 0;
     const direction = below ? 1 : -1;
 
-    if (commit.ghostOf === -1) {
+    if (commit.ghostOf === -1 || scene.visibility?.promoted.has(i)) {
       ctx.font = `bold ${LABEL_FONT_PX}px ${scene.ui.monoFont}`;
       ctx.fillStyle = scene.ui.muted;
       ctx.textBaseline = below ? 'top' : 'bottom';
@@ -284,7 +297,9 @@ function drawLaneNames(
       scene,
       data.lines.find((line) => line.lane === lane),
     );
+    ctx.globalAlpha = scene.visibility?.hiddenLanes.has(lane) ? FADED : 1;
     ctx.fillText(info.label, x, worldY(lane));
+    ctx.globalAlpha = 1;
   }
 }
 

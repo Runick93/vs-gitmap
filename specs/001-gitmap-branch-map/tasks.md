@@ -351,15 +351,15 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 9 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T150 [P] [US9] Prueba unitaria de la visibilidad por ramas ocultas (carril que conserva su lugar, nodo repetido de `develop`, ramas sin carril, deselección del commit oculto) en `tests/unit/webview/visibility.test.ts` (AC-54, AC-55, AC-56, AC-57)
-- [ ] T151 [P] [US9] Prueba unitaria de la búsqueda (desde 4 caracteres, sin distinguir mayúsculas, "1 de N", orden del más reciente al más antiguo, "Sin resultados", rama oculta que vuelve a verse) en `tests/unit/webview/search.test.ts` (AC-58, AC-59, AC-60)
+- [X] T150 [P] [US9] Prueba unitaria de la visibilidad por ramas ocultas (carril que conserva su lugar, nodo repetido de `develop`, ramas sin carril, deselección del commit oculto) en `tests/unit/webview/visibility.test.ts` (AC-54, AC-55, AC-56, AC-57)
+- [X] T151 [P] [US9] Prueba unitaria de la búsqueda (desde 4 caracteres, sin distinguir mayúsculas, "1 de N", orden del más reciente al más antiguo, "Sin resultados", rama oculta que vuelve a verse) en `tests/unit/webview/search.test.ts` (AC-58, AC-59, AC-60)
 
 ### Implementation for User Story 9
 
-- [ ] T152 [US9] Implementar la alternancia de ramas en la leyenda con `aria-pressed` y el filtro de visibilidad en `src/webview/legend.ts` y `src/webview/canvas-renderer.ts`
-- [ ] T153 [US9] Implementar el campo "Buscar hash", `Ctrl+F`, `Enter`, `Escape` y el centrado en `src/webview/search.ts` y `src/webview/main.ts`, y guardar las ramas ocultas y el texto de búsqueda en el estado de vista de `src/webview/state.ts` para que se conserven al alternar pestañas y al restaurar la sesión (FR-009, FR-011, FR-040)
-- [ ] T154 [US9] Agregar el comando `gitmap.findCommit` con el enlace `Ctrl+F` condicionado a `activeWebviewPanelId == 'gitmap.map'` en `src/commands/index.ts` y `package.json`
-- [ ] T155 [P] [US9] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [X] T152 [US9] Implementar la alternancia de ramas en la leyenda con `aria-pressed` y el filtro de visibilidad en `src/webview/legend.ts` y `src/webview/canvas-renderer.ts`
+- [X] T153 [US9] Implementar el campo "Buscar hash", `Ctrl+F`, `Enter`, `Escape` y el centrado en `src/webview/search.ts` y `src/webview/main.ts`, y guardar las ramas ocultas y el texto de búsqueda en el estado de vista de `src/webview/state.ts` para que se conserven al alternar pestañas y al restaurar la sesión (FR-009, FR-011, FR-040)
+- [X] T154 [US9] Agregar el comando `gitmap.findCommit` con el enlace `Ctrl+F` condicionado a `activeWebviewPanelId == 'gitmap.map'` en `src/commands/index.ts` y `package.json`
+- [X] T155 [P] [US9] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: US9 funciona: ocultar ramas y buscar por hash.
 

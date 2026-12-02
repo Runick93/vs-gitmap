@@ -14,6 +14,8 @@ import { buildChrome, updateFooter, type ChromeElements } from './chrome';
 import { buildFloatingControl, type FloatingControl } from './floating-control';
 import { attachInput } from './input';
 import { legendEntries, renderLegend } from './legend';
+import { findMatches, nextMatch, revealTarget, searchSummary } from './search';
+import { computeVisibility, keepSelection, type Visibility } from './visibility';
 import {
   HIT_RADIUS,
   MARGIN_X,
@@ -63,6 +65,12 @@ let selectedNode = -1;
 /** The height of the strip that was chosen; what is shown may be smaller in a low editor. */
 let chosenStripHeight = DEFAULT_STRIP_HEIGHT;
 let hoverFrame = 0;
+/** The branches hidden from the legend, and what is left of the map because of them (FR-040). */
+let hiddenBranches = new Set<string>();
+let visibility: Visibility | null = null;
+/** The matches of the search (nodes of real commits, most recent first) and the one shown. */
+let matches: number[] = [];
+let matchAt = -1;
 let status: StatusName = 'loading';
 let reason: NoDataReason | undefined;
 let detail: { required?: string; installed?: string } | undefined;
@@ -118,6 +126,7 @@ function saveView(): void {
     view,
     previous?.repoKey === repo.path ? previous : null,
     selectedHash,
+    { hiddenBranches: [...hiddenBranches], search: chrome?.search.value ?? '' },
   );
   vscode.setState(state);
   vscode.postMessage({ type: 'viewState', state });
@@ -154,6 +163,7 @@ function paint(): void {
     ui,
     t,
     selected: selectedNode,
+    visibility,
     ringTime: 0,
   });
   if (reportPending && data) {
@@ -241,7 +251,10 @@ function nodeAt(event: MouseEvent): number {
   if (!chrome || !data || !hitGrid) return -1;
   const rect = chrome.area.getBoundingClientRect();
   const point = screenToWorld(view, { x: event.clientX - rect.left, y: event.clientY - rect.top });
-  return hitTest(hitGrid, data, point, { radius: HIT_RADIUS / view.zoom });
+  return hitTest(hitGrid, data, point, {
+    radius: HIT_RADIUS / view.zoom,
+    hidden: (index) => visibility !== null && visibility.commits[index] !== true,
+  });
 }
 
 /** The height of the strip that is drawn, which depends on the room the editor leaves. */
@@ -251,13 +264,78 @@ function applyStripHeight(): void {
   chrome.strip.style.height = `${shownStripHeight(chosenStripHeight, available)}px`;
 }
 
+function scheduleSave(): void {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveView, 250);
+}
+
+/** Works out what the hidden branches leave on the map, and drops a selection that went away. */
+function applyVisibility(): void {
+  visibility = data && hiddenBranches.size > 0 ? computeVisibility(data, hiddenBranches) : null;
+  if (visibility && selectedNode >= 0 && keepSelection(visibility, selectedNode) === -1) select(-1);
+  refreshLegend();
+  invalidate();
+}
+
+/** Hides a branch of the legend, or shows it again (FR-040). */
+function toggleBranch(name: string): void {
+  if (hiddenBranches.has(name)) hiddenBranches.delete(name);
+  else hiddenBranches.add(name);
+  applyVisibility();
+  scheduleSave();
+}
+
+function showSearchSummary(): void {
+  if (!chrome) return;
+  const text = chrome.search.value.trim();
+  chrome.searchStatus.textContent =
+    text.length < 4 && matches.length === 0 ? '' : searchSummary(matchAt, matches.length, t);
+}
+
+/** Selects the match number `position` and centres the view on it (FR-041). */
+function goToMatch(position: number): void {
+  if (!data) return;
+  const real = matches[position];
+  if (real === undefined) return;
+  matchAt = position;
+  const current = visibility ?? computeVisibility(data, hiddenBranches);
+  const target = revealTarget(data, current, real);
+  // A commit of a hidden branch that is seen nowhere else brings its branch back.
+  if (target.unhide !== null && hiddenBranches.delete(target.unhide)) applyVisibility();
+  select(target.node);
+  const commit = data.commits[target.node];
+  if (commit) {
+    setView(
+      centerOn({ x: worldX(commit.x), y: worldY(commit.lane) }, area, Math.max(1, view.zoom)),
+    );
+  }
+  showSearchSummary();
+}
+
+/** Looks for what is typed in the field; with no match the selection and the view stay as they are. */
+function runSearch(): void {
+  if (!chrome) return;
+  matches = data ? findMatches(data, chrome.search.value) : [];
+  matchAt = -1;
+  if (matches.length > 0) goToMatch(0);
+  else showSearchSummary();
+  scheduleSave();
+}
+
+function focusSearch(): void {
+  chrome?.search.focus();
+  chrome?.search.select();
+}
+
 function refreshLegend(): void {
   if (!chrome) return;
   if (data && status !== 'nodata') {
-    renderLegend(chrome.legend, legendEntries(data, palette), {
-      label: t('merge'),
-      color: palette.merge,
-    });
+    renderLegend(
+      chrome.legend,
+      legendEntries(data, palette),
+      { label: t('merge'), color: palette.merge },
+      { hidden: hiddenBranches, onToggle: toggleBranch },
+    );
   } else {
     chrome.legend.replaceChildren();
   }
@@ -337,6 +415,25 @@ function buildUi(stripHeight: number): void {
       chrome.area.title = data && node >= 0 ? commitTitle(data, node) : '';
     });
   });
+  chrome.search.addEventListener('input', runSearch);
+  chrome.search.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const next = nextMatch(matchAt, matches.length);
+      if (next >= 0) goToMatch(next);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      if (chrome) chrome.search.value = '';
+      runSearch();
+    }
+  });
+  // Ctrl+F (Cmd+F) with the map focused takes the cursor to the search field.
+  chrome.area.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() === 'f' && (event.ctrlKey || event.metaKey) && !event.altKey) {
+      event.preventDefault();
+      focusSearch();
+    }
+  });
   mapCanvas = new MapCanvas(chrome.canvas);
   new ResizeObserver(() => {
     if (!chrome) return;
@@ -402,6 +499,14 @@ function handle(message: ExtensionMessage): void {
         }
         reportPending = true;
         if (firstMap) {
+          // What was hidden and searched survives the tab being hidden and VS Code restarting.
+          const savedFilters = validateViewState(vscode.getState());
+          if (savedFilters?.repoKey === repo.path) {
+            hiddenBranches = new Set(savedFilters.hiddenBranches);
+            if (chrome) chrome.search.value = savedFilters.search;
+          }
+        }
+        if (firstMap) {
           // A selection saved with the view (the tab was hidden and shown again) comes back.
           const savedSelection = validateViewState(vscode.getState());
           if (savedSelection?.repoKey === repo.path && savedSelection.selected !== null) {
@@ -409,6 +514,12 @@ function handle(message: ExtensionMessage): void {
             if (index !== undefined) select(index);
           }
         } else revalidateSelection(map);
+        applyVisibility();
+        if (chrome) {
+          matches = findMatches(map, chrome.search.value);
+          matchAt = matches.length > 0 ? 0 : -1;
+          showSearchSummary();
+        }
       }
       refreshStates();
       invalidate();
@@ -423,6 +534,7 @@ function handle(message: ExtensionMessage): void {
     case 'command':
       if (message.name === 'fit') fit();
       else if (message.name === 'reset') reset();
+      else if (message.name === 'find') focusSearch();
       break;
     case 'setReduceMotion':
       reduceMotion = message.value;

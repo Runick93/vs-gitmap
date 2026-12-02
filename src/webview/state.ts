@@ -165,11 +165,13 @@ export function viewToState(
   view: Viewport,
   previous: ViewState | null,
   selected: string | null = previous?.selected ?? null,
+  filters?: { hiddenBranches: readonly string[]; search: string },
 ): ViewState {
   return {
     hiddenBranches: [],
     search: '',
     ...previous,
+    ...(filters ? { hiddenBranches: [...filters.hiddenBranches], search: filters.search } : {}),
     selected,
     repoKey,
     zoom: view.zoom,

@@ -86,6 +86,34 @@ body {
   font-size: 11px;
 }
 
+.legend-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -2px -9px;
+  padding: 2px 9px;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.legend-toggle:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+/* A hidden branch is shown switched off: dimmed and crossed out. */
+.legend-off {
+  opacity: 0.5;
+}
+
+.legend-off .legend-name {
+  text-decoration: line-through;
+}
+
 .legend-name {
   overflow-wrap: anywhere;
 }
@@ -204,8 +232,16 @@ body {
   font-size: inherit;
 }
 
-.bar-search:disabled {
-  opacity: 0.5;
+.bar-search:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.bar-search-status {
+  min-width: 5em;
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .button {

@@ -155,6 +155,38 @@ describe('renderLegend', () => {
   });
 });
 
+describe('renderLegend with toggles (FR-040)', () => {
+  const entries = [
+    { name: 'main', color: '#00f' },
+    { name: 'feature/x', color: '#fa0' },
+  ];
+  const merge = { label: 'merge', color: '#888' };
+
+  it('makes every branch a button that is pressed while the branch is shown', () => {
+    const root = document.createElement('div');
+    renderLegend(root, entries, merge, { hidden: new Set(['feature/x']), onToggle: () => {} });
+    const buttons = [...root.querySelectorAll('button')];
+    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+    expect(buttons[1]?.classList.contains('legend-off')).toBe(true);
+    expect(buttons[1]?.textContent).toBe('feature/x');
+  });
+
+  it('reports the branch that was clicked, by its full name', () => {
+    const root = document.createElement('div');
+    const clicked: string[] = [];
+    renderLegend(root, entries, merge, { hidden: new Set(), onToggle: (n) => clicked.push(n) });
+    (root.querySelector('button[data-branch="feature/x"]') as HTMLButtonElement).click();
+    expect(clicked).toEqual(['feature/x']);
+  });
+
+  it('leaves the reference of the merge edges as plain text', () => {
+    const root = document.createElement('div');
+    renderLegend(root, entries, merge, { hidden: new Set(), onToggle: () => {} });
+    expect(root.querySelectorAll('button')).toHaveLength(2);
+    expect(root.querySelector('.legend-merge')?.textContent).toBe('merge');
+  });
+});
+
 describe('pillWidth (labels of the map)', () => {
   const measure = (text: string): number => text.length * 6.5;
 

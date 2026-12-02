@@ -50,7 +50,7 @@ describe('colorFor', () => {
     }
   });
 
-  it.each(['other', 'head', 'unnamed'] as const)(
+  it.each(['other', 'head'] as const)(
     'alternates violet and pink for %s, so neighbours differ',
     (kind) => {
       expect(colorFor(kind, 0)).toBe('violet');
@@ -60,8 +60,12 @@ describe('colorFor', () => {
     },
   );
 
-  it('never uses grey (reserved for guides and tags)', () => {
-    for (const kind of ['main', 'develop', 'feature', 'fix', 'other', 'head', 'unnamed'] as const) {
+  it('draws the lines of dead branches (no branch) in grey (RF-52)', () => {
+    for (let ordinal = 0; ordinal < 4; ordinal++) expect(colorFor('unnamed', ordinal)).toBe('grey');
+  });
+
+  it('uses grey for no live branch', () => {
+    for (const kind of ['main', 'develop', 'feature', 'fix', 'other', 'head'] as const) {
       for (let ordinal = 0; ordinal < 4; ordinal++)
         expect(colorFor(kind, ordinal)).not.toBe('grey');
     }

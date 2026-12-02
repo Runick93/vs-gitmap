@@ -555,3 +555,8 @@ Decisión del usuario: la franja le saca alto al código al revisar un diff; se 
 
 - [X] T207 [P] Prueba de integración de AC-77 en `tests/integration/changes.test.ts`: con `tab` el diff queda en el grupo del mapa sin crear grupos; con `beside`, en otro grupo
 - [X] T208 Implementar el ajuste `gitmap.diffLocation` en `src/diff/open-diff.ts`, `package.json`, `package.nls*.json` per RF-51 (depende de T207)
+
+## Phase 21: Ramas muertas en gris (RF-52)
+
+- [X] T209 [P] Pruebas unitarias de AC-78 en `tests/unit/graph/branch-kind.test.ts`, `lines.test.ts` y `layout-order.test.ts`: la línea `unnamed` es gris
+- [X] T210 Colorear `unnamed` en gris en `src/graph/branch-kind.ts` y `src/graph/lines.ts` per RF-52 (depende de T209)

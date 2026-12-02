@@ -87,7 +87,7 @@ export function assignLines(
     own: boolean,
     label: string | null,
   ): AssignedLine => {
-    const shares = kind === 'other' || kind === 'head' || kind === 'unnamed';
+    const shares = kind === 'other' || kind === 'head';
     const line: AssignedLine = {
       id: lines.length,
       branch,

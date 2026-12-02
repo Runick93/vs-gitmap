@@ -11,9 +11,9 @@ export function lineKindOf(name: string): LineKind {
 }
 
 /**
- * Branches of the same kind share a colour; the other branches, a detached HEAD and the lines
- * without a branch alternate between violet and pink so that neighbours differ. `ordinal` counts
- * the lines of those kinds in order of priority.
+ * Branches of the same kind share a colour; the other branches and a detached HEAD alternate
+ * between violet and pink so that neighbours differ (`ordinal` counts the lines of those kinds in
+ * order of priority). The lines without a branch, those of deleted branches, are grey (RF-52).
  */
 export function colorFor(kind: LineKind, ordinal: number): ColorKey {
   switch (kind) {
@@ -25,6 +25,8 @@ export function colorFor(kind: LineKind, ordinal: number): ColorKey {
       return 'yellow';
     case 'fix':
       return 'red';
+    case 'unnamed':
+      return 'grey';
     default:
       return ordinal % 2 === 0 ? 'violet' : 'pink';
   }

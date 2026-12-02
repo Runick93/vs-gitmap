@@ -228,7 +228,7 @@ describe('lines and lanes', () => {
     );
     const orphan = snapshot.commits.find((c) => c.hash === h(2));
     const line = snapshot.lines.find((l) => l.id === orphan?.lineId);
-    expect(line).toMatchObject({ branch: null, kind: 'unnamed', colorKey: 'violet' });
+    expect(line).toMatchObject({ branch: null, kind: 'unnamed', colorKey: 'grey' });
     expect(snapshot.lanes.find((l) => l.index === line?.lane)).toMatchObject({
       own: false,
       label: null,

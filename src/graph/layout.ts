@@ -59,6 +59,48 @@ function topologicalOrder(newestFirst: readonly RawCommit[]): RawCommit[] {
   return ordered;
 }
 
+/**
+ * "Squash and merge" leaves a commit with a single parent and no link to the branch (RF-53). When
+ * the tip of a branch that nothing builds on has the same tree as a later commit of one parent,
+ * that commit is taken as its integration. Returns, by commit, the tips it integrates.
+ */
+function squashesOf(
+  ordered: readonly RawCommit[],
+  indexOf: ReadonlyMap<string, number>,
+  refs: readonly Ref[],
+): Map<number, number[]> {
+  const hasChild = new Set<number>();
+  const byTree = new Map<string, number[]>();
+  ordered.forEach((commit, index) => {
+    for (const parent of commit.parents) {
+      const at = indexOf.get(parent);
+      if (at !== undefined) hasChild.add(at);
+    }
+    if (commit.tree !== undefined && commit.parents.length === 1) {
+      const same = byTree.get(commit.tree);
+      if (same) same.push(index);
+      else byTree.set(commit.tree, [index]);
+    }
+  });
+
+  const result = new Map<number, number[]>();
+  for (const ref of refs) {
+    if (ref.kind !== 'branch') continue;
+    const tip = indexOf.get(ref.target);
+    const tree = tip === undefined ? undefined : ordered[tip]?.tree;
+    if (tip === undefined || tree === undefined || hasChild.has(tip)) continue;
+    const tipTime = (ordered[tip] as RawCommit).committerTime;
+    const squash = byTree
+      .get(tree)
+      ?.find((at) => at > tip && (ordered[at] as RawCommit).committerTime >= tipTime);
+    if (squash === undefined) continue;
+    const tips = result.get(squash);
+    if (tips) tips.push(tip);
+    else result.set(squash, [tip]);
+  }
+  return result;
+}
+
 export function layout(input: LayoutInput): Snapshot {
   const ordered = topologicalOrder(input.commits);
   const indexOf = new Map<string, number>();
@@ -110,6 +152,9 @@ export function layout(input: LayoutInput): Snapshot {
     }
   });
 
+  // Integrations by squash: from the tip of a branch to the commit that carries its tree.
+  const squashes = squashesOf(ordered, indexOf, input.refs);
+
   const edges: Edge[] = [];
   ordered.forEach((raw, index) => {
     raw.parents.forEach((parent, position) => {
@@ -123,6 +168,14 @@ export function layout(input: LayoutInput): Snapshot {
         });
       }
     });
+    for (const tip of squashes.get(index) ?? []) {
+      edges.push({
+        from: positionOf[index] as number,
+        to: positionOf[tip] as number,
+        kind: 'merge',
+        ghost: false,
+      });
+    }
     if (index === ghostAt) {
       const real = positionOf[index] as number;
       edges.push({ from: real + 1, to: real, kind: 'first', ghost: true });

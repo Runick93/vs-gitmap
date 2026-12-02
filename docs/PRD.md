@@ -96,6 +96,7 @@ Que cualquier usuario de VS Code pueda abrir sus repositorios Git locales en una
 - RF-50: Un click en una rama de la vista "Ramas" debe llevar el mapa al origen de esa rama: selecciona y centra su primer commit propio, el que sale del padre donde se bifurcó, y si la rama no tiene commits propios, su punta; si la rama está oculta, la vuelve a mostrar. Ocultar y mostrar una rama pasa a hacerse solo con su ojito (RF-40).
 - RF-51: El diff de un commit debe abrirse, según el ajuste `gitmap.diffLocation`, en una pestaña nueva del mismo grupo de editores que el mapa (`tab`, por defecto), de modo que use todo el ancho del editor, o en un grupo al costado del mapa (`beside`). Con `tab`, los diffs siguientes reemplazan la pestaña de vista previa y el mapa queda en su pestaña, con su zoom, posición y selección al volver (RF-09). El ajuste rige para los diffs que se abren después de cambiarlo.
 - RF-52: Las líneas de ramas muertas (sin rama que las nombre) deben dibujarse en gris, para distinguirlas de las ramas que existen. Las ramas existentes y el `HEAD` suelto siguen alternando violeta y rosa.
+- RF-53: Cuando una rama que sigue existiendo se integró con *squash and merge* (el commit resultante tiene un solo padre y no guarda vínculo con la rama), el mapa debe inferir la integración y dibujarla como las demás (línea punteada de la punta de la rama al commit de squash), solo con datos locales: el commit de squash es el primero, posterior a la punta, cuyo árbol de archivos es idéntico al de la punta de la rama. Si `main` avanzó antes del squash los árboles difieren y no se infiere nada.
 
 ## Requerimientos No Funcionales
 
@@ -191,6 +192,7 @@ Que cualquier usuario de VS Code pueda abrir sus repositorios Git locales en una
 - AC-76 (RF-50): Dadas las ramas `main` y `feature/x` (con commits propios), cuando el usuario hace click en `feature/x` en la vista "Ramas", entonces el mapa selecciona y centra el primer commit propio de `feature/x`; con la rama oculta, además la vuelve a mostrar.
 - AC-77 (RF-51): Dado un commit con cambios, cuando el usuario abre su diff con el ajuste `gitmap.diffLocation` en `tab`, entonces el diff se abre en una pestaña del mismo grupo que el mapa y no aparece un grupo nuevo; con `beside`, se abre en otro grupo al costado y el mapa sigue visible.
 - AC-78 (RF-52): Dado un commit que ninguna rama existente reclama (una rama integrada y borrada), cuando se dibuja el mapa, entonces su línea es gris y no violeta ni rosa.
+- AC-79 (RF-53): Dada una rama `x` cuya punta tiene el mismo árbol que un commit posterior de un solo padre en `main`, cuando se grafica el mapa, entonces hay una arista de integración de la punta de `x` a ese commit; si ningún árbol coincide, o la punta ya tiene commits hijos, no hay arista.
 
 ## Fuera de Alcance
 

@@ -560,3 +560,8 @@ Decisión del usuario: la franja le saca alto al código al revisar un diff; se 
 
 - [X] T209 [P] Pruebas unitarias de AC-78 en `tests/unit/graph/branch-kind.test.ts`, `lines.test.ts` y `layout-order.test.ts`: la línea `unnamed` es gris
 - [X] T210 Colorear `unnamed` en gris en `src/graph/branch-kind.ts` y `src/graph/lines.ts` per RF-52 (depende de T209)
+
+## Phase 22: Integraciones por squash (RF-53)
+
+- [X] T211 [P] Pruebas unitarias de AC-79 en `tests/unit/graph/squash.test.ts` y de `%T` en `tests/unit/git/parse-log.test.ts`
+- [X] T212 Leer el árbol en `src/git/history.ts` y `src/git/parse/log.ts` e inferir la arista de squash en `src/graph/layout.ts` per RF-53 (depende de T211)

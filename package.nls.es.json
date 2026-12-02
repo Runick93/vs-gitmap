@@ -15,5 +15,7 @@
   "view.commitChanges.welcome": "Seleccioná un commit del mapa.",
   "command.openChanges.title": "Ver cambios del commit seleccionado",
   "command.pickParent.title": "Comparar con otro padre…",
-  "command.openChangedFile.title": "Abrir el diff de un archivo"
+  "command.openChangedFile.title": "Abrir el diff de un archivo",
+  "command.closeAllMaps.title": "Cerrar todos los mapas",
+  "command.removeRepo.title": "Quitar de la lista"
 }

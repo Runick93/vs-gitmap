@@ -94,6 +94,17 @@
       {
         "command": "gitmap.openChangedFile",
         "title": "%command.openChangedFile.title%"
+      },
+      {
+        "command": "gitmap.closeAllMaps",
+        "category": "%command.category%",
+        "title": "%command.closeAllMaps.title%",
+        "icon": "$(close-all)"
+      },
+      {
+        "command": "gitmap.removeRepo",
+        "title": "%command.removeRepo.title%",
+        "icon": "$(trash)"
       }
     ],
     "menus": {
@@ -107,6 +118,11 @@
           "command": "gitmap.pickParent",
           "when": "view == gitmap.commitChanges && gitmap.changes.multiParent",
           "group": "navigation"
+        },
+        {
+          "command": "gitmap.closeAllMaps",
+          "when": "view == gitmap.repositories",
+          "group": "navigation"
         }
       ],
       "commandPalette": [
@@ -117,6 +133,22 @@
         {
           "command": "gitmap.pickParent",
           "when": "gitmap.changes.multiParent"
+        },
+        {
+          "command": "gitmap.removeRepo",
+          "when": "false"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "gitmap.removeRepo",
+          "when": "view == gitmap.repositories && viewItem == gitmap.repo.added",
+          "group": "inline"
+        },
+        {
+          "command": "gitmap.removeRepo",
+          "when": "view == gitmap.repositories && viewItem == gitmap.repo.added",
+          "group": "1_modification"
         }
       ]
     },

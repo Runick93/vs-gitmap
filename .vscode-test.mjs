@@ -1,4 +1,4 @@
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig } from '@vscode/test-cli';
@@ -7,9 +7,12 @@ import { defineConfig } from '@vscode/test-cli';
 // and several windows would then run the same tests at once.
 const userDataDir = mkdtempSync(join(tmpdir(), 'gitmap-userdata-'));
 
-// The instance starts with an empty workspace folder, so tests can add repositories after it
-// without restarting the extension host (which happens only when the first folder changes).
-const workspaceFolder = mkdtempSync(join(tmpdir(), 'gitmap-workspace-'));
+// The instance starts with a multi-root workspace of one empty folder, so tests can add
+// repositories to it without VS Code reloading the window (it does when a window with a single
+// folder gets a second one) and without restarting the extension host.
+const emptyFolder = mkdtempSync(join(tmpdir(), 'gitmap-workspace-'));
+const workspaceFolder = join(emptyFolder, 'gitmap.code-workspace');
+writeFileSync(workspaceFolder, JSON.stringify({ folders: [{ path: emptyFolder }] }));
 
 // The extension declares no support for Restricted Mode (untrustedWorkspaces.supported: false),
 // so workspace trust is disabled only for the test instance. Each configuration gets its own

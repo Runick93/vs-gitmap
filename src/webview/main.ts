@@ -354,6 +354,8 @@ function handle(message: ExtensionMessage): void {
       strings = message.l10n;
       repo = message.repo;
       reduceMotion = message.reduceMotion;
+      // The view the extension kept (the tab was hidden or VS Code restarted) is the one to restore.
+      if (message.state) vscode.setState(message.state);
       buildUi(message.stripHeight);
       readTheme();
       status = 'loading';

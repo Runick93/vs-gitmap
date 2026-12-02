@@ -180,3 +180,31 @@ export async function withRepo<T>(
   if (failure !== undefined) throw failure;
   return result as T;
 }
+
+export interface ReposContext {
+  repos: FixtureRepo[];
+  api: GitMapTestApi;
+  /** Sees the messages of every map. */
+  recorder: Recorder;
+}
+
+/**
+ * `withRepo` for several repositories at once: each one is checked for changes (AC-16) when the
+ * body ends, and the recorder sees the messages of all the maps.
+ */
+export async function withRepos<T>(
+  builds: ReadonlyArray<() => Promise<FixtureRepo>>,
+  body: (context: ReposContext) => Promise<T>,
+): Promise<T> {
+  const repos: FixtureRepo[] = [];
+  const run = (index: number): Promise<T> => {
+    const build = builds[index];
+    if (!build) throw new Error('withRepos needs at least one repository');
+    return withRepo(build, async (context) => {
+      repos.push(context.repo);
+      if (index + 1 < builds.length) return run(index + 1);
+      return body({ repos, api: context.api, recorder: context.recorder });
+    });
+  };
+  return run(0);
+}

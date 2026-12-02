@@ -16,6 +16,8 @@ export interface ChromeElements {
   search: HTMLInputElement;
   area: HTMLElement;
   canvas: HTMLCanvasElement;
+  /** The legend of the branches, over the top left corner of the map. */
+  legend: HTMLElement;
   /** Where the states "Loading…" and "No Data" are shown over the map. */
   overlay: HTMLElement;
   strip: HTMLElement;
@@ -77,13 +79,14 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
   const area = element('main', 'area');
   const canvas = element('canvas', 'canvas');
   canvas.setAttribute('aria-hidden', 'true');
+  const legend = element('div', 'legend');
   const overlay = element('div', 'overlay');
   const hint = element(
     'p',
     'hint',
     t('Wheel: zoom · Right click + drag: pan · Click: inspect commit'),
   );
-  area.append(canvas, overlay, hint);
+  area.append(canvas, legend, overlay, hint);
 
   const strip = element('section', 'strip');
   const stripTitle = element('p', 'strip-title', t('No selection'));
@@ -111,6 +114,7 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
     search,
     area,
     canvas,
+    legend,
     overlay,
     strip,
     stripButton,

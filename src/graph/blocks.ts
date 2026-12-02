@@ -16,7 +16,11 @@ export function snapshotToMessages(
   recenterOnHead = false,
 ): { blocks: SnapshotMessage[]; end: SnapshotEndMessage } {
   const total = snapshot.commits.length;
-  const indexOf = new Map(snapshot.commits.map((commit, index) => [commit.hash, index]));
+  // A repeated node has the hash of the real commit: indexes always point to the real one.
+  const indexOf = new Map<string, number>();
+  snapshot.commits.forEach((commit, index) => {
+    if (commit.ghostOf === null) indexOf.set(commit.hash, index);
+  });
   const blocks: SnapshotMessage[] = [];
 
   // Edges come ordered by their child, so each block takes the next run of them.

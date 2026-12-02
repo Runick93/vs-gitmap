@@ -32,6 +32,9 @@ export function webviewStrings(): Record<string, string> {
     ['{0} local branch', vscode.l10n.t('{0} local branch')],
     ['{0} commits', vscode.l10n.t('{0} commits')],
     ['{0} commit', vscode.l10n.t('{0} commit')],
+    ['merge', vscode.l10n.t('merge')],
+    ['merge {0}', vscode.l10n.t('merge {0}')],
+    ['revert', vscode.l10n.t('revert')],
     [
       'This repository has no commits yet.',
       vscode.l10n.t('This repository has no commits yet.'),

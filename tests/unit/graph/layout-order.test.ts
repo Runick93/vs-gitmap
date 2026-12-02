@@ -167,7 +167,7 @@ describe('parents are always to the left of their children', () => {
   });
 });
 
-describe('lines (provisional: one row per line)', () => {
+describe('lines and lanes', () => {
   const history = [raw(5, [3, 4]), raw(4, [2]), raw(3, [2]), raw(2, [1]), raw(1, [])];
   const refs = [branch('main', 5, true), branch('feature', 4)];
 
@@ -228,7 +228,7 @@ describe('lines (provisional: one row per line)', () => {
     );
     const orphan = snapshot.commits.find((c) => c.hash === h(2));
     const line = snapshot.lines.find((l) => l.id === orphan?.lineId);
-    expect(line).toMatchObject({ branch: null, kind: 'unnamed', colorKey: 'grey' });
+    expect(line).toMatchObject({ branch: null, kind: 'unnamed', colorKey: 'violet' });
     expect(snapshot.lanes.find((l) => l.index === line?.lane)).toMatchObject({
       own: false,
       label: null,

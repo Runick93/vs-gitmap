@@ -6,7 +6,6 @@ import {
   EDGE_WIDTH,
   FONT_PX,
   LABEL_HEIGHT,
-  LABEL_PAD_X,
   LABEL_RADIUS,
   LANE_GAP,
   LANE_NAME_PX,
@@ -20,6 +19,7 @@ import {
   worldY,
   type Size,
 } from './geometry';
+import { commitNote, pillWidth } from './legend';
 import { textVisible } from './lod';
 import type { MapData } from './state';
 import type { Palette, UiColors } from './theme';
@@ -33,6 +33,8 @@ export interface RenderScene {
   pixelRatio: number;
   palette: Palette;
   ui: UiColors;
+  /** Translation of an English text. */
+  t(key: string): string;
   /** Index of the selected commit, or -1. */
   selected: number;
   /** Phase of the rotating selection ring, in milliseconds; 0 keeps it still. */
@@ -50,21 +52,24 @@ function lineColor(scene: RenderScene, line: Line | undefined): string {
 function drawGuides(
   ctx: CanvasRenderingContext2D,
   scene: RenderScene,
+  data: MapData,
   bounds: { minX: number; maxX: number },
   lanes: [number, number],
 ): void {
   ctx.save();
-  ctx.strokeStyle = scene.ui.guide;
-  ctx.globalAlpha = 0.7;
   ctx.lineWidth = 1;
   ctx.setLineDash([2, 4]);
-  ctx.beginPath();
   for (let lane = lanes[0]; lane <= lanes[1]; lane++) {
+    // The guide of a shared row is grey; the one of an own lane is the quiet one of the editor.
+    const own = data.lanes[lane]?.own ?? false;
+    ctx.strokeStyle = own ? scene.ui.guide : scene.palette.tag;
+    ctx.globalAlpha = own ? 0.7 : 0.45;
     const y = worldY(lane);
+    ctx.beginPath();
     ctx.moveTo(bounds.minX, y);
     ctx.lineTo(bounds.maxX, y);
+    ctx.stroke();
   }
-  ctx.stroke();
   ctx.restore();
 }
 
@@ -83,6 +88,16 @@ function drawEdges(ctx: CanvasRenderingContext2D, scene: RenderScene, data: MapD
     const y1 = worldY(parent.lane);
     const x2 = worldX(child.x);
     const y2 = worldY(child.lane);
+    if (edge.ghost) {
+      // The repeated node of develop is joined to the real commit by a green line.
+      ctx.strokeStyle = scene.palette.lines.green;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      continue;
+    }
     const reach = Math.min(X_STEP * 0.9, Math.max(0, x2 - x1));
 
     ctx.beginPath();
@@ -138,8 +153,8 @@ function drawNodes(
     const y = worldY(commit.lane);
     const color = lineColor(scene, data.lineOfCommit[i]);
     ctx.beginPath();
-    if (commit.kind === 'merge') {
-      // A merge is a hollow node.
+    if (commit.kind === 'merge' || commit.ghostOf !== -1) {
+      // A merge, and the repeated node of develop, are hollow.
       ctx.arc(x, y, MERGE_RADIUS, 0, Math.PI * 2);
       ctx.fillStyle = scene.ui.background;
       ctx.fill();
@@ -210,17 +225,26 @@ function drawLabels(
     const below = commit.lane === lastLane && lastLane > 0;
     const direction = below ? 1 : -1;
 
-    ctx.font = `bold ${LABEL_FONT_PX}px ${scene.ui.monoFont}`;
-    ctx.fillStyle = scene.ui.muted;
-    ctx.textBaseline = below ? 'top' : 'bottom';
-    ctx.fillText(commit.short, x, y + direction * (MERGE_RADIUS + 5));
+    if (commit.ghostOf === -1) {
+      ctx.font = `bold ${LABEL_FONT_PX}px ${scene.ui.monoFont}`;
+      ctx.fillStyle = scene.ui.muted;
+      ctx.textBaseline = below ? 'top' : 'bottom';
+      ctx.fillText(commit.short, x, y + direction * (MERGE_RADIUS + 5));
+    }
 
-    const refs = data.refsByCommit.get(i);
-    if (!refs) continue;
+    const pills = pillsOf(scene, data, data.refsByCommit.get(i) ?? []);
+    const note = commitNote(data, i, scene.t);
+    if (note) {
+      const color =
+        commit.kind === 'merge' ? scene.palette.merge : lineColor(scene, data.lineOfCommit[i]);
+      pills.push({ text: note, color, filled: false });
+    }
+    if (pills.length === 0) continue;
     ctx.font = `${LABEL_FONT_PX}px ${scene.ui.monoFont}`;
     ctx.textBaseline = 'middle';
-    pillsOf(scene, data, refs).forEach((pill, level) => {
-      const width = ctx.measureText(pill.text).width + 2 * LABEL_PAD_X;
+    pills.forEach((pill, level) => {
+      // The pill takes the full width of the name: nothing is cut.
+      const width = pillWidth((text) => ctx.measureText(text).width, pill.text);
       const offset = MERGE_RADIUS + 22 + level * PILL_STEP;
       const top = below ? y + offset : y - offset - LABEL_HEIGHT;
       pillPath(ctx, x - width / 2, top, width);
@@ -295,7 +319,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: RenderScene): vo
   const range = visibleRange(data.ranks, bounds, LABEL_MARGIN);
   const lanes = laneRange(bounds, LANE_GAP, data.lanes.length);
 
-  drawGuides(ctx, scene, bounds, lanes);
+  drawGuides(ctx, scene, data, bounds, lanes);
   drawEdges(ctx, scene, data);
   drawNodes(ctx, scene, data, range, lanes);
   // Below the detail threshold the texts are skipped; nodes and edges are always drawn.

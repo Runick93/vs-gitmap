@@ -190,6 +190,39 @@ export function stripSpec(): RepoSpec {
   };
 }
 
+/**
+ * Commits to read the changes of (US6): an initial commit, a rename together with an addition, a
+ * modification and a deletion, a commit that only touches a binary, and a merge.
+ */
+export function changesSpec(): RepoSpec {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
+  const doc = Array.from({ length: 12 }, (_, i) => `line ${i}`).join('\n') + '\n';
+  return {
+    commits: [
+      commit('c1', MAIN, 1, { 'a.txt': 'one\n', 'b.txt': 'bee\n' }),
+      commit('c2', MAIN, 2, { 'docs/old.md': doc }),
+      commit('c3', MAIN, 3, {
+        'docs/old.md': null,
+        'docs/new.md': doc,
+        'a.txt': 'one\ntwo\n',
+        'b.txt': null,
+        'c.txt': 'see\n',
+        'logo.png': png,
+      }),
+      commit('c4', MAIN, 4, { 'logo.png': Buffer.concat([png, Buffer.from([0x01, 0x00, 0x02])]) }),
+      commit('f1', 'refs/heads/feature', 5, { 'f.txt': 'f\n' }, { parents: ['c4'] }),
+      commit('c5', MAIN, 6, { 'a.txt': 'one\ntwo\nthree\n' }),
+      {
+        ...commit('m1', MAIN, 7, { 'f.txt': 'f\n' }),
+        message: "Merge branch 'feature'",
+        parents: ['c5', 'f1'],
+      },
+    ],
+    // `feature` is gone: its commit is only reachable through the merge.
+    deleteRefs: ['refs/heads/feature'],
+  };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Factories (build the repository on disk)
 // ---------------------------------------------------------------------------------------------
@@ -203,6 +236,7 @@ export const binaries = (): Promise<FixtureRepo> => buildRepo(binariesSpec());
 export const nonUtf8 = (): Promise<FixtureRepo> => buildRepo(nonUtf8Spec());
 export const remoteBranches = (): Promise<FixtureRepo> => buildRepo(remoteBranchesSpec());
 export const successiveFeatures = (): Promise<FixtureRepo> => buildRepo(successiveFeaturesSpec());
+export const changesScenario = (): Promise<FixtureRepo> => buildRepo(changesSpec());
 export const stripScenario = (): Promise<FixtureRepo> => buildRepo(stripSpec());
 
 /** A repository with no commits (FR-008: "No Data"). */

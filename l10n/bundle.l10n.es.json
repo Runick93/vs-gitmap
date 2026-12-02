@@ -54,5 +54,18 @@
   "Resize the commit strip": "Cambiar el alto de la franja",
   "Commit message": "Mensaje del commit",
   "This commit is no longer on the map.": "Este commit ya no está en el mapa.",
-  "Could not read the commit details.": "No se pudo leer el detalle del commit."
+  "Could not read the commit details.": "No se pudo leer el detalle del commit.",
+  "This version of the file cannot be shown.": "No se puede mostrar esta versión del archivo.",
+  "Could not read this version of the file.": "No se pudo leer esta versión del archivo.",
+  "Added": "Agregado",
+  "Modified": "Modificado",
+  "Deleted": "Eliminado",
+  "Renamed": "Renombrado",
+  "Current": "Actual",
+  "Compare with the parent…": "Comparar con el padre…",
+  "vs {0}": "contra {0}",
+  "Could not read the changes of this commit.": "No se pudieron leer los cambios de este commit.",
+  "The commit is no longer on the map.": "El commit ya no está en el mapa.",
+  "No text changes to show.": "No hay cambios de texto para mostrar.",
+  "Select a commit on the map first.": "Primero seleccioná un commit del mapa."
 }

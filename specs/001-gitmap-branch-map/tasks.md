@@ -267,25 +267,25 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 6 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T114 [P] [US6] Prueba unitaria de los analizadores de `diff-tree` (estados, renombrados, binarios por `numstat`, submódulos y cambios solo de permisos omitidos, enlaces simbólicos listados como texto, commit inicial) en `tests/unit/git/parse-changes.test.ts`
-- [ ] T115 [P] [US6] [PROVISIONAL R16] Prueba unitaria del proveedor de contenido (decodificación tolerante de texto que no es UTF-8, lado vacío en agregados y eliminados, ruta con el nombre real del archivo) en `tests/unit/diff/blob-provider.test.ts`
-- [ ] T116 [P] [US6] Prueba de integración de cambios: abrir con doble click, `Enter` y "Ver cambios", diff en un grupo de editores al costado con el mapa intacto y la lista siguiendo la selección (AC-34), archivos modificados con la versión del padre y la del commit (AC-38), commit inicial (AC-39), selector de padre en merges (AC-40) y binarios descartados (AC-41, AC-42), en `tests/integration/changes.test.ts`
-- [ ] T117 [P] [US6] Prueba de rendimiento AC-46 (20 aperturas del diff de un archivo de 5.000 líneas, al menos 19 en menos de 300 ms) en `tests/perf/diff-5000-lines.test.ts`
-- [ ] T118 [US6] Ampliar la suite de regresión de solo lectura con la apertura de diffs y la vista de cambios en `tests/integration/readonly-session.test.ts` (AC-16)
+- [X] T114 [P] [US6] Prueba unitaria de los analizadores de `diff-tree` (estados, renombrados, binarios por `numstat`, submódulos y cambios solo de permisos omitidos, enlaces simbólicos listados como texto, commit inicial) en `tests/unit/git/parse-changes.test.ts`
+- [X] T115 [P] [US6] [PROVISIONAL R16] Prueba unitaria del proveedor de contenido (decodificación tolerante de texto que no es UTF-8, lado vacío en agregados y eliminados, ruta con el nombre real del archivo) en `tests/unit/diff/blob-provider.test.ts`
+- [X] T116 [P] [US6] Prueba de integración de cambios: abrir con doble click, `Enter` y "Ver cambios", diff en un grupo de editores al costado con el mapa intacto y la lista siguiendo la selección (AC-34), archivos modificados con la versión del padre y la del commit (AC-38), commit inicial (AC-39), selector de padre en merges (AC-40) y binarios descartados (AC-41, AC-42), en `tests/integration/changes.test.ts`
+- [X] T117 [P] [US6] Prueba de rendimiento AC-46 (20 aperturas del diff de un archivo de 5.000 líneas, al menos 19 en menos de 300 ms) en `tests/perf/diff-5000-lines.test.ts`
+- [X] T118 [US6] Ampliar la suite de regresión de solo lectura con la apertura de diffs y la vista de cambios en `tests/integration/readonly-session.test.ts` (AC-16)
 
 ### Implementation for User Story 6
 
-- [ ] T119 [P] [US6] Implementar los analizadores de `diff-tree` en `src/git/parse/changes.ts` (data-model.md `ChangedFile.status`, `ChangedFile.binary`, `ChangedFile.oldPath`)
-- [ ] T120 [US6] Implementar la lectura de cambios (estados y `numstat` en paralelo, `--root` para el inicial) en `src/git/changes.ts` (depende de T119)
-- [ ] T121 [P] [US6] Implementar la lectura de contenido con `git cat-file blob` en `src/git/blob.ts`
-- [ ] T122 [US6] Implementar el proveedor de documentos de solo lectura del esquema `gitmap-blob` en `src/diff/blob-provider.ts` (depende de T121)
-- [ ] T123 [US6] Implementar la apertura del diff con `vscode.diff`, título "<archivo> (<hash corto>)" y grupo al costado en `src/diff/open-diff.ts` (depende de T122)
-- [ ] T124 [P] [US6] Implementar las letras y colores `A`, `M`, `D` y `R` con `gitDecoration.*` en `src/views/decorations.ts`
-- [ ] T125 [US6] Implementar la vista "Cambios del commit" (último mapa que estuvo activo, título y hash corto, "Commit inicial", mensaje de sin cambios de texto, y el aviso "el commit ya no está en el mapa" cuando una actualización lo elimina, sin cerrar los diffs ya abiertos) y el selector de padre en `src/views/changes-view.ts` (depende de T120, T124)
-- [ ] T126 [US6] Agregar la vista, los comandos `gitmap.openChanges`, `gitmap.openChangedFile` y `gitmap.pickParent` y las decoraciones en `package.json` y `package.nls.json`, y cablearlos en `src/commands/index.ts`
-- [ ] T127 [US6] Manejar `selectCommit` y `openChanges` en `src/map/map-panel.ts` y abrir los cambios con doble click y `Enter` en `src/webview/main.ts`
-- [ ] T128 [P] [US6] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
-- [ ] T129 [US6] Ejecutar la prueba AC-46 con `npm run test:perf`, anotar el equipo y optimizar la lectura si no se cumple en `tests/perf/diff-5000-lines.test.ts`
+- [X] T119 [P] [US6] Implementar los analizadores de `diff-tree` en `src/git/parse/changes.ts` (data-model.md `ChangedFile.status`, `ChangedFile.binary`, `ChangedFile.oldPath`)
+- [X] T120 [US6] Implementar la lectura de cambios (estados y `numstat` en paralelo, `--root` para el inicial) en `src/git/changes.ts` (depende de T119)
+- [X] T121 [P] [US6] Implementar la lectura de contenido con `git cat-file blob` en `src/git/blob.ts`
+- [X] T122 [US6] Implementar el proveedor de documentos de solo lectura del esquema `gitmap-blob` en `src/diff/blob-provider.ts` (depende de T121)
+- [X] T123 [US6] Implementar la apertura del diff con `vscode.diff`, título "<archivo> (<hash corto>)" y grupo al costado en `src/diff/open-diff.ts` (depende de T122)
+- [X] T124 [P] [US6] Implementar las letras y colores `A`, `M`, `D` y `R` con `gitDecoration.*` en `src/views/decorations.ts`
+- [X] T125 [US6] Implementar la vista "Cambios del commit" (último mapa que estuvo activo, título y hash corto, "Commit inicial", mensaje de sin cambios de texto, y el aviso "el commit ya no está en el mapa" cuando una actualización lo elimina, sin cerrar los diffs ya abiertos) y el selector de padre en `src/views/changes-view.ts` (depende de T120, T124)
+- [X] T126 [US6] Agregar la vista, los comandos `gitmap.openChanges`, `gitmap.openChangedFile` y `gitmap.pickParent` y las decoraciones en `package.json` y `package.nls.json`, y cablearlos en `src/commands/index.ts`
+- [X] T127 [US6] Manejar `selectCommit` y `openChanges` en `src/map/map-panel.ts` y abrir los cambios con doble click y `Enter` en `src/webview/main.ts`
+- [X] T128 [P] [US6] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [X] T129 [US6] Ejecutar la prueba AC-46 con `npm run test:perf`, anotar el equipo y optimizar la lectura si no se cumple en `tests/perf/diff-5000-lines.test.ts`
 
 **Checkpoint**: US6 funciona: los cambios de cada commit se ven en el editor nativo.
 

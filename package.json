@@ -46,6 +46,10 @@
         {
           "id": "gitmap.repositories",
           "name": "%view.repositories.name%"
+        },
+        {
+          "id": "gitmap.commitChanges",
+          "name": "%view.commitChanges.name%"
         }
       ]
     },
@@ -53,6 +57,11 @@
       {
         "view": "gitmap.repositories",
         "contents": "%view.repositories.welcome%"
+      },
+      {
+        "view": "gitmap.commitChanges",
+        "contents": "%view.commitChanges.welcome%",
+        "when": "!gitmap.changes.active"
       }
     ],
     "commands": [
@@ -70,6 +79,21 @@
         "command": "gitmap.resetView",
         "category": "%command.category%",
         "title": "%command.resetView.title%"
+      },
+      {
+        "command": "gitmap.openChanges",
+        "category": "%command.category%",
+        "title": "%command.openChanges.title%"
+      },
+      {
+        "command": "gitmap.pickParent",
+        "category": "%command.category%",
+        "title": "%command.pickParent.title%",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "gitmap.openChangedFile",
+        "title": "%command.openChangedFile.title%"
       }
     ],
     "menus": {
@@ -78,6 +102,21 @@
           "command": "gitmap.openFolder",
           "when": "view == gitmap.repositories",
           "group": "navigation"
+        },
+        {
+          "command": "gitmap.pickParent",
+          "when": "view == gitmap.commitChanges && gitmap.changes.multiParent",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "gitmap.openChangedFile",
+          "when": "false"
+        },
+        {
+          "command": "gitmap.pickParent",
+          "when": "gitmap.changes.multiParent"
         }
       ]
     },

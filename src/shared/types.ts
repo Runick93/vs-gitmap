@@ -183,6 +183,27 @@ export interface GitMapTestApi {
   resetState(): Promise<void>;
   /** Hands the map of `repoKey` a message as if its webview had sent it. */
   postFromWebview(repoKey: string, message: unknown): Promise<void>;
+  /** What the "Commit changes" view shows now, and waits for a load in progress to end. */
+  getChanges(): Promise<ChangesSnapshot>;
+  /** Runs what a click on a file of "Commit changes" runs. */
+  openChangedFile(path: string): Promise<void>;
+  /** Picks the parent number `index` of a merge, as the selector does. */
+  pickParentIndex(index: number): Promise<void>;
+}
+
+/** The state of the "Commit changes" view (FR-027 to FR-030). */
+export interface ChangesSnapshot {
+  status: 'empty' | 'loading' | 'ready' | 'error' | 'gone';
+  /** Full hash of the commit that is shown, if any. */
+  hash: string | null;
+  /** Text under the title: the subject and the short hash. */
+  description: string;
+  /** What the view says above the list, if anything. */
+  message: string | null;
+  /** The parent the files are compared with; -1 for an initial commit. */
+  parentIndex: number;
+  parents: Array<{ short: string; subject: string }>;
+  files: Array<{ path: string; oldPath: string | null; status: FileStatus }>;
 }
 
 /** What the list of repositories knows about each entry (no Git state). */

@@ -7,6 +7,9 @@ import { MapPanels, STRIP_HEIGHT_KEY } from './map/map-panel';
 import { RepoStore } from './repos/repo-store';
 import { createLogger, type Logger } from './shared/log';
 import type { GitMapTestApi, TestMessageEvent } from './shared/types';
+import { registerBlobProvider } from './diff/blob-provider';
+import { registerDecorations } from './views/decorations';
+import { registerChangesView } from './views/changes-view';
 import { registerRepositoriesView } from './views/repositories-view';
 
 /** Everything the modules share. */
@@ -36,19 +39,27 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
   const graph = new GraphClient(
     vscode.Uri.joinPath(context.extensionUri, 'dist', 'worker.js').fsPath,
   );
+  const changes = registerChangesView(logger);
   const panels = new MapPanels({
     context,
     logger,
     graph,
+    changes: changes.controller,
     emit: (event) => testEvents.fire(event),
   });
   const services: Services = { context, logger, store, panels, testEvents };
 
   context.subscriptions.push(
     panels,
+    changes,
+    registerDecorations(),
+    registerBlobProvider(
+      async (path) => (await store.list()).some((entry) => entry.path === path),
+      logger,
+    ),
     { dispose: () => graph.dispose() },
     registerRepositoriesView(services.store),
-    registerCommands({ store: services.store, panels: services.panels, logger }),
+    registerCommands({ store: services.store, panels: services.panels, changes, logger }),
   );
 
   // Only the integration tests get an API (`ExtensionMode.Test`); real users get none.
@@ -62,6 +73,9 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
         await context.globalState.update(STRIP_HEIGHT_KEY, undefined);
       },
       postFromWebview: (repoKey, message) => panels.deliver(repoKey, message),
+      getChanges: () => changes.snapshot(),
+      openChangedFile: (path) => changes.openFile(path),
+      pickParentIndex: (index) => changes.pickParent(index),
     };
   }
   return undefined;

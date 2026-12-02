@@ -58,22 +58,23 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 - [ ] T014 [P] Prueba unitaria del orden de ubicación de `git` (`gitmap.gitPath`, luego `git.path`, luego `PATH`) con dependencias inyectadas en `tests/unit/git/locate.test.ts`
 - [ ] T015 [P] Prueba unitaria de los validadores de mensajes (entradas válidas, truncadas y hostiles) y de la codificación en columnas en `tests/unit/shared/protocol.test.ts` según [contracts/webview-protocol.md](contracts/webview-protocol.md)
 - [ ] T016 [P] Prueba unitaria del auxiliar de instantánea de solo lectura (detecta un archivo creado, modificado y eliminado, y fechas) en `tests/unit/fixtures/readonly-helper.test.ts`
+- [ ] T017 [P] Prueba unitaria de la CSP del webview (política con `nonce`, `default-src 'none'`, `connect-src 'none'`, sin recursos remotos ni estilos en atributos) en `tests/unit/map/html.test.ts`, escrita antes de implementar `src/map/html.ts`
 
 ### Implementación de la base
 
-- [ ] T017 [P] Definir los tipos compartidos en `src/shared/types.ts` según [data-model.md](data-model.md): `Repo` (`Repo.key`, `Repo.gitDirKind`, `Repo.refFormat`, `Repo.source`), `Commit` (`Commit.hash`, `Commit.short`, `Commit.kind`), `Ref` (`Ref.kind`, `Ref.isHead`), `Edge` (`Edge.kind`, `Edge.ghost`), `ChangedFile` (`ChangedFile.status`, `ChangedFile.binary`) y `Snapshot` (`Snapshot.truncated`)
-- [ ] T018 Definir el protocolo y sus validadores en `src/shared/protocol.ts` según [contracts/webview-protocol.md](contracts/webview-protocol.md), incluidos los mensajes de `init`, `status`, `snapshot`, `snapshotEnd`, `commitDetail`, `command` y los del sentido webview a extensión (depende de T017)
-- [ ] T019 Implementar el ejecutor de `git` en `src/git/runner.ts` según [contracts/git-commands.md](contracts/git-commands.md): `spawn` sin shell, lista cerrada, prefijo y entorno de endurecimiento, tope de 30 s para lecturas puntuales, y traducción de errores a razones de `NoData` (depende de T017)
-- [ ] T020 [P] Implementar la ubicación de `git` en `src/git/locate.ts` (`gitmap.gitPath`, `git.path` de la extensión Git integrada y `PATH`)
-- [ ] T021 [P] Implementar la comprobación de versión en `src/git/version.ts` (`git --version`, mínimo 2.30, soporte de `reftable` desde 2.45)
-- [ ] T022 [P] Implementar la recolección de textos para el webview en `src/l10n/strings.ts` con `vscode.l10n.t()` y el formateo de fechas con `Intl.DateTimeFormat(vscode.env.language)`
-- [ ] T023 [P] Crear el constructor de repositorios de prueba con `git fast-import` en `tests/fixtures/builder.ts` (crea el repositorio en una carpeta temporal fuera del proyecto)
-- [ ] T024 [P] Crear los escenarios de repositorio en `tests/fixtures/scenarios.ts`: lineal, con merges, `develop` integrada por Pull Request, tags anotados y livianos, `HEAD` suelto, vacío, dañado, *worktree*, con binarios, con texto que no es UTF-8, con ramas remotas y con `feature/...` sucesivas (depende de T023)
-- [ ] T025 [P] Crear el generador de repositorios de rendimiento de 5.000 y 10.000 commits y el comando `npm run fixtures` en `tests/fixtures/perf.ts` y `tests/fixtures/cli.ts` (depende de T023)
-- [ ] T026 [P] Implementar el auxiliar de instantánea de solo lectura (rutas, tamaños, fechas y contenido de `.git` y del árbol de trabajo, más `git status` con `GIT_OPTIONAL_LOCKS=0`) en `tests/integration/helpers/readonly.ts`
-- [ ] T027 [P] Implementar el arnés de integración (abrir un workspace de prueba, esperar mensajes del mapa, leer las pestañas abiertas y verificar siempre la instantánea de solo lectura al terminar) en `tests/integration/helpers/harness.ts` (depende de T026)
-- [ ] T028 Crear el HTML del webview con CSP estricta (`default-src 'none'`, `nonce`, recursos solo desde `dist/webview`) y el esqueleto del webview con el saludo `ready` → `init` en `src/map/html.ts` y `src/webview/main.ts`
-- [ ] T029 Crear `activate` y `deactivate`, el canal de salida "GitMap" (sin rutas fuera del repositorio) y el cableado de módulos en `src/extension.ts`
+- [ ] T018 [P] Definir los tipos compartidos en `src/shared/types.ts` según [data-model.md](data-model.md): `Repo` (`Repo.key`, `Repo.gitDirKind`, `Repo.refFormat`, `Repo.source`), `Commit` (`Commit.hash`, `Commit.short`, `Commit.kind`), `Ref` (`Ref.kind`, `Ref.isHead`), `Edge` (`Edge.kind`, `Edge.ghost`), `ChangedFile` (`ChangedFile.status`, `ChangedFile.binary`) y `Snapshot` (`Snapshot.truncated`)
+- [ ] T019 Definir el protocolo y sus validadores en `src/shared/protocol.ts` según [contracts/webview-protocol.md](contracts/webview-protocol.md), incluidos los mensajes de `init`, `status`, `snapshot`, `snapshotEnd`, `commitDetail`, `command` y los del sentido webview a extensión (depende de T018)
+- [ ] T020 Implementar el ejecutor de `git` en `src/git/runner.ts` según [contracts/git-commands.md](contracts/git-commands.md): `spawn` sin shell, lista cerrada, prefijo y entorno de endurecimiento, tope de 30 s para lecturas puntuales, y traducción de errores a razones de `NoData` (depende de T018)
+- [ ] T021 [P] Implementar la ubicación de `git` en `src/git/locate.ts` (`gitmap.gitPath`, `git.path` de la extensión Git integrada y `PATH`)
+- [ ] T022 [P] Implementar la comprobación de versión en `src/git/version.ts` (`git --version`, mínimo 2.30, soporte de `reftable` desde 2.45)
+- [ ] T023 [P] Implementar la recolección de textos para el webview en `src/l10n/strings.ts` con `vscode.l10n.t()` y el formateo de fechas con `Intl.DateTimeFormat(vscode.env.language)`
+- [ ] T024 [P] Crear el constructor de repositorios de prueba con `git fast-import` en `tests/fixtures/builder.ts` (crea el repositorio en una carpeta temporal fuera del proyecto)
+- [ ] T025 [P] Crear los escenarios de repositorio en `tests/fixtures/scenarios.ts`: lineal, con merges, `develop` integrada por Pull Request, tags anotados y livianos, `HEAD` suelto, vacío, dañado, *worktree*, con binarios, con texto que no es UTF-8, con ramas remotas y con `feature/...` sucesivas (depende de T024)
+- [ ] T026 [P] Crear el generador de repositorios de rendimiento de 5.000 y 10.000 commits y el comando `npm run fixtures` en `tests/fixtures/perf.ts` y `tests/fixtures/cli.ts` (depende de T024)
+- [ ] T027 [P] Implementar el auxiliar de instantánea de solo lectura (rutas, tamaños, fechas y contenido de `.git` y del árbol de trabajo, más `git status` con `GIT_OPTIONAL_LOCKS=0`) en `tests/integration/helpers/readonly.ts`
+- [ ] T028 [P] Implementar el arnés de integración (abrir un workspace de prueba, esperar mensajes del mapa, leer las pestañas abiertas y verificar siempre la instantánea de solo lectura al terminar) en `tests/integration/helpers/harness.ts` (depende de T027)
+- [ ] T029 Crear el HTML del webview con CSP estricta (`default-src 'none'`, `nonce`, recursos solo desde `dist/webview`) y el esqueleto del webview con el saludo `ready` → `init` en `src/map/html.ts` y `src/webview/main.ts`, y hacer pasar la prueba de CSP de `tests/unit/map/html.test.ts`
+- [ ] T030 Crear `activate` y `deactivate`, el canal de salida "GitMap" (sin rutas fuera del repositorio) y el cableado de módulos en `src/extension.ts`
 
 **Checkpoint**: Base lista; las historias pueden empezar.
 
@@ -87,27 +88,27 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 1 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T030 [P] [US1] Prueba unitaria de la clave de identidad de rutas (mayúsculas, barras finales, enlaces simbólicos) en `tests/unit/repos/path-key.test.ts` (AC-06)
-- [ ] T031 [P] [US1] Prueba unitaria de la validación de carpeta (`.git` directorio o archivo, subcarpeta rechazada) en `tests/unit/repos/validate.test.ts` (AC-04, AC-05)
-- [ ] T032 [P] [US1] Prueba unitaria de la traducción de resultados de `git` a razones de "Sin datos" (vacío, dañado, carpeta ausente, `git` ausente, `git` viejo, `reftable` no soportado, directorio no seguro) en `tests/unit/map/nodata.test.ts` (AC-07, AC-08, AC-09, AC-71)
-- [ ] T033 [P] [US1] Prueba unitaria del manifiesto: estado vacío con "Tu historial, en perspectiva." y "Abrí un repositorio Git local para empezar." y el botón "Abrir carpeta" en `tests/unit/manifest.test.ts` (AC-02)
-- [ ] T034 [P] [US1] Prueba de integración de apertura: carpeta válida abre un mapa y entra en la lista, carpeta sin `.git` y subcarpeta se rechazan, *worktree* se acepta y la misma carpeta con otras mayúsculas enfoca el mapa existente, en `tests/integration/open-repo.test.ts` (AC-03, AC-04, AC-05, AC-06)
-- [ ] T035 [P] [US1] Prueba de integración de "Sin datos" con repositorio vacío, dañado, `gitmap.gitPath` inexistente y `gitmap.gitPath` apuntando a una versión menor a 2.30, en `tests/integration/nodata.test.ts` (AC-07, AC-08, AC-09, AC-71)
+- [ ] T031 [P] [US1] Prueba unitaria de la clave de identidad de rutas (mayúsculas, barras finales, enlaces simbólicos) en `tests/unit/repos/path-key.test.ts` (AC-06)
+- [ ] T032 [P] [US1] Prueba unitaria de la validación de carpeta (`.git` directorio o archivo, subcarpeta rechazada) en `tests/unit/repos/validate.test.ts` (AC-04, AC-05)
+- [ ] T033 [P] [US1] Prueba unitaria de la traducción de resultados de `git` a razones de "Sin datos" (vacío, dañado, carpeta ausente, `git` ausente, `git` viejo, `reftable` no soportado, directorio no seguro) en `tests/unit/map/nodata.test.ts` (AC-07, AC-08, AC-09, AC-71)
+- [ ] T034 [P] [US1] Prueba unitaria del manifiesto: estado vacío con "Tu historial, en perspectiva." y "Abrí un repositorio Git local para empezar." y el botón "Abrir carpeta", y que no declara autenticación ni pantallas de registro, en `tests/unit/manifest.test.ts` (AC-01, AC-02)
+- [ ] T035 [P] [US1] Prueba de integración de apertura: carpeta válida abre un mapa y entra en la lista, carpeta sin `.git` y subcarpeta se rechazan, *worktree* se acepta y la misma carpeta con otras mayúsculas enfoca el mapa existente, en `tests/integration/open-repo.test.ts` (AC-03, AC-04, AC-05, AC-06)
+- [ ] T036 [P] [US1] Prueba de integración de "Sin datos" con repositorio vacío, dañado, `gitmap.gitPath` inexistente y `gitmap.gitPath` apuntando a una versión menor a 2.30, en `tests/integration/nodata.test.ts` (AC-07, AC-08, AC-09, AC-71)
 
 ### Implementation for User Story 1
 
-- [ ] T036 [P] [US1] Implementar la clave de identidad de rutas en `src/repos/path-key.ts` (`realpath.native`, sin barras finales, minúsculas en Windows y macOS) (data-model.md `Repo.key`)
-- [ ] T037 [P] [US1] Implementar la validación de carpeta en `src/repos/validate.ts` (data-model.md `Repo.gitDirKind`)
-- [ ] T038 [US1] Implementar el almacén de repositorios agregados en `src/repos/repo-store.ts` sobre `globalState` (data-model.md `Persisted.gitmap.addedRepos`, `Repo.source`) (depende de T036)
-- [ ] T039 [US1] Implementar la detección de formato de referencias y del estado del repositorio en `src/git/refs.ts` (data-model.md `Repo.refFormat`), usando `git rev-parse --show-toplevel --git-dir --git-common-dir` y `--show-ref-format` (depende de T019)
-- [ ] T040 [US1] Implementar el servicio de carga con los estados del mapa y las razones de "Sin datos" en `src/map/commit-service.ts` (data-model.md `MapViewState.status`) (depende de T021, T039)
-- [ ] T041 [US1] Implementar el panel del mapa en `src/map/map-panel.ts`: un panel por clave de repositorio, título "GitMap · <nombre>", ruta en la descripción emergente y enfoque del panel existente (depende de T028, T040)
-- [ ] T042 [US1] Agregar las contribuciones de la vista y el contenedor "GitMap" (`gitmap`, `gitmap.repositories`, `viewsWelcome`) y el comando `gitmap.openFolder` en `package.json` y `package.nls.json` según [contracts/vscode-contributions.md](contracts/vscode-contributions.md)
-- [ ] T043 [US1] Implementar la vista "Repositorios" con la insignia de cantidad en `src/views/repositories-view.ts` (depende de T038)
-- [ ] T044 [US1] Implementar el comando "Abrir carpeta" en `src/commands/index.ts`: selector de carpetas, validación con mensaje claro, alta en la lista, apertura del mapa y enfoque del duplicado (depende de T037, T038, T041, T043)
-- [ ] T045 [US1] Agregar a `src/shared/protocol.ts` y a [contracts/webview-protocol.md](contracts/webview-protocol.md) el mensaje `openGitSettings` (webview a extensión) que abre el ajuste `gitmap.gitPath`, y manejarlo en `src/map/map-panel.ts`
-- [ ] T046 [US1] Mostrar en el webview los estados "Cargando…" y "Sin datos" con el motivo y la acción de abrir el ajuste de `git` en `src/webview/main.ts` y `src/webview/styles.css`, con las variables del tema
-- [ ] T047 [P] [US1] Agregar los textos de esta historia en español e inglés (incluido "Sin datos" y "No Data") en `package.nls.json`, `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [ ] T037 [P] [US1] Implementar la clave de identidad de rutas en `src/repos/path-key.ts` (`realpath.native`, sin barras finales, minúsculas en Windows y macOS) (data-model.md `Repo.key`)
+- [ ] T038 [P] [US1] Implementar la validación de carpeta en `src/repos/validate.ts` (data-model.md `Repo.gitDirKind`)
+- [ ] T039 [US1] Implementar el almacén de repositorios agregados en `src/repos/repo-store.ts` sobre `globalState` (data-model.md `Persisted.gitmap.addedRepos`, `Repo.source`) (depende de T037)
+- [ ] T040 [US1] Implementar la detección de formato de referencias y del estado del repositorio en `src/git/refs.ts` (data-model.md `Repo.refFormat`), usando `git rev-parse --show-toplevel --git-dir --git-common-dir` y `--show-ref-format` (depende de T020)
+- [ ] T041 [US1] Implementar el servicio de carga con los estados del mapa y las razones de "Sin datos" en `src/map/commit-service.ts` (data-model.md `MapViewState.status`) (depende de T022, T040)
+- [ ] T042 [US1] Implementar el panel del mapa en `src/map/map-panel.ts`: un panel por clave de repositorio, título "GitMap · <nombre>", ruta en la descripción emergente y enfoque del panel existente (depende de T029, T041)
+- [ ] T043 [US1] Agregar las contribuciones de la vista y el contenedor "GitMap" (`gitmap`, `gitmap.repositories`, `viewsWelcome`) y el comando `gitmap.openFolder` en `package.json` y `package.nls.json` según [contracts/vscode-contributions.md](contracts/vscode-contributions.md)
+- [ ] T044 [US1] Implementar la vista "Repositorios" con la insignia de cantidad en `src/views/repositories-view.ts` (depende de T039)
+- [ ] T045 [US1] Implementar el comando "Abrir carpeta" en `src/commands/index.ts`: selector de carpetas, validación con mensaje claro, alta en la lista, apertura del mapa y enfoque del duplicado (depende de T038, T039, T042, T044)
+- [ ] T046 [US1] Agregar a `src/shared/protocol.ts` y a [contracts/webview-protocol.md](contracts/webview-protocol.md) el mensaje `openGitSettings` (webview a extensión) que abre el ajuste `gitmap.gitPath`, y manejarlo en `src/map/map-panel.ts`
+- [ ] T047 [US1] Mostrar en el webview los estados "Cargando…" y "Sin datos" con el motivo y la acción de abrir el ajuste de `git` en `src/webview/main.ts` y `src/webview/styles.css`, con las variables del tema
+- [ ] T048 [P] [US1] Agregar los textos de esta historia en español e inglés (incluido "Sin datos" y "No Data") en `package.nls.json`, `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: US1 funciona por sí sola: se abre la pestaña con sus estados; el dibujo del mapa llega en US2.
 
@@ -121,28 +122,29 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 2 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T048 [P] [US2] Prueba unitaria del analizador de `git log` (separadores NUL y `0x1f`, merges, revert, título con caracteres especiales) en `tests/unit/git/parse-log.test.ts`
-- [ ] T049 [P] [US2] Prueba unitaria del analizador de referencias (tags anotados y livianos, `HEAD` suelto, ramas remotas excluidas) en `tests/unit/git/parse-refs.test.ts`
-- [ ] T050 [P] [US2] Prueba unitaria del orden topológico del layout (padres a la izquierda de sus hijos, aristas de primer padre e integración, cantidad de commits y ramas) en `tests/unit/graph/layout-order.test.ts` (AC-19, AC-25)
-- [ ] T051 [P] [US2] Prueba unitaria del recorte por viewport y del nivel de detalle por zoom en `tests/unit/webview/culling.test.ts` y `tests/unit/webview/lod.test.ts`
-- [ ] T052 [P] [US2] Prueba de integración del historial: solo ramas locales (AC-17), historial completo de más de 10.000 commits (AC-18), `HEAD` suelto y etiquetas de ramas, tags y `HEAD` (AC-26), y barra, mapa, franja y pie presentes (AC-47), en `tests/integration/history.test.ts`
-- [ ] T053 [P] [US2] Prueba de rendimiento AC-44 (20 aperturas del repositorio de 5.000 commits hasta el primer dibujo, al menos 19 en menos de 1,5 s) en `tests/perf/open-5000.test.ts`
+- [ ] T049 [P] [US2] Prueba unitaria del analizador de `git log` (separadores NUL y `0x1f`, merges, revert, título con caracteres especiales) en `tests/unit/git/parse-log.test.ts`
+- [ ] T050 [P] [US2] Prueba unitaria del analizador de referencias (tags anotados y livianos, `HEAD` suelto, ramas remotas excluidas) en `tests/unit/git/parse-refs.test.ts`
+- [ ] T051 [P] [US2] Prueba unitaria del orden topológico del layout (padres a la izquierda de sus hijos, aristas de primer padre e integración, cantidad de commits y ramas) en `tests/unit/graph/layout-order.test.ts` (AC-19, AC-25)
+- [ ] T052 [P] [US2] Prueba unitaria del recorte por viewport y del nivel de detalle por zoom en `tests/unit/webview/culling.test.ts` y `tests/unit/webview/lod.test.ts`
+- [ ] T053 [P] [US2] Prueba de integración del historial: solo ramas locales (AC-17), historial completo de más de 10.000 commits (AC-18), `HEAD` suelto y etiquetas de ramas, tags y `HEAD` (AC-26), y barra, mapa, franja y pie presentes (AC-47), en `tests/integration/history.test.ts`
+- [ ] T054 [P] [US2] Prueba de rendimiento AC-44 (20 aperturas del repositorio de 5.000 commits hasta el primer dibujo, al menos 19 en menos de 1,5 s) en `tests/perf/open-5000.test.ts`
+- [ ] T055 [P] [US2] Prueba unitaria del pie de estado (estado, ramas locales, commits y "Solo lectura") y de la pista de uso del mapa en `tests/unit/webview/chrome.test.ts` (AC-51, AC-53)
 
 ### Implementation for User Story 2
 
-- [ ] T054 [P] [US2] Implementar el analizador de `git log` en `src/git/parse/log.ts` (data-model.md `Commit.hash`, `Commit.short`, `Commit.kind`, `Commit.committerTime`)
-- [ ] T055 [P] [US2] Implementar el analizador de referencias y de `HEAD` en `src/git/parse/refs.ts` (data-model.md `Ref.kind`, `Ref.isHead`)
-- [ ] T056 [US2] Implementar la lectura del historial en flujo y de las referencias en `src/git/history.ts` y completar `src/git/refs.ts` (depende de T019, T054, T055)
-- [ ] T057 [US2] Implementar el layout inicial en `src/graph/layout.ts`: posición `x` por orden topológico, aristas, tipo de commit y una fila por línea como asignación provisoria de carriles que reemplaza US3 (data-model.md `Commit.x`, `Edge.kind`, `Snapshot.truncated`)
-- [ ] T058 [US2] Implementar el punto de entrada del worker (lectura de `git`, análisis y layout fuera del hilo principal) en `src/graph/worker.ts` y su ciclo de vida en `src/map/commit-service.ts` (depende de T056, T057)
-- [ ] T059 [US2] Implementar el envío del snapshot en bloques columnares de hasta 5.000 commits y `snapshotEnd` en `src/map/commit-service.ts` y `src/shared/protocol.ts` (depende de T058)
-- [ ] T060 [US2] Implementar la recepción del snapshot y el estado del webview en `src/webview/state.ts` y `src/webview/main.ts` (depende de T059)
-- [ ] T061 [US2] Implementar el módulo de viewport (transformación, ajuste inicial y centrado en `HEAD`) en `src/webview/viewport.ts`
-- [ ] T062 [US2] Implementar el dibujo del mapa en `src/webview/canvas-renderer.ts`: nodos, aristas con curva suave, merges con nodo hueco y arista discontinua con flecha, etiquetas de ramas, tags y `HEAD`, hashes, anillo punteado giratorio con reducción de movimiento, y recorte por viewport (depende de T060, T061)
-- [ ] T063 [P] [US2] Implementar el nivel de detalle por zoom en `src/webview/lod.ts` (textos ocultos por debajo de 6 px de tamaño dibujado)
-- [ ] T064 [US2] Implementar el tema base (variables `--vscode-*`, clase de tema y tipografías) en `src/webview/theme.ts` y la barra, el área del mapa y el pie con "Cargando…", "Actualizado", "Actualizando…" y "Sin datos", las ramas locales y los commits en `src/webview/main.ts` y `src/webview/styles.css` (data-model.md `MapViewState.status`)
-- [ ] T065 [US2] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
-- [ ] T066 [US2] Ejecutar la prueba de rendimiento AC-44 con `npm run test:perf`, anotar el equipo y ajustar la lectura o el envío por bloques si no se cumple (R6 de [research.md](research.md)) en `tests/perf/open-5000.test.ts`
+- [ ] T056 [P] [US2] Implementar el analizador de `git log` en `src/git/parse/log.ts` (data-model.md `Commit.hash`, `Commit.short`, `Commit.kind`, `Commit.committerTime`)
+- [ ] T057 [P] [US2] Implementar el analizador de referencias y de `HEAD` en `src/git/parse/refs.ts` (data-model.md `Ref.kind`, `Ref.isHead`)
+- [ ] T058 [US2] Implementar la lectura del historial en flujo y de las referencias en `src/git/history.ts` y completar `src/git/refs.ts` (depende de T020, T056, T057)
+- [ ] T059 [US2] Implementar el layout inicial en `src/graph/layout.ts`: posición `x` por orden topológico, aristas, tipo de commit y una fila por línea como asignación provisoria de carriles que reemplaza US3 (data-model.md `Commit.x`, `Edge.kind`, `Snapshot.truncated`)
+- [ ] T060 [US2] Implementar el punto de entrada del worker (lectura de `git`, análisis y layout fuera del hilo principal) en `src/graph/worker.ts` y su ciclo de vida en `src/map/commit-service.ts` (depende de T058, T059)
+- [ ] T061 [US2] Implementar el envío del snapshot en bloques columnares de hasta 5.000 commits y `snapshotEnd` en `src/map/commit-service.ts` y `src/shared/protocol.ts` (depende de T060)
+- [ ] T062 [US2] Implementar la recepción del snapshot y el estado del webview en `src/webview/state.ts` y `src/webview/main.ts` (depende de T061)
+- [ ] T063 [US2] Implementar el módulo de viewport (transformación, ajuste inicial y centrado en `HEAD`) en `src/webview/viewport.ts`
+- [ ] T064 [US2] Implementar el dibujo del mapa en `src/webview/canvas-renderer.ts`: nodos, aristas con curva suave, merges con nodo hueco y arista discontinua con flecha, etiquetas de ramas, tags y `HEAD`, hashes, anillo punteado giratorio con reducción de movimiento, y recorte por viewport (depende de T062, T063)
+- [ ] T065 [P] [US2] [PROVISIONAL R16] Implementar el nivel de detalle por zoom en `src/webview/lod.ts` (textos ocultos por debajo de 6 px de tamaño dibujado)
+- [ ] T066 [US2] Implementar el tema base (variables `--vscode-*`, clase de tema y tipografías) en `src/webview/theme.ts` y la barra, el área del mapa y el pie con "Cargando…", "Actualizado", "Actualizando…" y "Sin datos", las ramas locales y los commits en `src/webview/main.ts` y `src/webview/styles.css` (data-model.md `MapViewState.status`)
+- [ ] T067 [US2] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [ ] T068 [US2] Ejecutar la prueba de rendimiento AC-44 con `npm run test:perf`, anotar el equipo y ajustar la lectura o el envío por bloques si no se cumple (R6 de [research.md](research.md)) en `tests/perf/open-5000.test.ts`
 
 **Checkpoint**: US1 y US2 funcionan: se abre un repositorio y se ve su historial completo.
 
@@ -156,23 +158,23 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 3 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T067 [P] [US3] Prueba unitaria del tipo y color lógico por nombre de rama (`main` y `master` azul, `develop` verde, `feature/` amarillo, `hotfix/` y `fix/` rojo, otras en violetas y rosas distintos) en `tests/unit/graph/branch-kind.test.ts`
-- [ ] T068 [P] [US3] Prueba unitaria de la asignación de commits a líneas (prioridad `main`, `master`, `develop` y alfabético, rama de `HEAD` sin ellas, tramos de merges de `develop` por los tres formatos de título) en `tests/unit/graph/lines.test.ts`
-- [ ] T069 [P] [US3] Prueba unitaria de carriles (propios y filas compartidas sin solapamiento, `feature/...` sucesivas, `claude/x` que sale de `develop`) en `tests/unit/graph/lanes.test.ts` (AC-20, AC-21, AC-22)
-- [ ] T070 [P] [US3] Prueba unitaria del nodo repetido de `develop` cuando su punta está en la línea de `main` (el mismo commit, la cantidad no cambia, línea verde) en `tests/unit/graph/develop-ghost.test.ts` (AC-23)
-- [ ] T071 [P] [US3] Prueba unitaria de las paletas por tipo de tema (contraste de texto de al menos 4,5:1 y diferencia mínima entre colores de ramas en claro, oscuro y alto contraste; el color de integración no se usa en ramas) en `tests/unit/webview/palette.test.ts` (AC-24)
-- [ ] T072 [P] [US3] Prueba unitaria de la leyenda y de las notas "merge <rama>" y "revert" en `tests/unit/webview/legend.test.ts` (AC-49)
+- [ ] T069 [P] [US3] Prueba unitaria del tipo y color lógico por nombre de rama (`main` y `master` azul, `develop` verde, `feature/` amarillo, `hotfix/` y `fix/` rojo, otras en violetas y rosas distintos) en `tests/unit/graph/branch-kind.test.ts`
+- [ ] T070 [P] [US3] Prueba unitaria de la asignación de commits a líneas (prioridad `main`, `master`, `develop` y alfabético, rama de `HEAD` sin ellas, tramos de merges de `develop` por los tres formatos de título) en `tests/unit/graph/lines.test.ts`
+- [ ] T071 [P] [US3] Prueba unitaria de carriles (propios y filas compartidas sin solapamiento, `feature/...` sucesivas, `claude/x` que sale de `develop`) en `tests/unit/graph/lanes.test.ts` (AC-20, AC-21, AC-22)
+- [ ] T072 [P] [US3] Prueba unitaria del nodo repetido de `develop` cuando su punta está en la línea de `main` (el mismo commit, la cantidad no cambia, línea verde) en `tests/unit/graph/develop-ghost.test.ts` (AC-23)
+- [ ] T073 [P] [US3] Prueba unitaria de las paletas por tipo de tema (contraste de texto de al menos 4,5:1 y diferencia mínima entre colores de ramas en claro, oscuro y alto contraste; el color de integración no se usa en ramas) en `tests/unit/webview/palette.test.ts` (AC-24)
+- [ ] T074 [P] [US3] Prueba unitaria de la leyenda y de las notas "merge <rama>" y "revert" en `tests/unit/webview/legend.test.ts` (AC-49)
 
 ### Implementation for User Story 3
 
-- [ ] T073 [P] [US3] Implementar el tipo de rama y el color lógico por nombre en `src/graph/branch-kind.ts` (data-model.md `Line.kind`, `Line.colorKey`)
-- [ ] T074 [US3] Implementar la asignación de commits a líneas y tramos de `develop` en `src/graph/lines.ts` (depende de T073)
-- [ ] T075 [US3] Implementar los carriles propios y las filas compartidas por intervalos en `src/graph/lanes.ts` (data-model.md `Lane.own`, `Lane.label`) (depende de T074)
-- [ ] T076 [US3] Integrar líneas y carriles en `src/graph/layout.ts` (reemplaza la asignación provisoria de US2) y agregar el nodo repetido de `develop` (data-model.md `Commit.ghostOf`, `Edge.ghost`) (depende de T075)
-- [ ] T077 [P] [US3] Implementar las paletas de ramas por tipo de tema y su lectura al cambiar la clase de `body` en `src/webview/theme.ts`, tomando de [research.md](research.md) R18 los valores de la variante oscura
-- [ ] T078 [P] [US3] Implementar la leyenda con punto de color, nombre y referencia "merge" (en pastillas que se reparten en varias líneas) en `src/webview/legend.ts`
-- [ ] T079 [US3] Dibujar en `src/webview/canvas-renderer.ts` las guías de carril punteadas, el nombre al final de cada carril propio, las notas "merge <rama>" y "revert", el nodo repetido de `develop` con su línea verde y la regla de colocación de etiquetas y hashes de [research.md](research.md) R18 (depende de T076, T077)
-- [ ] T080 [US3] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [ ] T075 [P] [US3] Implementar el tipo de rama y el color lógico por nombre en `src/graph/branch-kind.ts` (data-model.md `Line.kind`, `Line.colorKey`)
+- [ ] T076 [US3] Implementar la asignación de commits a líneas y tramos de `develop` en `src/graph/lines.ts` (depende de T075)
+- [ ] T077 [US3] Implementar los carriles propios y las filas compartidas por intervalos en `src/graph/lanes.ts` (data-model.md `Lane.own`, `Lane.label`) (depende de T076)
+- [ ] T078 [US3] Integrar líneas y carriles en `src/graph/layout.ts` (reemplaza la asignación provisoria de US2) y agregar el nodo repetido de `develop` (data-model.md `Commit.ghostOf`, `Edge.ghost`) (depende de T077)
+- [ ] T079 [P] [US3] Implementar las paletas de ramas por tipo de tema y su lectura al cambiar la clase de `body` en `src/webview/theme.ts`, tomando de [research.md](research.md) R18 los valores de la variante oscura
+- [ ] T080 [P] [US3] Implementar la leyenda con punto de color, nombre y referencia "merge" (en pastillas que se reparten en varias líneas) en `src/webview/legend.ts`
+- [ ] T081 [US3] Dibujar en `src/webview/canvas-renderer.ts` las guías de carril punteadas, el nombre al final de cada carril propio, las notas "merge <rama>" y "revert", el nodo repetido de `develop` con su línea verde y la regla de colocación de etiquetas y hashes de [research.md](research.md) R18 (depende de T078, T079)
+- [ ] T082 [US3] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: US1 a US3 funcionan: mapa correcto, con carriles, colores y leyenda.
 
@@ -186,18 +188,19 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 4 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T081 [P] [US4] Prueba unitaria del viewport (zoom con foco, límites de 10 % y 400 %, pasos de 1,25 veces, ajuste entre 10 % y 100 %, 10 % centrado en `HEAD` si no entra, restablecer a 100 % en `HEAD` o en el commit más reciente) en `tests/unit/webview/viewport.test.ts` (AC-29, AC-30, AC-32, AC-48)
-- [ ] T082 [P] [US4] Prueba unitaria del manejo de entrada (paneo con click derecho sin menú contextual, `Ctrl+0`) en `tests/unit/webview/input.test.ts` (AC-31, AC-32)
-- [ ] T083 [P] [US4] Prueba de rendimiento AC-45 con el paquete del webview en un navegador de Playwright (10 s de zoom y paneo sobre 5.000 commits, al menos el 95 % de los cuadros a 60 FPS) en `tests/perf/webview-fps.test.ts` y su página de prueba `tests/perf/harness/index.html`
+- [ ] T083 [P] [US4] Prueba unitaria del viewport (zoom con foco, límites de 10 % y 400 %, pasos de 1,25 veces, ajuste entre 10 % y 100 %, 10 % centrado en `HEAD` si no entra, restablecer a 100 % en `HEAD` o en el commit más reciente) en `tests/unit/webview/viewport.test.ts` (AC-29, AC-30, AC-32, AC-48)
+- [ ] T084 [P] [US4] Prueba unitaria del manejo de entrada (paneo con click derecho sin menú contextual, `Ctrl+0`) en `tests/unit/webview/input.test.ts` (AC-31, AC-32)
+- [ ] T085 [P] [US4] Generar un snapshot de prueba (el worker corrido en Node sobre el repositorio de 5.000 commits, guardado como JSON) para el arnés del navegador en `tests/perf/harness/snapshot.ts`
+- [ ] T086 [US4] Prueba de rendimiento AC-45 con el paquete del webview en un navegador de Playwright (10 s de zoom y paneo sobre 5.000 commits, al menos el 95 % de los cuadros a 60 FPS) en `tests/perf/webview-fps.test.ts` y su página de prueba `tests/perf/harness/index.html`, que usa el snapshot de `tests/perf/harness/snapshot.ts` (depende de T085)
 
 ### Implementation for User Story 4
 
-- [ ] T084 [US4] Completar el módulo de viewport con zoom con foco en el cursor, límites, pasos y reglas de ajuste y restablecer en `src/webview/viewport.ts` (data-model.md `MapViewState.view.zoom`, `MapViewState.view.panX`, `MapViewState.view.panY`)
-- [ ] T085 [US4] Implementar la entrada del mapa (rueda, paneo con click derecho, cancelación del menú contextual y `Ctrl+0`) en `src/webview/main.ts`
-- [ ] T086 [P] [US4] Implementar el control flotante (alejar, acercar, porcentaje y restablecer) y la pista de uso en `src/webview/main.ts` y `src/webview/styles.css`
-- [ ] T087 [US4] Implementar "Ajustar vista" y "Restablecer zoom y centrar en HEAD" en el webview y los comandos `gitmap.fitView` y `gitmap.resetView` con el enlace `Ctrl+0` condicionado a `activeWebviewPanelId == 'gitmap.map'` en `src/commands/index.ts` y `package.json`
-- [ ] T088 [US4] Guardar el zoom y el paneo en `vscode.setState` y restaurarlos en `src/webview/state.ts`
-- [ ] T089 [US4] Ejecutar la prueba AC-45 con `npm run test:perf`, anotar el equipo y optimizar el dibujo si no se cumple en `src/webview/canvas-renderer.ts`
+- [ ] T087 [US4] Completar el módulo de viewport con zoom con foco en el cursor, límites, pasos y reglas de ajuste y restablecer en `src/webview/viewport.ts` (data-model.md `MapViewState.view.zoom`, `MapViewState.view.panX`, `MapViewState.view.panY`)
+- [ ] T088 [US4] Implementar la entrada del mapa (rueda, paneo con click derecho, cancelación del menú contextual y `Ctrl+0`) en `src/webview/main.ts`, y montar el control flotante de T089
+- [ ] T089 [P] [US4] Implementar el control flotante (alejar, acercar, porcentaje y restablecer) y la pista de uso en `src/webview/floating-control.ts` y `src/webview/styles.css`; se monta desde `src/webview/main.ts` dentro de T088
+- [ ] T090 [US4] Implementar "Ajustar vista" y "Restablecer zoom y centrar en HEAD" en el webview y los comandos `gitmap.fitView` y `gitmap.resetView` con el enlace `Ctrl+0` condicionado a `activeWebviewPanelId == 'gitmap.map'` en `src/commands/index.ts` y `package.json`
+- [ ] T091 [US4] Guardar el zoom y el paneo en `vscode.setState` y restaurarlos en `src/webview/state.ts`
+- [ ] T092 [US4] Ejecutar la prueba AC-45 con `npm run test:perf`, anotar el equipo y optimizar el dibujo si no se cumple en `src/webview/canvas-renderer.ts`
 
 **Checkpoint**: US1 a US4 funcionan: el mapa se recorre con fluidez.
 
@@ -211,20 +214,21 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 5 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T090 [P] [US5] Prueba unitaria del analizador del detalle (viñetas `- ` y `* `, coautores `Co-authored-by:` fuera del cuerpo, fecha del committer, padres no disponibles) en `tests/unit/git/parse-detail.test.ts` (AC-37)
-- [ ] T091 [P] [US5] Prueba unitaria de la selección y del acierto de click (nodo, fondo vacío, ramas ocultas) en `tests/unit/webview/hit-test.test.ts` (AC-33)
-- [ ] T092 [P] [US5] Prueba unitaria del alto de la franja (inicio en 240, mínimo 210, el mapa nunca menos de 200, achicado en un editor bajo sin cambiar el valor elegido) en `tests/unit/webview/strip-height.test.ts` (AC-61)
-- [ ] T093 [P] [US5] Prueba de integración de la franja: detalle de un commit con tag, copiar el hash al portapapeles con "Hash copiado", rama en un commit de una línea sin rama, y el alto de la franja guardado entre ventanas, en `tests/integration/strip.test.ts` (AC-35, AC-36, AC-50, AC-62)
+- [ ] T093 [P] [US5] Prueba unitaria del analizador del detalle (viñetas `- ` y `* `, coautores `Co-authored-by:` fuera del cuerpo, fecha del committer, padres no disponibles) en `tests/unit/git/parse-detail.test.ts` (AC-37)
+- [ ] T094 [P] [US5] Prueba unitaria de la selección y del acierto de click (nodo, fondo vacío, ramas ocultas) y del título al pasar el cursor en `tests/unit/webview/hit-test.test.ts` (AC-33)
+- [ ] T095 [P] [US5] Prueba unitaria del alto de la franja (inicio en 240, mínimo 210, el mapa nunca menos de 200, achicado en un editor bajo sin cambiar el valor elegido) en `tests/unit/webview/strip-height.test.ts` (AC-61)
+- [ ] T096 [P] [US5] Prueba unitaria del desplazamiento del mensaje de la franja (se mueve el mensaje y no las demás fichas, y otro commit empieza desde arriba) en `tests/unit/webview/strip-scroll.test.ts` (AC-63)
+- [ ] T097 [P] [US5] Prueba de integración de la franja: detalle de un commit con tag, copiar el hash al portapapeles con "Hash copiado", rama en un commit de una línea sin rama, y el alto de la franja guardado entre ventanas, en `tests/integration/strip.test.ts` (AC-35, AC-36, AC-50, AC-62)
 
 ### Implementation for User Story 5
 
-- [ ] T094 [P] [US5] Implementar la lectura del detalle bajo demanda en `src/git/commit-detail.ts` y su analizador en `src/git/parse/detail.ts` (data-model.md `CommitDetail.bulletLines`, `CommitDetail.coAuthors`, `CommitDetail.parents`)
-- [ ] T095 [US5] Manejar `requestDetail`, `commitDetail` y `copyHash` validando el hash contra el snapshot en `src/map/commit-service.ts` y `src/map/map-panel.ts` (depende de T094)
-- [ ] T096 [P] [US5] Implementar la selección y el acierto de click con grilla espacial en `src/webview/hit-test.ts`
-- [ ] T097 [US5] Implementar la franja en `src/webview/strip.ts`: arriba rama con ícono, tipo, hash corto con copia y botón "Ver cambios"; abajo mensaje con viñetas con barra de desplazamiento y tabla de datos de una línea cada uno; sin selección "Sin selección" con el botón deshabilitado (depende de T095, T096)
-- [ ] T098 [US5] Implementar el redimensionado por arrastre del borde superior y guardar el alto en `globalState` con `setStripHeight` en `src/webview/strip.ts` y `src/map/map-panel.ts` (data-model.md `Persisted.gitmap.stripHeight`)
-- [ ] T099 [P] [US5] Agregar el formato de fecha y hora del idioma de VS Code y los textos de esta historia en `src/l10n/strings.ts`, `package.nls.es.json` y `l10n/bundle.l10n.es.json`
-- [ ] T100 [US5] Enviar `selectCommit` al seleccionar o deseleccionar y marcar el anillo de selección en `src/webview/main.ts` y `src/webview/canvas-renderer.ts`
+- [ ] T098 [P] [US5] Implementar la lectura del detalle bajo demanda en `src/git/commit-detail.ts` y su analizador en `src/git/parse/detail.ts` (data-model.md `CommitDetail.bulletLines`, `CommitDetail.coAuthors`, `CommitDetail.parents`)
+- [ ] T099 [US5] Manejar `requestDetail`, `commitDetail` y `copyHash` validando el hash contra el snapshot en `src/map/commit-service.ts` y `src/map/map-panel.ts` (depende de T098)
+- [ ] T100 [P] [US5] Implementar la selección, el acierto de click con grilla espacial y el título del commit al pasar el cursor (*tooltip*, con el mismo texto que se anuncia al seleccionar con teclado) en `src/webview/hit-test.ts` y `src/webview/canvas-renderer.ts`
+- [ ] T101 [US5] Implementar la franja en `src/webview/strip.ts`: arriba rama con ícono, tipo, hash corto con copia y botón "Ver cambios"; abajo mensaje con viñetas con barra de desplazamiento y tabla de datos de una línea cada uno; sin selección "Sin selección" con el botón deshabilitado (depende de T099, T100)
+- [ ] T102 [US5] Implementar el redimensionado por arrastre del borde superior y guardar el alto en `globalState` con `setStripHeight` en `src/webview/strip.ts` y `src/map/map-panel.ts` (data-model.md `Persisted.gitmap.stripHeight`)
+- [ ] T103 [P] [US5] Agregar el formato de fecha y hora del idioma de VS Code y los textos de esta historia en `src/l10n/strings.ts`, `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [ ] T104 [US5] Enviar `selectCommit` al seleccionar o deseleccionar y marcar el anillo de selección en `src/webview/main.ts` y `src/webview/canvas-renderer.ts`
 
 **Checkpoint**: US1 a US5 funcionan: el flujo central de la extensión está completo.
 
@@ -238,19 +242,18 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 11 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T101 [P] [US11] Prueba unitaria de las reglas de lint (APIs de escritura de archivos en `src/`, `child_process` fuera de `src/git/`, importaciones de `vscode` o de Node en `src/shared`, `src/graph` y `src/webview`) con archivos de ejemplo en `tests/unit/lint/rules.test.ts`
-- [ ] T102 [P] [US11] Prueba unitaria del manifiesto: `engines`, `extensionKind`, `capabilities.untrustedWorkspaces.supported: false`, `capabilities.virtualWorkspaces.supported: false`, sin dependencias de ejecución y enlaces de teclado, en `tests/unit/manifest.test.ts` (AC-69)
-- [ ] T103 [P] [US11] Prueba unitaria de la CSP del webview (política con `nonce`, sin recursos remotos, sin estilos en atributos) en `tests/unit/map/html.test.ts`
-- [ ] T104 [P] [US11] Prueba unitaria de que los mensajes de error y del canal de salida no incluyen rutas fuera del repositorio ni datos de autor en `tests/unit/extension/logging.test.ts`
-- [ ] T105 [US11] Prueba de integración de solo lectura de toda la sesión disponible (abrir, navegar, refrescar, inspeccionar commits) con instantánea de `.git` y del árbol de trabajo antes y después, y comprobación de que el auxiliar detecta una escritura de control, en `tests/integration/readonly-session.test.ts` (AC-16)
+- [ ] T105 [P] [US11] Prueba unitaria de las reglas de lint (APIs de escritura de archivos en `src/`, `child_process` fuera de `src/git/`, importaciones de `vscode` o de Node en `src/shared`, `src/graph` y `src/webview`, y módulos o APIs de red y telemetría: `http`, `https`, `net`, `dgram`, `fetch`, `XMLHttpRequest`, `WebSocket`, `navigator.sendBeacon`) con archivos de ejemplo en `tests/unit/lint/rules.test.ts`
+- [ ] T106 [P] [US11] Prueba unitaria del manifiesto: `engines`, `extensionKind`, `capabilities.untrustedWorkspaces.supported: false`, `capabilities.virtualWorkspaces.supported: false`, sin dependencias de ejecución y enlaces de teclado, en `tests/unit/manifest.test.ts` (AC-69)
+- [ ] T107 [P] [US11] Prueba unitaria de que los mensajes de error y del canal de salida no incluyen rutas fuera del repositorio ni datos de autor en `tests/unit/shared/log.test.ts`
+- [ ] T108 [US11] Suite de regresión AC-16 de toda la sesión disponible (abrir, navegar, refrescar, inspeccionar commits), con instantánea de `.git` y del árbol de trabajo antes y después y una escritura de control que el auxiliar debe detectar, en `tests/integration/readonly-session.test.ts` (AC-16); no sustituye las pruebas de cada historia, porque cada prueba de integración ya verifica la instantánea de solo lectura desde US1
 
 ### Implementation for User Story 11
 
-- [ ] T106 [US11] Agregar las reglas de lint de restricción de APIs en `eslint.config.mjs` (T101)
-- [ ] T107 [US11] Agregar `capabilities`, `activationEvents` y categorías al manifiesto en `package.json` según [contracts/vscode-contributions.md](contracts/vscode-contributions.md) (T102)
-- [ ] T108 [US11] Revisar `src/map/html.ts` para cumplir la CSP final y `localResourceRoots` limitado a `dist/webview` (T103)
-- [ ] T109 [US11] Implementar el registro sin rutas ni datos del usuario en `src/extension.ts` (T104)
-- [ ] T110 [US11] Hacer pasar la prueba AC-16 corrigiendo cualquier escritura que detecte en `src/` (T105)
+- [ ] T109 [US11] Agregar las reglas de lint de restricción de APIs en `eslint.config.mjs`, incluida la prohibición de red y telemetría (T105)
+- [ ] T110 [US11] Agregar `capabilities`, `activationEvents` y categorías al manifiesto en `package.json` según [contracts/vscode-contributions.md](contracts/vscode-contributions.md) (T106)
+- [ ] T111 [US11] Revisar `src/map/html.ts` contra la prueba de CSP de Foundational y limitar `localResourceRoots` a `dist/webview`
+- [ ] T112 [US11] Implementar el registro puro (sin importar `vscode`) en `src/shared/log.ts` y cablearlo al canal de salida desde `src/extension.ts` (T107)
+- [ ] T113 [US11] Hacer pasar la prueba AC-16 corrigiendo cualquier escritura que detecte en `src/` (T108)
 
 **Checkpoint**: Las historias P1 están completas y la garantía de solo lectura verificada.
 
@@ -264,25 +267,25 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 6 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T111 [P] [US6] Prueba unitaria de los analizadores de `diff-tree` (estados, renombrados, binarios por `numstat`, submódulos y cambios solo de permisos omitidos, commit inicial) en `tests/unit/git/parse-changes.test.ts`
-- [ ] T112 [P] [US6] Prueba unitaria del proveedor de contenido (decodificación tolerante de texto que no es UTF-8, lado vacío en agregados y eliminados, ruta con el nombre real del archivo) en `tests/unit/diff/blob-provider.test.ts`
-- [ ] T113 [P] [US6] Prueba de integración de cambios: abrir con doble click, `Enter` y "Ver cambios", diff en un grupo de editores al costado con el mapa intacto y la lista siguiendo la selección (AC-34), archivos modificados con la versión del padre y la del commit (AC-38), commit inicial (AC-39), selector de padre en merges (AC-40) y binarios descartados (AC-41, AC-42), en `tests/integration/changes.test.ts`
-- [ ] T114 [P] [US6] Prueba de rendimiento AC-46 (20 aperturas del diff de un archivo de 5.000 líneas, al menos 19 en menos de 300 ms) en `tests/perf/diff-5000-lines.test.ts`
-- [ ] T115 [US6] Ampliar la prueba de solo lectura con la apertura de diffs y la vista de cambios en `tests/integration/readonly-session.test.ts` (AC-16)
+- [ ] T114 [P] [US6] [PROVISIONAL R16] Prueba unitaria de los analizadores de `diff-tree` (estados, renombrados, binarios por `numstat`, submódulos y cambios solo de permisos omitidos, commit inicial) en `tests/unit/git/parse-changes.test.ts`
+- [ ] T115 [P] [US6] [PROVISIONAL R16] Prueba unitaria del proveedor de contenido (decodificación tolerante de texto que no es UTF-8, lado vacío en agregados y eliminados, ruta con el nombre real del archivo) en `tests/unit/diff/blob-provider.test.ts`
+- [ ] T116 [P] [US6] Prueba de integración de cambios: abrir con doble click, `Enter` y "Ver cambios", diff en un grupo de editores al costado con el mapa intacto y la lista siguiendo la selección (AC-34), archivos modificados con la versión del padre y la del commit (AC-38), commit inicial (AC-39), selector de padre en merges (AC-40) y binarios descartados (AC-41, AC-42), en `tests/integration/changes.test.ts`
+- [ ] T117 [P] [US6] Prueba de rendimiento AC-46 (20 aperturas del diff de un archivo de 5.000 líneas, al menos 19 en menos de 300 ms) en `tests/perf/diff-5000-lines.test.ts`
+- [ ] T118 [US6] Ampliar la suite de regresión de solo lectura con la apertura de diffs y la vista de cambios en `tests/integration/readonly-session.test.ts` (AC-16)
 
 ### Implementation for User Story 6
 
-- [ ] T116 [P] [US6] Implementar los analizadores de `diff-tree` en `src/git/parse/changes.ts` (data-model.md `ChangedFile.status`, `ChangedFile.binary`, `ChangedFile.oldPath`)
-- [ ] T117 [US6] Implementar la lectura de cambios (estados y `numstat` en paralelo, `--root` para el inicial) en `src/git/changes.ts` (depende de T116)
-- [ ] T118 [P] [US6] Implementar la lectura de contenido con `git cat-file blob` en `src/git/blob.ts`
-- [ ] T119 [US6] Implementar el proveedor de documentos de solo lectura del esquema `gitmap-blob` en `src/diff/blob-provider.ts` (depende de T118)
-- [ ] T120 [US6] Implementar la apertura del diff con `vscode.diff`, título "<archivo> (<hash corto>)" y grupo al costado en `src/diff/open-diff.ts` (depende de T119)
-- [ ] T121 [P] [US6] Implementar las letras y colores `A`, `M`, `D` y `R` con `gitDecoration.*` en `src/views/decorations.ts`
-- [ ] T122 [US6] Implementar la vista "Cambios del commit" (último mapa que estuvo activo, título y hash corto, "Commit inicial", mensaje de sin cambios de texto) y el selector de padre en `src/views/changes-view.ts` (depende de T117, T121)
-- [ ] T123 [US6] Agregar la vista, los comandos `gitmap.openChanges`, `gitmap.openChangedFile` y `gitmap.pickParent` y las decoraciones en `package.json` y `package.nls.json`, y cablearlos en `src/commands/index.ts`
-- [ ] T124 [US6] Manejar `selectCommit` y `openChanges` en `src/map/map-panel.ts` y abrir los cambios con doble click y `Enter` en `src/webview/main.ts`
-- [ ] T125 [P] [US6] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
-- [ ] T126 [US6] Ejecutar la prueba AC-46 con `npm run test:perf`, anotar el equipo y optimizar la lectura si no se cumple en `tests/perf/diff-5000-lines.test.ts`
+- [ ] T119 [P] [US6] Implementar los analizadores de `diff-tree` en `src/git/parse/changes.ts` (data-model.md `ChangedFile.status`, `ChangedFile.binary`, `ChangedFile.oldPath`)
+- [ ] T120 [US6] Implementar la lectura de cambios (estados y `numstat` en paralelo, `--root` para el inicial) en `src/git/changes.ts` (depende de T119)
+- [ ] T121 [P] [US6] Implementar la lectura de contenido con `git cat-file blob` en `src/git/blob.ts`
+- [ ] T122 [US6] Implementar el proveedor de documentos de solo lectura del esquema `gitmap-blob` en `src/diff/blob-provider.ts` (depende de T121)
+- [ ] T123 [US6] Implementar la apertura del diff con `vscode.diff`, título "<archivo> (<hash corto>)" y grupo al costado en `src/diff/open-diff.ts` (depende de T122)
+- [ ] T124 [P] [US6] Implementar las letras y colores `A`, `M`, `D` y `R` con `gitDecoration.*` en `src/views/decorations.ts`
+- [ ] T125 [US6] Implementar la vista "Cambios del commit" (último mapa que estuvo activo, título y hash corto, "Commit inicial", mensaje de sin cambios de texto, y el aviso "el commit ya no está en el mapa" cuando una actualización lo elimina, sin cerrar los diffs ya abiertos) y el selector de padre en `src/views/changes-view.ts` (depende de T120, T124)
+- [ ] T126 [US6] Agregar la vista, los comandos `gitmap.openChanges`, `gitmap.openChangedFile` y `gitmap.pickParent` y las decoraciones en `package.json` y `package.nls.json`, y cablearlos en `src/commands/index.ts`
+- [ ] T127 [US6] Manejar `selectCommit` y `openChanges` en `src/map/map-panel.ts` y abrir los cambios con doble click y `Enter` en `src/webview/main.ts`
+- [ ] T128 [P] [US6] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [ ] T129 [US6] Ejecutar la prueba AC-46 con `npm run test:perf`, anotar el equipo y optimizar la lectura si no se cumple en `tests/perf/diff-5000-lines.test.ts`
 
 **Checkpoint**: US6 funciona: los cambios de cada commit se ven en el editor nativo.
 
@@ -296,20 +299,20 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 7 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T127 [P] [US7] Prueba unitaria de la unión de repositorios del workspace y de la API de la extensión Git integrada sin duplicados en `tests/unit/repos/discovery.test.ts`
-- [ ] T128 [P] [US7] Prueba de integración de la lista: dos repositorios del workspace sin "Abrir carpeta" (AC-10) y dos carpetas llamadas `app` con ruta completa (AC-11), en `tests/integration/repo-list.test.ts`
-- [ ] T129 [P] [US7] Prueba de integración de pestañas: la vista de un mapa se conserva al alternar (AC-12), "Cerrar todos los mapas", "Quitar de la lista" que cierra su mapa y estado vacío (AC-13), en `tests/integration/tabs.test.ts`
-- [ ] T130 [P] [US7] Prueba de integración de restauración con el serializador de paneles y el estado guardado, y carpeta eliminada con "Sin datos" (AC-14, AC-15), en `tests/integration/session.test.ts`
+- [ ] T130 [P] [US7] Prueba unitaria de la unión de repositorios del workspace y de la API de la extensión Git integrada sin duplicados en `tests/unit/repos/discovery.test.ts`
+- [ ] T131 [P] [US7] Prueba de integración de la lista: dos repositorios del workspace sin "Abrir carpeta" (AC-10) y dos carpetas llamadas `app` con ruta completa (AC-11), en `tests/integration/repo-list.test.ts`
+- [ ] T132 [P] [US7] Prueba de integración de pestañas: la vista de un mapa se conserva al alternar (AC-12), "Cerrar todos los mapas", "Quitar de la lista" que cierra su mapa y estado vacío (AC-13), en `tests/integration/tabs.test.ts`
+- [ ] T133 [P] [US7] Prueba de integración de restauración con el serializador de paneles y el estado guardado, y carpeta eliminada con "Sin datos" (AC-14, AC-15), en `tests/integration/session.test.ts`
 
 ### Implementation for User Story 7
 
-- [ ] T131 [P] [US7] Implementar el descubrimiento (carpetas del workspace y API `vscode.git` si está activa) en `src/repos/discovery.ts`
-- [ ] T132 [US7] Completar la vista "Repositorios" (origen, ruta completa en la descripción emergente, "Quitar de la lista" para los agregados) en `src/views/repositories-view.ts` (data-model.md `Repo.source`) (depende de T131)
-- [ ] T133 [US7] Implementar la lista por entorno y la regla de que "Quitar de la lista" cierra el mapa en `src/repos/repo-store.ts` y `src/map/session.ts` (data-model.md `Persisted.gitmap.addedRepos`)
-- [ ] T134 [US7] Implementar el serializador de paneles y la restauración con "Sin datos" por carpeta ausente en `src/map/map-serializer.ts` y `src/map/session.ts`
-- [ ] T135 [US7] Persistir y restaurar el estado de vista (zoom, paneo y commit seleccionado) con `viewState` y `setState`, dejando el estado extensible para las ramas ocultas y la búsqueda de US9, en `src/webview/state.ts` y `src/map/map-panel.ts` (data-model.md `MapViewState.view.zoom`)
-- [ ] T136 [US7] Implementar `gitmap.closeAllMaps` y `gitmap.removeRepo` y el estado vacío al quedar sin repositorios en `src/commands/index.ts` y `package.json`
-- [ ] T137 [P] [US7] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [ ] T134 [P] [US7] Implementar el descubrimiento (carpetas del workspace y API `vscode.git` si está activa) en `src/repos/discovery.ts`
+- [ ] T135 [US7] Completar la vista "Repositorios" (origen, ruta completa en la descripción emergente, "Quitar de la lista" para los agregados) en `src/views/repositories-view.ts` (data-model.md `Repo.source`) (depende de T134)
+- [ ] T136 [US7] Implementar la lista por entorno y la regla de que "Quitar de la lista" cierra el mapa en `src/repos/repo-store.ts` y `src/map/session.ts` (data-model.md `Persisted.gitmap.addedRepos`)
+- [ ] T137 [US7] Implementar el serializador de paneles y la restauración con "Sin datos" por carpeta ausente en `src/map/map-serializer.ts` y `src/map/session.ts`
+- [ ] T138 [US7] Persistir y restaurar el estado de vista (zoom, paneo y commit seleccionado) con `viewState` y `setState`, dejando el estado extensible para las ramas ocultas y la búsqueda de US9, en `src/webview/state.ts` y `src/map/map-panel.ts` (data-model.md `MapViewState.view.zoom`)
+- [ ] T139 [US7] Implementar `gitmap.closeAllMaps` y `gitmap.removeRepo` y el estado vacío al quedar sin repositorios en `src/commands/index.ts` y `package.json`
+- [ ] T140 [P] [US7] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: US7 funciona: gestión de repositorios y sesión recuperable.
 
@@ -323,18 +326,18 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 8 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T138 [P] [US8] Prueba unitaria del *debounce* (cola de 250 ms, máximo de espera de 600 ms) y de la espera de archivos `.lock` en `tests/unit/watch/debounce.test.ts`
-- [ ] T139 [P] [US8] Prueba de integración de actualización: un commit y un cambio de rama externos se reflejan en menos de 1 s (AC-27, SC-012), un mapa oculto se actualiza al mostrarse, "Refrescar" relee (AC-28), el zoom se conserva y la vista se centra en `HEAD` (AC-70), en `tests/integration/auto-refresh.test.ts`
-- [ ] T140 [P] [US8] Prueba de integración de la lectura fallida (se conserva el último mapa válido y el siguiente evento reintenta) en `tests/integration/refresh-failure.test.ts`
+- [ ] T141 [P] [US8] Prueba unitaria del *debounce* (cola de 250 ms, máximo de espera de 600 ms) y de la espera de archivos `.lock` en `tests/unit/watch/debounce.test.ts`
+- [ ] T142 [P] [US8] Prueba de integración de actualización: un commit y un cambio de rama externos se reflejan en menos de 1 s (AC-27, SC-012), un mapa oculto se actualiza al mostrarse, "Refrescar" relee (AC-28), el zoom se conserva y la vista se centra en `HEAD` (AC-70), en `tests/integration/auto-refresh.test.ts`
+- [ ] T143 [P] [US8] Prueba de integración de la lectura fallida (se conserva el último mapa válido y el siguiente evento reintenta) y del commit seleccionado que desaparece tras actualizar (la lista avisa y los diffs abiertos siguen) en `tests/integration/refresh-failure.test.ts`
 
 ### Implementation for User Story 8
 
-- [ ] T141 [P] [US8] Implementar el *debounce* con máximo de espera en `src/watch/debounce.ts`
-- [ ] T142 [US8] Implementar el vigilante de `HEAD`, `refs/`, `packed-refs`, `reftable/` y de *worktrees* con espera de `.lock` en `src/watch/ref-watcher.ts` (depende de T141)
-- [ ] T143 [US8] Implementar la actualización (estado "Actualizando…", marca de desactualizado en mapas ocultos, lectura al mostrarse, `recenterOnHead` y conservación del último mapa válido) en `src/map/commit-service.ts` y `src/map/map-panel.ts` (depende de T142)
-- [ ] T144 [US8] Implementar el botón "Refrescar" y el comando `gitmap.refresh` en `src/webview/main.ts`, `src/commands/index.ts` y `package.json`
-- [ ] T145 [US8] Aplicar `recenterOnHead` conservando el zoom en `src/webview/viewport.ts` y `src/webview/state.ts`
-- [ ] T146 [P] [US8] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [ ] T144 [P] [US8] Implementar el *debounce* con máximo de espera en `src/watch/debounce.ts`
+- [ ] T145 [US8] Implementar el vigilante de `HEAD`, `refs/`, `packed-refs`, `reftable/` y de *worktrees* con espera de `.lock` en `src/watch/ref-watcher.ts` (depende de T144)
+- [ ] T146 [US8] [PROVISIONAL R16] Implementar la actualización (estado "Actualizando…", marca de desactualizado en mapas ocultos, lectura al mostrarse, `recenterOnHead` y conservación del último mapa válido) en `src/map/commit-service.ts` y `src/map/map-panel.ts` (depende de T145)
+- [ ] T147 [US8] Implementar el botón "Refrescar" y el comando `gitmap.refresh` en `src/webview/main.ts`, `src/commands/index.ts` y `package.json`
+- [ ] T148 [US8] Aplicar `recenterOnHead` conservando el zoom en `src/webview/viewport.ts` y `src/webview/state.ts`
+- [ ] T149 [P] [US8] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: US8 funciona: el mapa se mantiene al día.
 
@@ -348,15 +351,15 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 9 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T147 [P] [US9] Prueba unitaria de la visibilidad por ramas ocultas (carril que conserva su lugar, nodo repetido de `develop`, ramas sin carril, deselección del commit oculto) en `tests/unit/webview/visibility.test.ts` (AC-54, AC-55, AC-56, AC-57)
-- [ ] T148 [P] [US9] Prueba unitaria de la búsqueda (desde 4 caracteres, sin distinguir mayúsculas, "1 de N", orden del más reciente al más antiguo, "Sin resultados", rama oculta que vuelve a verse) en `tests/unit/webview/search.test.ts` (AC-58, AC-59, AC-60)
+- [ ] T150 [P] [US9] Prueba unitaria de la visibilidad por ramas ocultas (carril que conserva su lugar, nodo repetido de `develop`, ramas sin carril, deselección del commit oculto) en `tests/unit/webview/visibility.test.ts` (AC-54, AC-55, AC-56, AC-57)
+- [ ] T151 [P] [US9] Prueba unitaria de la búsqueda (desde 4 caracteres, sin distinguir mayúsculas, "1 de N", orden del más reciente al más antiguo, "Sin resultados", rama oculta que vuelve a verse) en `tests/unit/webview/search.test.ts` (AC-58, AC-59, AC-60)
 
 ### Implementation for User Story 9
 
-- [ ] T149 [US9] Implementar la alternancia de ramas en la leyenda con `aria-pressed` y el filtro de visibilidad en `src/webview/legend.ts` y `src/webview/canvas-renderer.ts`
-- [ ] T150 [US9] Implementar el campo "Buscar hash", `Ctrl+F`, `Enter`, `Escape` y el centrado en `src/webview/search.ts` y `src/webview/main.ts`, y guardar las ramas ocultas y el texto de búsqueda en el estado de vista de `src/webview/state.ts` para que se conserven al alternar pestañas y al restaurar la sesión (FR-009, FR-011, FR-040)
-- [ ] T151 [US9] Agregar el comando `gitmap.findCommit` con el enlace `Ctrl+F` condicionado a `activeWebviewPanelId == 'gitmap.map'` en `src/commands/index.ts` y `package.json`
-- [ ] T152 [P] [US9] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [ ] T152 [US9] Implementar la alternancia de ramas en la leyenda con `aria-pressed` y el filtro de visibilidad en `src/webview/legend.ts` y `src/webview/canvas-renderer.ts`
+- [ ] T153 [US9] Implementar el campo "Buscar hash", `Ctrl+F`, `Enter`, `Escape` y el centrado en `src/webview/search.ts` y `src/webview/main.ts`, y guardar las ramas ocultas y el texto de búsqueda en el estado de vista de `src/webview/state.ts` para que se conserven al alternar pestañas y al restaurar la sesión (FR-009, FR-011, FR-040)
+- [ ] T154 [US9] Agregar el comando `gitmap.findCommit` con el enlace `Ctrl+F` condicionado a `activeWebviewPanelId == 'gitmap.map'` en `src/commands/index.ts` y `package.json`
+- [ ] T155 [P] [US9] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: US9 funciona: ocultar ramas y buscar por hash.
 
@@ -370,19 +373,19 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 10 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T153 [P] [US10] Prueba unitaria de la navegación por teclado (padre, hijo, carril contiguo, `Enter`, `+` y `−`, selección siempre a la vista) en `tests/unit/webview/keyboard.test.ts` (AC-64)
-- [ ] T154 [P] [US10] Prueba unitaria de los anuncios accesibles (selección, estados del pie, nombres accesibles de botones, leyenda y búsqueda, reducción de movimiento) en `tests/unit/webview/a11y.test.ts` (AC-65)
-- [ ] T155 [P] [US10] Prueba unitaria del manifiesto: todos los comandos de la paleta, `explorer/context`, `scm/title` y el ajuste `gitmap.gitPath` con alcance `machine-overridable` en `tests/unit/manifest.test.ts` (AC-66, AC-67)
-- [ ] T156 [P] [US10] Prueba de integración de comandos y ajuste: los comandos existen con el prefijo `GitMap:`, "Abrir mapa aquí" sobre una carpeta válida, y `gitmap.gitPath` válido e inválido, en `tests/integration/commands.test.ts` (AC-66, AC-67)
+- [ ] T156 [P] [US10] Prueba unitaria de la navegación por teclado (padre, hijo, carril contiguo, `Enter`, `+` y `−`, selección siempre a la vista) en `tests/unit/webview/keyboard.test.ts` (AC-64)
+- [ ] T157 [P] [US10] Prueba unitaria de los anuncios accesibles (selección, estados del pie, nombres accesibles de botones, leyenda y búsqueda, reducción de movimiento) en `tests/unit/webview/a11y.test.ts` (AC-65)
+- [ ] T158 [P] [US10] Prueba unitaria del manifiesto: todos los comandos de la paleta, `explorer/context`, `scm/title` y el ajuste `gitmap.gitPath` con alcance `machine-overridable` en `tests/unit/manifest.test.ts` (AC-66, AC-67)
+- [ ] T159 [P] [US10] Prueba de integración de comandos y ajuste: los comandos existen con el prefijo `GitMap:`, "Abrir mapa aquí" sobre una carpeta válida, y `gitmap.gitPath` válido e inválido, en `tests/integration/commands.test.ts` (AC-66, AC-67)
 
 ### Implementation for User Story 10
 
-- [ ] T157 [US10] Implementar la navegación por teclado del mapa con las reglas de [research.md](research.md) R16 en `src/webview/keyboard.ts`
-- [ ] T158 [P] [US10] Implementar la región `aria-live`, los nombres accesibles y la reducción de movimiento en `src/webview/a11y.ts` y `src/webview/main.ts`
-- [ ] T159 [US10] Implementar los comandos restantes (`gitmap.openMap`, `gitmap.openMapHere`, `gitmap.openMapFromScm`, `gitmap.copyHash`) en `src/commands/index.ts`
-- [ ] T160 [US10] Agregar los menús `explorer/context` y `scm/title`, la configuración `gitmap.gitPath` y los títulos de comandos en `package.json` y `package.nls.json` (data-model.md `Persisted.gitmap.gitPath`)
-- [ ] T161 [US10] Aplicar el acento del tema (`--vscode-focusBorder` y botones) a botones, selección y marcas sin afectar los colores de ramas en `src/webview/theme.ts` y `src/webview/styles.css`
-- [ ] T162 [P] [US10] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [ ] T160 [US10] [PROVISIONAL R16] Implementar la navegación por teclado del mapa con las reglas de [research.md](research.md) R16 en `src/webview/keyboard.ts`
+- [ ] T161 [P] [US10] Implementar la región `aria-live`, los nombres accesibles y la reducción de movimiento en `src/webview/a11y.ts` y `src/webview/main.ts`
+- [ ] T162 [US10] Implementar los comandos restantes (`gitmap.openMap`, `gitmap.openMapHere`, `gitmap.openMapFromScm`, `gitmap.copyHash`) en `src/commands/index.ts`
+- [ ] T163 [US10] Agregar los menús `explorer/context` y `scm/title`, la configuración `gitmap.gitPath` y los títulos de comandos en `package.json` y `package.nls.json` (data-model.md `Persisted.gitmap.gitPath`)
+- [ ] T164 [US10] Aplicar el acento del tema (`--vscode-focusBorder` y botones) a botones, selección y marcas sin afectar los colores de ramas en `src/webview/theme.ts` y `src/webview/styles.css`
+- [ ] T165 [P] [US10] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: Todas las historias están completas.
 
@@ -392,16 +395,17 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 **Purpose**: Mejoras transversales, empaquetado y verificaciones manuales
 
-- [ ] T163 [P] Prueba unitaria de paridad de textos: todo texto de `vscode.l10n.t()` y de las claves de `package.nls.json` tiene su equivalente en español (AC-68), en `tests/unit/l10n/parity.test.ts`
-- [ ] T164 Completar las traducciones faltantes que detecte T163 en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
-- [ ] T165 [P] Actualizar `AGENTS.md` (los comandos ya existen) y escribir el `README.md` con instalación, uso y la garantía de solo lectura
-- [ ] T166 Ejecutar todas las pruebas de rendimiento (AC-44, AC-45 y AC-46) y registrar el equipo de medición (CPU, memoria y disco) y los resultados en `specs/001-gitmap-branch-map/quickstart.md`
-- [ ] T167 Revisar la seguridad: CSP, validación de mensajes, lista cerrada de `git`, `untrustedWorkspaces`, y ausencia de dependencias de ejecución, en `src/map/html.ts`, `src/shared/protocol.ts` y `src/git/runner.ts`
-- [ ] T168 Empaquetar el `.vsix` con `npm run package` (`@vscode/vsce`), comprobar que no incluye fuentes, pruebas ni mapas de fuente, instalarlo en un VS Code limpio con `code --install-extension` y repetir los escenarios 1, 2 y 5 de [quickstart.md](quickstart.md), en `package.json` y `.vscodeignore`
-- [ ] T169 Prueba manual en un entorno remoto (WSL o SSH) de los escenarios 2, 9, 11 y 14 de [quickstart.md](quickstart.md): selector de carpetas del equipo remoto, actualización automática y lista por entorno (AC-43, AC-72), y registrar el resultado en `specs/001-gitmap-branch-map/quickstart.md`
-- [ ] T170 Prueba manual de las verificaciones pendientes de [research.md](research.md) (estado del webview al reiniciar, vigilancia en WSL y SSH, atajos con foco en el mapa, colores `gitDecoration.*`, error de `reftable` en `git` viejo) y de Modo restringido (AC-69), y registrar el resultado en `specs/001-gitmap-branch-map/quickstart.md`
-- [ ] T171 Prueba manual del cambio entre temas claro, oscuro y de alto contraste, del acento personalizado y de la reducción de movimiento (AC-24, AC-52, AC-65) en un VS Code real, y registrar el resultado en `specs/001-gitmap-branch-map/quickstart.md`
-- [ ] T172 Ejecutar la validación completa de [quickstart.md](quickstart.md) y confirmar los AC-01 a AC-72, marcando en `specs/001-gitmap-branch-map/checklists/pre-plan.md` los ítems revisados
+- [ ] T166 [P] Prueba unitaria de paridad de textos: todo texto de `vscode.l10n.t()` y de las claves de `package.nls.json` tiene su equivalente en español (AC-68), en `tests/unit/l10n/parity.test.ts`
+- [ ] T167 Completar las traducciones faltantes que detecte T166 en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [ ] T168 [P] Actualizar `AGENTS.md` (los comandos ya existen) y escribir el `README.md` con instalación, uso y la garantía de solo lectura
+- [ ] T169 Ejecutar todas las pruebas de rendimiento (AC-44, AC-45 y AC-46) y registrar el equipo de medición (CPU, memoria y disco), que es el equipo de referencia de los umbrales, y los resultados en `specs/001-gitmap-branch-map/quickstart.md`
+- [ ] T170 Revisar la seguridad: CSP, validación de mensajes, lista cerrada de `git`, `untrustedWorkspaces`, y ausencia de dependencias de ejecución, en `src/map/html.ts`, `src/shared/protocol.ts` y `src/git/runner.ts`
+- [ ] T171 Empaquetar el `.vsix` con `npm run package` (`@vscode/vsce`), comprobar que no incluye fuentes, pruebas ni mapas de fuente, instalarlo en un VS Code limpio con `code --install-extension` y repetir los escenarios 1, 2 y 5 de [quickstart.md](quickstart.md), en `package.json` y `.vscodeignore`
+- [ ] T172 Prueba manual en un entorno remoto (WSL o SSH) de los escenarios 2, 9, 11 y 14 de [quickstart.md](quickstart.md): selector de carpetas del equipo remoto, actualización automática y lista por entorno (AC-43, AC-72), y registrar el resultado en `specs/001-gitmap-branch-map/quickstart.md`
+- [ ] T173 Prueba manual en macOS y en Linux arm64 de los escenarios 1, 2 y 5 de [quickstart.md](quickstart.md) y registrar el resultado en `specs/001-gitmap-branch-map/quickstart.md` (SC-005)
+- [ ] T174 Prueba manual de las verificaciones pendientes de [research.md](research.md) (estado del webview al reiniciar, vigilancia en WSL y SSH, atajos con foco en el mapa, colores `gitDecoration.*`, error de `reftable` en `git` viejo) y de Modo restringido (AC-69), y registrar el resultado en `specs/001-gitmap-branch-map/quickstart.md`
+- [ ] T175 Prueba manual del cambio entre temas claro, oscuro y de alto contraste, del acento personalizado y de la reducción de movimiento (AC-24, AC-52, AC-65) en un VS Code real, y registrar el resultado en `specs/001-gitmap-branch-map/quickstart.md`
+- [ ] T176 Ejecutar la validación completa de [quickstart.md](quickstart.md) y confirmar los AC-01 a AC-72 (AC-01 con la red desconectada), marcando en `specs/001-gitmap-branch-map/checklists/pre-plan.md` los ítems revisados
 
 ---
 
@@ -419,11 +423,11 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 ### User Story Dependencies
 
 - **US1 (P1)**: tras Foundational; no depende de otras historias
-- **US2 (P1)**: tras Foundational y el panel de US1 (T041); lee y dibuja el historial
-- **US3 (P1)**: depende de US2 (reemplaza la asignación provisoria de carriles de T057)
+- **US2 (P1)**: tras Foundational y el panel de US1 (T042); lee y dibuja el historial
+- **US3 (P1)**: depende de US2 (reemplaza la asignación provisoria de carriles de T059)
 - **US4 (P1)**: depende de US2 (viewport y dibujo); independiente de US3
 - **US5 (P1)**: depende de US2 (selección y mapa); independiente de US3 y US4
-- **US11 (P1)**: depende de la base y de las historias ya hechas para su prueba de sesión completa (T105); la regla de lint, el manifiesto y la CSP son independientes
+- **US11 (P1)**: depende de la base y de las historias ya hechas para su prueba de sesión completa (T108); la regla de lint, el manifiesto y la CSP son independientes
 - **US6 (P2)**: depende de US5 (selección) y de US2
 - **US7 (P2)**: depende de US1 y de US4 (estado de vista); US9 agrega después las ramas ocultas y la búsqueda al estado que US7 persiste
 - **US8 (P2)**: depende de US2 y de US4 (recentrado)
@@ -432,14 +436,14 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Within Each User Story
 
-- Las pruebas se escriben primero y deben fallar antes de implementar (Principio IX); las tareas de la fase US11 y T115 amplían pruebas de propiedades de código ya escrito, por lo que se escriben contra el comportamiento esperado y se contrastan con una escritura de control
+- Las pruebas se escriben primero y deben fallar antes de implementar (Principio IX). Las suites de regresión T108 y T118 consolidan comprobaciones que ya fallaron primero en cada historia (cada prueba de integración verifica la instantánea de solo lectura desde US1); no son pruebas nuevas del Principio IX y se contrastan con una escritura de control
 - Tipos y analizadores antes que servicios; servicios antes que comandos y vistas; núcleo antes que integración
 - Cada historia termina en su *checkpoint* antes de pasar a la siguiente prioridad
 
 ### Parallel Opportunities
 
 - Todas las tareas de Setup con [P] (T002 a T009)
-- En Foundational: pruebas T012 a T016 en paralelo, y luego T017, T020 a T026
+- En Foundational: pruebas T012 a T016 en paralelo, y luego T018, T021 a T027
 - Dentro de cada historia: todas las pruebas con [P] y los analizadores o módulos de archivos distintos
 - Con más de una persona: tras US2, US3, US4 y US5 se pueden repartir; tras US5, US6, US7 y US8
 
@@ -495,4 +499,5 @@ Task: "Implementar el analizador de referencias en src/git/parse/refs.ts"
 - Las pruebas de rendimiento se ejecutan aparte con `npm run test:perf` y dependen del equipo de medición, que se anota con los resultados
 - Hacer commit tras cada tarea o grupo lógico; detenerse en cada *checkpoint* para validar la historia por separado
 - Evitar: tareas vagas, conflictos de archivos y dependencias entre historias que rompan su independencia
+- Las tareas marcadas [PROVISIONAL R16] dependen de supuestos de `research.md` R16 todavía sin confirmar (submódulos y permisos, decodificación no UTF-8, último mapa válido, reglas de las flechas y umbral de 6 px); resolverlos con `/speckit-clarify` antes de implementarlas
 - Los ítems de `checklists/pre-plan.md` sin resolver (R16 de [research.md](research.md)) pueden cambiar tareas concretas: revisar antes de implementar

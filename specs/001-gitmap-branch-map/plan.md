@@ -21,7 +21,7 @@ Enfoque técnico (detalle y alternativas en [research.md](research.md)):
 
 **Language/Version**: TypeScript 5.x en modo estricto (`strict`, `noUncheckedIndexedAccess`), objetivo ES2022. Extension host sobre Node 20 (el que incluye VS Code 1.90) y webview sobre el Chromium de VS Code.
 
-**Primary Dependencies**: ninguna de ejecución (solo la API de VS Code y el `git` del usuario). Desarrollo: `typescript`, `esbuild`, `@types/vscode` (1.90), `@types/node` (20), `vitest`, `@vscode/test-cli`, `@vscode/test-electron`, `mocha`, `@vscode/vsce`, `@vscode/l10n-dev`, `eslint` con `typescript-eslint`, `prettier` y `playwright` (solo el arnés de rendimiento del webview). Versiones: las estables vigentes al implementar, fijadas en el lockfile.
+**Primary Dependencies**: ninguna de ejecución (solo la API de VS Code y el `git` del usuario). Desarrollo: `typescript`, `esbuild`, `jsdom`, `tsx`, `@types/vscode` (1.90), `@types/node` (20), `vitest`, `@vscode/test-cli`, `@vscode/test-electron`, `mocha`, `@vscode/vsce`, `@vscode/l10n-dev`, `eslint` con `typescript-eslint`, `prettier` y `playwright` (solo el arnés de rendimiento del webview). Versiones: las estables vigentes al implementar, fijadas en el lockfile.
 
 **Storage**: `ExtensionContext.globalState` (repositorios agregados y alto de la franja) y el estado del webview de VS Code (zoom, paneo, selección, ramas ocultas, búsqueda). Ningún archivo propio dentro de repositorios, de `.vscode` ni del disco del usuario.
 
@@ -50,7 +50,7 @@ Enfoque técnico (detalle y alternativas en [research.md](research.md)):
 | V. Solo APIs públicas y estables | Pasa: `vscode.diff`, `TreeView`, `WebviewPanelSerializer`, API de la extensión Git integrada (opcional) | Pasa: sin APIs propuestas ni comandos internos; los colores `gitDecoration.*` se validan en el arranque manual |
 | VI. Interfaz accesible y adaptada al tema | Pasa con excepción documentada | Pasa con la excepción de Complexity Tracking (paneo y alto de la franja solo con mouse) |
 | VII. Alcance acotado al PRD | Pasa: cada requisito trazado a FR/SC | Pasa: el plan no agrega funciones; los supuestos del plan están en [research.md](research.md) R16 |
-| VIII. Preguntar antes de inventar | Pasa con supuestos | Pasa: los vacíos del checklist `pre-plan.md` que no estaban resueltos se resolvieron con valores por defecto documentados en R16, para confirmar en `/speckit-clarify` |
+| VIII. Preguntar antes de inventar | Pasa con supuestos | Pasa: los vacíos del checklist `pre-plan.md` que no estaban resueltos se resolvieron con valores por defecto documentados en R16, confirmados en parte en `/speckit-clarify` (ver R16); quedan cuatro supuestos provisorios |
 | IX. Tests antes de integrar | Pasa: estrategia de pruebas definida | Pasa: las tareas deberán ordenar las pruebas antes de cada historia; prueba de solo lectura (AC-16) por cada cambio que toque la lectura |
 
 Resultado: sin violaciones sin justificar. Una excepción consciente al Principio VI figura en Complexity Tracking.

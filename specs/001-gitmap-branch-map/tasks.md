@@ -31,17 +31,17 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 **Purpose**: Inicialización del proyecto y herramientas
 
-- [ ] T001 Crear `package.json` en `package.json` con `name: gitmap`, `engines.vscode ^1.90.0`, `extensionKind: ["workspace"]`, `main: ./dist/extension.js`, `l10n: ./l10n`, sin dependencias de ejecución y con los scripts `build`, `lint`, `typecheck`, `test:unit`, `test:integration`, `test:perf`, `fixtures` y `package` de AGENTS.md (todavía sin `capabilities`: las agrega la fase de US11)
+- [ ] T001 Crear `package.json` en `package.json` con `name: gitmap`, `engines.vscode ^1.90.0`, `extensionKind: ["workspace"]`, `main: ./dist/extension.js`, `l10n: ./l10n`, sin dependencias de ejecución y con los scripts de AGENTS.md (`build`, `lint`, `typecheck`, `test:unit`, `package`; `test:integration` ejecuta `vscode-test`; `test:perf` ejecuta `vscode-test --label perf` para AC-44 y AC-46 dentro de VS Code y después `playwright test --config tests/perf/playwright.config.ts` para AC-45 en un navegador; `fixtures` ejecuta `tsx tests/fixtures/cli.ts`) (todavía sin `capabilities`: las agrega la fase de US11)
 - [ ] T002 [P] Crear `tsconfig.json` en `tsconfig.json` con `strict`, `noUncheckedIndexedAccess` y objetivo ES2022, más proyectos separados para `src/webview` (sin tipos de Node ni de `vscode`) y para el resto
 - [ ] T003 [P] Crear `esbuild.config.mjs` en `esbuild.config.mjs` con los tres destinos: `src/extension.ts` a CommonJS con `vscode` externo, `src/graph/worker.ts` a CommonJS y `src/webview/main.ts` a IIFE con `styles.css`, salida en `dist/`
 - [ ] T004 [P] Crear la configuración base de ESLint y Prettier en `eslint.config.mjs` y `.prettierrc.json` (typescript-eslint; las reglas de restricción de APIs se agregan en la fase de US11)
-- [ ] T005 [P] Crear `vitest.config.ts` en `vitest.config.ts` con los proyectos `unit` (entorno Node) y `webview` (entorno de DOM), apuntando a `tests/unit/`
-- [ ] T006 [P] Crear `.vscode-test.mjs` en `.vscode-test.mjs` para `@vscode/test-cli` con VS Code 1.90 como versión mínima y la estable, `--disable-extensions` y la confianza de workspace desactivada solo en el entorno de pruebas (la extensión se declara no compatible con el Modo restringido)
+- [ ] T005 [P] Crear `vitest.config.ts` en `vitest.config.ts` con los proyectos `unit` (entorno Node) y `webview` (entorno de DOM con `jsdom`), apuntando a `tests/unit/`
+- [ ] T006 [P] Crear `.vscode-test.mjs` en `.vscode-test.mjs` para `@vscode/test-cli` con VS Code 1.90 como versión mínima y la estable, una configuración por defecto para `tests/integration/` y otra con la etiqueta `perf` para `tests/perf/open-5000.test.ts` y `tests/perf/diff-5000-lines.test.ts`, `--disable-extensions` y la confianza de workspace desactivada solo en el entorno de pruebas (la extensión se declara no compatible con el Modo restringido)
 - [ ] T007 [P] Crear `.gitignore` y `.vscodeignore` en `.gitignore` y `.vscodeignore` (excluyen `node_modules`, `dist` del repositorio, `.vscode-test`, `*.vsix`, fuentes, pruebas y mapas de fuente del paquete)
 - [ ] T008 [P] Crear los archivos de textos en `package.nls.json`, `package.nls.es.json` y `l10n/bundle.l10n.es.json` con la estructura vacía y el script de extracción de `@vscode/l10n-dev`
 - [ ] T009 [P] Crear la configuración de depuración para `F5` en `.vscode/launch.json` y `.vscode/tasks.json` (solo configuración de desarrollo del repositorio, no de la extensión)
-- [ ] T010 Instalar las dependencias de desarrollo de [plan.md](plan.md) (typescript, esbuild, vitest, `@vscode/test-cli`, `@vscode/test-electron`, mocha, `@vscode/vsce`, `@vscode/l10n-dev`, eslint, typescript-eslint, prettier, playwright, `@types/vscode` 1.90, `@types/node` 20) y generar `package-lock.json` en `package.json` y `package-lock.json`
-- [ ] T011 Verificar que `npm run build`, `npm run lint`, `npm run typecheck` y `npm run test:unit` ejecutan sin errores sobre el proyecto vacío, ajustando los scripts de `package.json`
+- [ ] T010 Instalar las dependencias de desarrollo de [plan.md](plan.md) (typescript, esbuild, vitest, `jsdom`, `tsx`, `@vscode/test-cli`, `@vscode/test-electron`, mocha, `@vscode/vsce`, `@vscode/l10n-dev`, eslint, typescript-eslint, prettier, playwright, `@types/vscode` 1.90, `@types/node` 20), descargar el navegador de las pruebas de rendimiento con `npx playwright install chromium` y generar `package-lock.json` en `package.json` y `package-lock.json`
+- [ ] T011 Verificar que `npm run build`, `npm run lint`, `npm run typecheck` y `npm run test:unit` ejecutan sin errores sobre el proyecto vacío, y que `test:integration`, `test:perf` y `fixtures` resuelven sus comandos, ajustando los scripts de `package.json`
 
 ---
 
@@ -159,21 +159,21 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 ### Tests for User Story 3 (escribirlos primero y verlos fallar) ⚠️
 
 - [ ] T069 [P] [US3] Prueba unitaria del tipo y color lógico por nombre de rama (`main` y `master` azul, `develop` verde, `feature/` amarillo, `hotfix/` y `fix/` rojo, otras en violetas y rosas distintos) en `tests/unit/graph/branch-kind.test.ts`
-- [ ] T070 [P] [US3] Prueba unitaria de la asignación de commits a líneas (prioridad `main`, `master`, `develop` y alfabético, rama de `HEAD` sin ellas, tramos de merges de `develop` por los tres formatos de título) en `tests/unit/graph/lines.test.ts`
+- [ ] T070 [P] [US3] Prueba unitaria de la asignación de commits a líneas (prioridad `main`, `master`, `develop` y alfabético; sin ellas, la rama prioritaria: la de `HEAD` o, con `HEAD` suelto, la rama cuya punta tiene la fecha de committer más reciente; tramos de merges de `develop` por los tres formatos de título) en `tests/unit/graph/lines.test.ts`
 - [ ] T071 [P] [US3] Prueba unitaria de carriles (propios y filas compartidas sin solapamiento, `feature/...` sucesivas, `claude/x` que sale de `develop`) en `tests/unit/graph/lanes.test.ts` (AC-20, AC-21, AC-22)
 - [ ] T072 [P] [US3] Prueba unitaria del nodo repetido de `develop` cuando su punta está en la línea de `main` (el mismo commit, la cantidad no cambia, línea verde) en `tests/unit/graph/develop-ghost.test.ts` (AC-23)
 - [ ] T073 [P] [US3] Prueba unitaria de las paletas por tipo de tema (contraste de texto de al menos 4,5:1 y de al menos 3:1 de cada color de rama contra el fondo, sin valores repetidos entre tipos de rama distintos, en claro, oscuro y alto contraste; el color de integración no se usa en ramas) en `tests/unit/webview/palette.test.ts` (AC-24)
-- [ ] T074 [P] [US3] Prueba unitaria de la leyenda y de las notas "merge <rama>" y "revert" en `tests/unit/webview/legend.test.ts` (AC-49)
+- [ ] T074 [P] [US3] Prueba unitaria de la leyenda y de las notas "merge <rama>" y "revert", y de que los nombres largos de rama y tag no se recortan ni en la leyenda ni en las etiquetas del mapa (FR-017), en `tests/unit/webview/legend.test.ts` (AC-49)
 
 ### Implementation for User Story 3
 
 - [ ] T075 [P] [US3] Implementar el tipo de rama y el color lógico por nombre en `src/graph/branch-kind.ts` (data-model.md `Line.kind`, `Line.colorKey`)
-- [ ] T076 [US3] Implementar la asignación de commits a líneas y tramos de `develop` en `src/graph/lines.ts` (depende de T075)
+- [ ] T076 [US3] Implementar la asignación de commits a líneas y tramos de `develop`, incluida la rama prioritaria definida en FR-015, en `src/graph/lines.ts` (depende de T075)
 - [ ] T077 [US3] Implementar los carriles propios y las filas compartidas por intervalos en `src/graph/lanes.ts` (data-model.md `Lane.own`, `Lane.label`) (depende de T076)
 - [ ] T078 [US3] Integrar líneas y carriles en `src/graph/layout.ts` (reemplaza la asignación provisoria de US2) y agregar el nodo repetido de `develop` (data-model.md `Commit.ghostOf`, `Edge.ghost`) (depende de T077)
 - [ ] T079 [P] [US3] Implementar las paletas de ramas por tipo de tema y su lectura al cambiar la clase de `body` en `src/webview/theme.ts`, tomando de [research.md](research.md) R18 los valores de la variante oscura
 - [ ] T080 [P] [US3] Implementar la leyenda con punto de color, nombre y referencia "merge" (en pastillas que se reparten en varias líneas) en `src/webview/legend.ts`
-- [ ] T081 [US3] Dibujar en `src/webview/canvas-renderer.ts` las guías de carril punteadas, el nombre al final de cada carril propio, las notas "merge <rama>" y "revert", el nodo repetido de `develop` con su línea verde y la regla de colocación de etiquetas y hashes de [research.md](research.md) R18 (depende de T078, T079)
+- [ ] T081 [US3] Dibujar en `src/webview/canvas-renderer.ts` las guías de carril punteadas, el nombre al final de cada carril propio, las notas "merge <rama>" y "revert", el nodo repetido de `develop` con su línea verde y la regla de colocación de etiquetas y hashes de [research.md](research.md) R18, con la etiqueta a todo el ancho del nombre y sin recorte (depende de T078, T079)
 - [ ] T082 [US3] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: US1 a US3 funcionan: mapa correcto, con carriles, colores y leyenda.
@@ -191,7 +191,7 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 - [ ] T083 [P] [US4] Prueba unitaria del viewport (zoom con foco, límites de 10 % y 400 %, pasos de 1,25 veces, ajuste entre 10 % y 100 %, 10 % centrado en `HEAD` si no entra, restablecer a 100 % en `HEAD` o en el commit más reciente) en `tests/unit/webview/viewport.test.ts` (AC-29, AC-30, AC-32, AC-48)
 - [ ] T084 [P] [US4] Prueba unitaria del manejo de entrada (paneo con click derecho sin menú contextual, `Ctrl+0`) en `tests/unit/webview/input.test.ts` (AC-31, AC-32)
 - [ ] T085 [P] [US4] Generar un snapshot de prueba (el worker corrido en Node sobre el repositorio de 5.000 commits, guardado como JSON) para el arnés del navegador en `tests/perf/harness/snapshot.ts`
-- [ ] T086 [US4] Prueba de rendimiento AC-45 con el paquete del webview en un navegador de Playwright (10 s de zoom y paneo sobre 5.000 commits, al menos el 95 % de los cuadros a 60 FPS) en `tests/perf/webview-fps.test.ts` y su página de prueba `tests/perf/harness/index.html`, que usa el snapshot de `tests/perf/harness/snapshot.ts` (depende de T085)
+- [ ] T086 [US4] Prueba de rendimiento AC-45 con el paquete del webview en un navegador de Playwright (10 s de zoom y paneo sobre 5.000 commits, al menos el 95 % de los cuadros a 60 FPS) en `tests/perf/webview-fps.test.ts` su página de prueba `tests/perf/harness/index.html` y la configuración `tests/perf/playwright.config.ts`, que usa el snapshot de `tests/perf/harness/snapshot.ts` (depende de T085)
 
 ### Implementation for User Story 4
 
@@ -218,14 +218,14 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 - [ ] T094 [P] [US5] Prueba unitaria de la selección y del acierto de click (nodo, fondo vacío, ramas ocultas) y del título al pasar el cursor en `tests/unit/webview/hit-test.test.ts` (AC-33)
 - [ ] T095 [P] [US5] Prueba unitaria del alto de la franja (inicio en 240, mínimo 210, el mapa nunca menos de 200, achicado en un editor bajo sin cambiar el valor elegido) en `tests/unit/webview/strip-height.test.ts` (AC-61)
 - [ ] T096 [P] [US5] Prueba unitaria del desplazamiento del mensaje de la franja (se mueve el mensaje y no las demás fichas, y otro commit empieza desde arriba) en `tests/unit/webview/strip-scroll.test.ts` (AC-63)
-- [ ] T097 [P] [US5] Prueba de integración de la franja: detalle de un commit con tag, copiar el hash al portapapeles con "Hash copiado", rama en un commit de una línea sin rama, y el alto de la franja guardado entre ventanas, en `tests/integration/strip.test.ts` (AC-35, AC-36, AC-50, AC-62)
+- [ ] T097 [P] [US5] Prueba de integración de la franja: detalle de un commit con tag, copiar el hash al portapapeles con "Hash copiado", rama en un commit de una línea sin rama, el aviso de la franja cuando el detalle no se puede leer o un padre no está disponible, y el alto de la franja guardado entre ventanas, en `tests/integration/strip.test.ts` (AC-35, AC-36, AC-50, AC-62)
 
 ### Implementation for User Story 5
 
 - [ ] T098 [P] [US5] Implementar la lectura del detalle bajo demanda en `src/git/commit-detail.ts` y su analizador en `src/git/parse/detail.ts` (data-model.md `CommitDetail.bulletLines`, `CommitDetail.coAuthors`, `CommitDetail.parents`)
 - [ ] T099 [US5] Manejar `requestDetail`, `commitDetail` y `copyHash` validando el hash contra el snapshot en `src/map/commit-service.ts` y `src/map/map-panel.ts` (depende de T098)
 - [ ] T100 [P] [US5] Implementar la selección, el acierto de click con grilla espacial y el título del commit al pasar el cursor (*tooltip*, con el mismo texto que se anuncia al seleccionar con teclado) en `src/webview/hit-test.ts` y `src/webview/canvas-renderer.ts`
-- [ ] T101 [US5] Implementar la franja en `src/webview/strip.ts`: arriba rama con ícono, tipo, hash corto con copia y botón "Ver cambios"; abajo mensaje con viñetas con barra de desplazamiento y tabla de datos de una línea cada uno; sin selección "Sin selección" con el botón deshabilitado (depende de T099, T100)
+- [ ] T101 [US5] Implementar la franja en `src/webview/strip.ts`: arriba rama con ícono, tipo, hash corto con copia y botón "Ver cambios"; abajo mensaje con viñetas con barra de desplazamiento y tabla de datos de una línea cada uno; sin selección "Sin selección" con el botón deshabilitado; y el aviso de lectura fallida del detalle (`commitDetail.error`) y de padres no disponibles (depende de T099, T100)
 - [ ] T102 [US5] Implementar el redimensionado por arrastre del borde superior y guardar el alto en `globalState` con `setStripHeight` en `src/webview/strip.ts` y `src/map/map-panel.ts` (data-model.md `Persisted.gitmap.stripHeight`)
 - [ ] T103 [P] [US5] Agregar el formato de fecha y hora del idioma de VS Code y los textos de esta historia en `src/l10n/strings.ts`, `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 - [ ] T104 [US5] Enviar `selectCommit` al seleccionar o deseleccionar y marcar el anillo de selección en `src/webview/main.ts` y `src/webview/canvas-renderer.ts`
@@ -267,7 +267,7 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 6 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T114 [P] [US6] Prueba unitaria de los analizadores de `diff-tree` (estados, renombrados, binarios por `numstat`, submódulos y cambios solo de permisos omitidos, commit inicial) en `tests/unit/git/parse-changes.test.ts`
+- [ ] T114 [P] [US6] Prueba unitaria de los analizadores de `diff-tree` (estados, renombrados, binarios por `numstat`, submódulos y cambios solo de permisos omitidos, enlaces simbólicos listados como texto, commit inicial) en `tests/unit/git/parse-changes.test.ts`
 - [ ] T115 [P] [US6] [PROVISIONAL R16] Prueba unitaria del proveedor de contenido (decodificación tolerante de texto que no es UTF-8, lado vacío en agregados y eliminados, ruta con el nombre real del archivo) en `tests/unit/diff/blob-provider.test.ts`
 - [ ] T116 [P] [US6] Prueba de integración de cambios: abrir con doble click, `Enter` y "Ver cambios", diff en un grupo de editores al costado con el mapa intacto y la lista siguiendo la selección (AC-34), archivos modificados con la versión del padre y la del commit (AC-38), commit inicial (AC-39), selector de padre en merges (AC-40) y binarios descartados (AC-41, AC-42), en `tests/integration/changes.test.ts`
 - [ ] T117 [P] [US6] Prueba de rendimiento AC-46 (20 aperturas del diff de un archivo de 5.000 líneas, al menos 19 en menos de 300 ms) en `tests/perf/diff-5000-lines.test.ts`
@@ -443,7 +443,7 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 ### Parallel Opportunities
 
 - Todas las tareas de Setup con [P] (T002 a T009)
-- En Foundational: pruebas T012 a T016 en paralelo, y luego T018, T021 a T027
+- En Foundational: pruebas T012 a T017 en paralelo, y luego T018, T021 a T027
 - Dentro de cada historia: todas las pruebas con [P] y los analizadores o módulos de archivos distintos
 - Con más de una persona: tras US2, US3, US4 y US5 se pueden repartir; tras US5, US6, US7 y US8
 

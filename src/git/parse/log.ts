@@ -1,4 +1,4 @@
-// Parser of `git log --topo-order -z --format=%H%x1f%P%x1f%ct%x1f%s`: records end with NUL and
+// Parser of `git log --topo-order -z --format=%H%x1f%P%x1f%ct%x1f%T%x1f%s`: records end with NUL and
 // their fields are separated by 0x1f. Pure; does not import `vscode`.
 import type { RawCommit } from '../../shared/types';
 
@@ -9,9 +9,15 @@ const SEPARATOR = '\u001f';
 
 export function parseLogRecord(record: string): RawCommit | null {
   const fields = record.split(SEPARATOR);
-  if (fields.length !== 4) return null;
-  const [hash, parentList, time, subject] = fields as [string, string, string, string];
-  if (!HASH.test(hash) || !/^\d+$/.test(time)) return null;
+  if (fields.length !== 5) return null;
+  const [hash, parentList, time, tree, subject] = fields as [
+    string,
+    string,
+    string,
+    string,
+    string,
+  ];
+  if (!HASH.test(hash) || !HASH.test(tree) || !/^\d+$/.test(time)) return null;
   const parents = parentList === '' ? [] : parentList.split(' ');
   if (!parents.every((parent) => HASH.test(parent))) return null;
   return {
@@ -20,6 +26,7 @@ export function parseLogRecord(record: string): RawCommit | null {
     parents,
     committerTime: Number(time),
     subject,
+    tree,
     kind: parents.length > 1 ? 'merge' : subject.startsWith('Revert "') ? 'revert' : 'commit',
   };
 }

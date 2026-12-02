@@ -13,7 +13,7 @@ export async function readCommits(options: RunGitOptions, withHead: boolean): Pr
     '-z',
     '--branches',
     ...(withHead ? ['HEAD'] : []),
-    '--format=%H%x1f%P%x1f%ct%x1f%s',
+    '--format=%H%x1f%P%x1f%ct%x1f%T%x1f%s',
   ];
   const git = spawnGit(args, { ...options, timeoutMs: null });
   const parser = new LogParser();

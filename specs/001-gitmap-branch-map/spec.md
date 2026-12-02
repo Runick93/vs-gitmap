@@ -362,6 +362,7 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 - **FR-050** (RF-50): Un click en una rama de la vista "Ramas" DEBE seleccionar y centrar su primer commit propio (o su punta si no tiene) y mostrarla si estaba oculta; ocultar y mostrar se hace solo con su ojito.
 - **FR-051** (RF-51): El diff de un commit se abre, según `gitmap.diffLocation`, en una pestaña del grupo del mapa (`tab`, por defecto) o en un grupo al costado (`beside`). (AC-77)
 - **FR-052** (RF-52): Las líneas sin rama (ramas muertas) se dibujan en gris. (AC-78)
+- **FR-053** (RF-53): Se infiere y dibuja la integración por *squash and merge* de una rama existente (árbol idéntico al de su punta). (AC-79)
 
 ### Key Entities *(include if feature involves data)*
 

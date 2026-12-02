@@ -81,6 +81,8 @@ export interface RawCommit {
   /** Committer date, in seconds. */
   committerTime: number;
   subject: string;
+  /** Hash of the tree of files of the commit, to infer squash merges (RF-53). */
+  tree?: string;
   kind: CommitKind;
 }
 

@@ -1,12 +1,13 @@
-// Parser of `git log --topo-order -z --format=%H%x1f%P%x1f%ct%x1f%s` (contracts/git-commands.md).
+// Parser of `git log --topo-order -z --format=%H%x1f%P%x1f%ct%x1f%T%x1f%s` (contracts/git-commands.md).
 import { describe, expect, it } from 'vitest';
 import { LogParser, parseLog, parseLogRecord } from '../../../src/git/parse/log';
 
 const h = (n: number, length = 40): string => n.toString(16).padStart(length, '0');
 const US = '\u001f';
+const TREE = 'a'.repeat(40);
 
 function record(hash: string, parents: string[], time: number, subject: string): string {
-  return [hash, parents.join(' '), String(time), subject].join(US);
+  return [hash, parents.join(' '), String(time), TREE, subject].join(US);
 }
 
 describe('parseLogRecord', () => {
@@ -17,6 +18,7 @@ describe('parseLogRecord', () => {
       parents: [],
       committerTime: 1700000000,
       subject: 'initial commit',
+      tree: TREE,
       kind: 'commit',
     });
   });
@@ -69,10 +71,11 @@ describe('parseLogRecord', () => {
     ['too many fields', `${record(h(1), [], 5, 'x')}${US}extra`],
     ['bad hash', record('zzz', [], 5, 'x')],
     ['uppercase hash', record('A'.repeat(40), [], 5, 'x')],
+    ['bad tree', [h(1), '', '5', 'nope', 'x'].join(US)],
     ['bad parent', record(h(1), ['nope'], 5, 'x')],
-    ['non numeric time', [h(1), '', 'yesterday', 'x'].join(US)],
-    ['negative time', [h(1), '', '-5', 'x'].join(US)],
-    ['fractional time', [h(1), '', '5.5', 'x'].join(US)],
+    ['non numeric time', [h(1), '', 'yesterday', TREE, 'x'].join(US)],
+    ['negative time', [h(1), '', '-5', TREE, 'x'].join(US)],
+    ['fractional time', [h(1), '', '5.5', TREE, 'x'].join(US)],
   ])('rejects a malformed record: %s', (_label, text) => {
     expect(parseLogRecord(text)).toBeNull();
   });

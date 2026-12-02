@@ -22,13 +22,19 @@ const manifest = readJson('package.json') as {
     virtualWorkspaces?: { supported?: unknown };
   };
   contributes: {
-    viewsContainers: { activitybar: Array<{ id: string; title: string; icon: string }> };
+    viewsContainers: {
+      activitybar: Array<{ id: string; title: string; icon: string }>;
+      panel?: Array<{ id: string; title: string; icon: string }>;
+    };
     views: Record<string, Array<{ id: string; name: string; type?: string }>>;
     viewsWelcome: Array<{ view: string; contents: string; when?: string }>;
     commands: Array<{ command: string; title: string; category?: string }>;
     menus: Record<string, Array<{ command: string; when?: string }>>;
     configuration: {
-      properties: Record<string, { type: string; default: unknown; scope?: string }>;
+      properties: Record<
+        string,
+        { type: string; default: unknown; scope?: string; enum?: string[] }
+      >;
     };
     keybindings?: Array<{ command: string }>;
     authentication?: unknown;
@@ -122,6 +128,22 @@ describe('Open Folder command and settings', () => {
   it('offers the gitmap.gitPath setting, empty by default and machine-overridable (FR-046)', () => {
     const setting = manifest.contributes.configuration.properties['gitmap.gitPath'];
     expect(setting).toMatchObject({ type: 'string', default: '', scope: 'machine-overridable' });
+  });
+
+  it('puts the details of the commit in a tab of the bottom panel, chosen by a setting (RF-47)', () => {
+    const container = manifest.contributes.viewsContainers.panel?.find(
+      (c) => c.id === 'gitmapPanel',
+    );
+    expect(container).toBeDefined();
+    const view = manifest.contributes.views.gitmapPanel?.find((v) => v.id === 'gitmap.details');
+    expect(view?.type).toBe('webview');
+    expect(resolve(view?.name ?? '', en)).toBe('Commit details');
+    expect(resolve(view?.name ?? '', es)).toBe('Detalle del commit');
+    const setting = manifest.contributes.configuration.properties['gitmap.detailsLocation'];
+    expect(setting).toMatchObject({ type: 'string', default: 'panel' });
+    expect(setting?.enum).toEqual(['panel', 'editor']);
+    expect(en['config.detailsLocation.description']).toBeTruthy();
+    expect(es['config.detailsLocation.description']).toBeTruthy();
   });
 
   it('translates every nls key used by the manifest in both languages', () => {

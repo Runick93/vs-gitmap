@@ -15,6 +15,7 @@ import type {
   NoDataReason,
   Ref,
   RefKind,
+  StripCommit,
   ViewState,
 } from './types';
 
@@ -116,6 +117,8 @@ export type ExtensionMessage =
       theme: ThemeKind;
       reduceMotion: boolean;
       stripHeight: number;
+      /** The details of the commit are in the panel (RF-47): the map draws no strip. */
+      detailsInPanel: boolean;
       l10n: Record<string, string>;
       state: ViewState | null;
     }
@@ -142,6 +145,10 @@ export type ExtensionMessage =
   | { type: 'setReduceMotion'; value: boolean }
   /** Hide or show a branch, from the "Branches" view (RF-40). */
   | { type: 'toggleBranch'; name: string }
+  /** To the view of the panel: the texts it needs (RF-47). */
+  | { type: 'detailsInit'; l10n: Record<string, string> }
+  /** To the view of the panel: the commit it shows, or none (RF-47). */
+  | { type: 'detailsShow'; commit: StripCommit | null }
   | { type: 'ping'; id: string | number };
 
 /** A local branch as the "Branches" view shows it. */
@@ -166,6 +173,8 @@ export type WebviewMessage =
   | { type: 'viewState'; state: ViewState }
   /** The local branches with their colour and which of them are hidden (RF-34, RF-40). */
   | { type: 'branches'; items: BranchItem[]; hidden: string[]; merge: string }
+  /** The commit selected in the map, for the view of the panel (RF-47). */
+  | { type: 'selection'; commit: StripCommit | null }
   | { type: 'rendered'; ms: number; commits: number }
   | { type: 'log'; level: LogLevel; message: string };
 
@@ -195,6 +204,42 @@ function num(value: unknown, min: number, max: number): number | null {
 
 function text(value: unknown, max: number, min = 0): string | null {
   return typeof value === 'string' && value.length >= min && value.length <= max ? value : null;
+}
+
+const KINDS: readonly CommitKind[] = ['commit', 'merge', 'revert'];
+
+function parseStripCommit(value: unknown): StripCommit | null {
+  const o = rec(value);
+  if (!o) return null;
+  const hashValue = hash(o.hash);
+  const short = text(o.short, 64, 1);
+  const kind = oneOf(o.kind, KINDS);
+  const branch = o.branch === null ? null : text(o.branch, 1024);
+  const title = text(o.title, MAX_TEXT);
+  const refs = list(o.refs, 1000, (entry) => {
+    const ref = rec(entry);
+    const name = ref ? text(ref.name, 1024, 1) : null;
+    const refKind = ref ? oneOf(ref.kind, ['branch', 'tag'] as const) : null;
+    return name === null || refKind === null ? null : { name, kind: refKind };
+  });
+  const parents = list(o.parents, 100, (entry) => {
+    const parent = rec(entry);
+    const parentShort = parent ? text(parent.short, 64) : null;
+    const available = parent ? bool(parent.available) : null;
+    return parentShort === null || available === null ? null : { short: parentShort, available };
+  });
+  if (
+    hashValue === null ||
+    short === null ||
+    kind === null ||
+    (o.branch !== null && branch === null) ||
+    title === null ||
+    refs === null ||
+    parents === null
+  ) {
+    return null;
+  }
+  return { hash: hashValue, short, kind, branch, title, refs, parents };
 }
 
 const COLOR = /^#[0-9a-fA-F]{6}$/;
@@ -412,6 +457,11 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | null {
         ? null
         : { type: 'branches', items, hidden, merge };
     }
+    case 'selection': {
+      if (o.commit === null) return { type: 'selection', commit: null };
+      const commit = parseStripCommit(o.commit);
+      return commit === null ? null : { type: 'selection', commit };
+    }
     case 'rendered': {
       const ms = num(o.ms, 0, 1e9);
       const commits = int(o.commits, 0, MAX_INDEX);
@@ -551,6 +601,7 @@ export function parseExtensionMessage(raw: unknown): ExtensionMessage | null {
       const theme = oneOf(o.theme, THEMES);
       const reduceMotion = bool(o.reduceMotion);
       const stripHeight = int(o.stripHeight, 1, MAX_STRIP_HEIGHT);
+      const detailsInPanel = o.detailsInPanel === undefined ? false : bool(o.detailsInPanel);
       const l10n = parseL10n(o.l10n);
       const state = o.state === null || o.state === undefined ? null : validateViewState(o.state);
       if (
@@ -560,6 +611,7 @@ export function parseExtensionMessage(raw: unknown): ExtensionMessage | null {
         !theme ||
         reduceMotion === null ||
         stripHeight === null ||
+        detailsInPanel === null ||
         !l10n ||
         (o.state !== null && o.state !== undefined && state === null)
       ) {
@@ -572,6 +624,7 @@ export function parseExtensionMessage(raw: unknown): ExtensionMessage | null {
         theme,
         reduceMotion,
         stripHeight,
+        detailsInPanel,
         l10n,
         state,
       };
@@ -661,6 +714,15 @@ export function parseExtensionMessage(raw: unknown): ExtensionMessage | null {
     case 'setReduceMotion': {
       const value = bool(o.value);
       return value === null ? null : { type: 'setReduceMotion', value };
+    }
+    case 'detailsInit': {
+      const l10n = parseL10n(o.l10n);
+      return l10n ? { type: 'detailsInit', l10n } : null;
+    }
+    case 'detailsShow': {
+      if (o.commit === null) return { type: 'detailsShow', commit: null };
+      const commit = parseStripCommit(o.commit);
+      return commit === null ? null : { type: 'detailsShow', commit };
     }
     case 'toggleBranch': {
       const name = text(o.name, 1024, 1);

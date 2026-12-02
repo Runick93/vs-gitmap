@@ -417,3 +417,24 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/* The strip in the "Commit details" tab of the panel fills it and has no edge to drag (RF-47). */
+.details-root {
+  display: flex;
+  height: 100vh;
+}
+
+.details-root .strip-in-panel {
+  flex: 1;
+  height: auto;
+  border-top: 0;
+}
+
+.strip-in-panel .strip-grip {
+  display: none;
+}
+
+/* With the details in the panel, the map keeps the whole height of the editor (RF-47). */
+.strip-hidden {
+  display: none;
+}

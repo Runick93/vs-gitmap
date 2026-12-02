@@ -52,6 +52,20 @@ export interface Commit {
   ghostOf: string | null;
 }
 
+/** What the strip shows of the commit selected in the map, from what the map already knows. */
+export interface StripCommit {
+  hash: string;
+  short: string;
+  kind: CommitKind;
+  /** The branch of the line of the commit; null for a line without a branch. */
+  branch: string | null;
+  title: string;
+  /** Local branches and tags that point to the commit. */
+  refs: ReadonlyArray<{ name: string; kind: 'branch' | 'tag' }>;
+  /** The parents the map knows. */
+  parents: readonly ParentInfo[];
+}
+
 export interface ParentInfo {
   short: string;
   /** False when the parent is not part of the map. */
@@ -195,6 +209,8 @@ export interface GitMapTestApi {
   openChangedFile(path: string): Promise<void>;
   /** The branches the "Branches" view lists for the map in use. */
   getBranches(): { name: string; hidden: boolean }[];
+  /** What the "Commit details" tab of the panel shows. */
+  getDetails(): { hash: string | null; title: string | null; detailed: boolean };
   /** Picks the parent number `index` of a merge, as the selector does. */
   pickParentIndex(index: number): Promise<void>;
 }

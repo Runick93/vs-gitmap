@@ -83,7 +83,7 @@ La persona ve todos los commits alcanzables desde sus ramas locales, ordenados d
 3. **Given** una cadena lineal A → B → C (C más reciente), **When** se grafica, **Then** A queda a la izquierda, B en el centro y C a la derecha. (AC-19)
 4. **Given** un merge de `feature` sobre `main`, **When** se grafica, **Then** el nodo del merge muestra aristas hacia ambos padres. (AC-25)
 5. **Given** ramas locales `main` y `dev`, un tag `v1.0` y `HEAD` en `dev`, **When** se grafica, **Then** cada etiqueta aparece junto a su commit y `HEAD` se distingue visualmente. (AC-26)
-6. **Given** un repositorio abierto, **When** la persona mira el editor, **Then** ve la pestaña "GitMap · <nombre>", la barra con "Refrescar", "Ajustar vista" y el campo de búsqueda, el mapa, la franja del commit y el pie de estado. (AC-47)
+6. **Given** un repositorio abierto, **When** la persona mira el editor, **Then** ve la pestaña "GitMap · <nombre>", la barra con "Refrescar", "Ajustar vista" y el campo de búsqueda, el mapa, la franja del commit (en el editor o en el panel, FR-047) y el pie de estado. (AC-47)
 
 ---
 
@@ -356,6 +356,7 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 - **FR-044** (RF-44): Con el foco en el mapa, `←` y `→` DEBEN seleccionar el padre (primer padre) y el hijo más cercano, `↑` y `↓` el commit más cercano del carril contiguo, `Enter` abrir los cambios y `+` y `−` acercar y alejar, manteniendo visible la selección; cada selección DEBE anunciarse a lectores de pantalla (hash corto, título y rama); botones, leyenda (con su estado) y campo de búsqueda DEBEN tener nombre accesible y alcanzarse con `Tab`. El paneo libre (click derecho y arrastre) y el cambio del alto de la franja (arrastre de su borde) son solo con mouse y no tienen alternativa por teclado: la navegación con flechas mantiene la selección a la vista.
 - **FR-045** (RF-45): Las acciones principales DEBEN estar en la paleta de comandos con el prefijo `GitMap:` (Abrir carpeta…, Abrir mapa de un repositorio…, Refrescar, Ajustar vista, Restablecer zoom y centrar en HEAD, Buscar commit por hash, Ver cambios del commit seleccionado, Copiar hash del commit seleccionado y Cerrar todos los mapas); el menú contextual de una carpeta del Explorador DEBE ofrecer "GitMap: Abrir mapa aquí" (sujeto a FR-004) y el título de cada repositorio de Control de código fuente "GitMap: Abrir mapa".
 - **FR-046** (RF-46): La extensión DEBE ofrecer el ajuste `gitmap.gitPath` para indicar el ejecutable de `git`; si está vacío usa el que expone la extensión Git integrada y, si no, el `git` del `PATH`.
+- **FR-047** (RF-47): La franja del commit DEBE poder mostrarse en la pestaña "Detalle del commit" del panel inferior o dentro del editor, según `gitmap.detailsLocation` (`panel` por defecto, o `editor`); con `panel` el mapa ocupa todo el alto del editor y la pestaña muestra lo mismo que la franja para el commit seleccionado en el último mapa activo, y se revela sola, sin tomar el foco, la primera vez que se selecciona un commit en la sesión.
 
 ### Key Entities *(include if feature involves data)*
 

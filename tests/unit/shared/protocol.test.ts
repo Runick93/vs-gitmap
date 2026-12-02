@@ -72,6 +72,7 @@ const INIT = {
   theme: 'dark',
   reduceMotion: false,
   stripHeight: 240,
+  detailsInPanel: false,
   l10n: { 'No Data': 'Sin datos' },
   state: null,
 };
@@ -530,5 +531,72 @@ describe('branches of the "Branches" view (RF-34, RF-40)', () => {
     });
     expect(parseExtensionMessage({ type: 'toggleBranch' })).toBeNull();
     expect(parseExtensionMessage({ type: 'toggleBranch', name: 3 })).toBeNull();
+  });
+});
+
+describe('details of the commit in the panel (RF-47)', () => {
+  const commit = {
+    hash: H1,
+    short: H1.slice(0, 7),
+    kind: 'merge',
+    branch: 'main',
+    title: 'Merge pull request',
+    refs: [{ name: 'main', kind: 'branch' }],
+    parents: [
+      { short: 'abc1234', available: true },
+      { short: '…', available: false },
+    ],
+  };
+
+  it('tells the webview whether the details are in the panel, false when it is not said', () => {
+    const { detailsInPanel: _unsaid, ...withoutIt } = INIT;
+    void _unsaid;
+    expect(parseExtensionMessage(withoutIt)).toMatchObject({ detailsInPanel: false });
+    expect(parseExtensionMessage({ ...INIT, detailsInPanel: true })).toMatchObject({
+      detailsInPanel: true,
+    });
+    expect(parseExtensionMessage({ ...INIT, detailsInPanel: 'yes' })).toBeNull();
+  });
+
+  it('accepts the commit selected in the map, or none', () => {
+    expect(parseWebviewMessage({ type: 'selection', commit })).toEqual({
+      type: 'selection',
+      commit,
+    });
+    expect(parseWebviewMessage({ type: 'selection', commit: null })).toEqual({
+      type: 'selection',
+      commit: null,
+    });
+  });
+
+  it('refuses a selection that is not well formed', () => {
+    for (const bad of [
+      { ...commit, hash: 'nothex' },
+      { ...commit, kind: 'other' },
+      { ...commit, refs: [{ name: 'x', kind: 'remote' }] },
+      { ...commit, parents: [{ short: 1, available: true }] },
+      { ...commit, branch: 3 },
+      'text',
+    ]) {
+      expect(parseWebviewMessage({ type: 'selection', commit: bad })).toBeNull();
+    }
+  });
+
+  it('sends the view of the panel the commit to show and its texts', () => {
+    expect(parseExtensionMessage({ type: 'detailsShow', commit })).toEqual({
+      type: 'detailsShow',
+      commit,
+    });
+    expect(parseExtensionMessage({ type: 'detailsShow', commit: null })).toEqual({
+      type: 'detailsShow',
+      commit: null,
+    });
+    expect(
+      parseExtensionMessage({ type: 'detailsInit', l10n: { 'No selection': 'Sin selección' } }),
+    ).toEqual({
+      type: 'detailsInit',
+      l10n: { 'No selection': 'Sin selección' },
+    });
+    expect(parseExtensionMessage({ type: 'detailsInit' })).toBeNull();
   });
 });

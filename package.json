@@ -37,6 +37,13 @@
   ],
   "contributes": {
     "viewsContainers": {
+      "panel": [
+        {
+          "id": "gitmapPanel",
+          "title": "%viewContainer.panel.title%",
+          "icon": "resources/gitmap.svg"
+        }
+      ],
       "activitybar": [
         {
           "id": "gitmap",
@@ -46,6 +53,13 @@
       ]
     },
     "views": {
+      "gitmapPanel": [
+        {
+          "id": "gitmap.details",
+          "type": "webview",
+          "name": "%view.details.name%"
+        }
+      ],
       "gitmap": [
         {
           "id": "gitmap.repositories",
@@ -254,6 +268,19 @@
     "configuration": {
       "title": "GitMap",
       "properties": {
+        "gitmap.detailsLocation": {
+          "type": "string",
+          "enum": [
+            "panel",
+            "editor"
+          ],
+          "enumDescriptions": [
+            "%config.detailsLocation.panel%",
+            "%config.detailsLocation.editor%"
+          ],
+          "default": "panel",
+          "description": "%config.detailsLocation.description%"
+        },
         "gitmap.gitPath": {
           "type": "string",
           "default": "",

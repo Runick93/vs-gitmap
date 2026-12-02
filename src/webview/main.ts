@@ -51,6 +51,8 @@ const assembler = new SnapshotAssembler();
 let strings: Record<string, string> = {};
 let repo = { name: '', path: '' };
 let reduceMotion = false;
+/** The details of the commit are in the panel, so the map draws no strip (RF-47). */
+let detailsInPanel = false;
 
 let chrome: ChromeElements | null = null;
 let mapCanvas: MapCanvas | null = null;
@@ -252,6 +254,7 @@ function select(index: number): void {
     selectedNode = -1;
     chrome?.stripApi.show(null);
     vscode.postMessage({ type: 'selectCommit', hash: null });
+    vscode.postMessage({ type: 'selection', commit: null });
   } else {
     if (selectedNode === index) return;
     const changed = selectedHash !== next.hash;
@@ -259,6 +262,7 @@ function select(index: number): void {
     selectedNode = index;
     chrome?.stripApi.show(next);
     if (changed) {
+      vscode.postMessage({ type: 'selection', commit: next });
       vscode.postMessage({ type: 'selectCommit', hash: next.hash });
       vscode.postMessage({ type: 'requestDetail', hash: next.hash });
     }
@@ -279,7 +283,11 @@ function revalidateSelection(map: MapData): void {
   // The same commit, found again; the strip keeps what it shows (and its scroll).
   selectedNode = index;
   const next = stripCommitOf(map, index);
-  if (next) chrome?.stripApi.show(next);
+  if (next) {
+    chrome?.stripApi.show(next);
+    // The commit may have moved, or its refs changed: the panel gets what the map knows now.
+    vscode.postMessage({ type: 'selection', commit: next });
+  }
 }
 
 function nodeAt(event: MouseEvent): number {
@@ -510,9 +518,11 @@ function handle(message: ExtensionMessage): void {
       strings = message.l10n;
       repo = message.repo;
       reduceMotion = message.reduceMotion;
+      detailsInPanel = message.detailsInPanel;
       // The view the extension kept (the tab was hidden or VS Code restarted) is the one to restore.
       if (message.state) vscode.setState(message.state);
       buildUi(message.stripHeight);
+      chrome?.strip.classList.toggle('strip-hidden', detailsInPanel);
       readTheme();
       status = 'loading';
       reason = undefined;

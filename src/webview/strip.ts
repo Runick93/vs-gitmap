@@ -2,21 +2,10 @@
 // copies the full one) and "View changes"; below, the message with its bullets, which scrolls on
 // its own, and a table with the rest of the data. Built with the DOM API only: nothing that comes
 // from the repository is ever interpreted as HTML.
-import type { CommitDetail, CommitKind, ParentInfo } from '../shared/types';
+import type { CommitDetail, ParentInfo, StripCommit } from '../shared/types';
 import { dragStripHeight } from './strip-height';
 
-export interface StripCommit {
-  hash: string;
-  short: string;
-  kind: CommitKind;
-  /** The branch of the line of the commit; null for a line without a branch. */
-  branch: string | null;
-  title: string;
-  /** Local branches and tags that point to the commit. */
-  refs: ReadonlyArray<{ name: string; kind: 'branch' | 'tag' }>;
-  /** The parents the map knows. */
-  parents: readonly ParentInfo[];
-}
+export type { StripCommit };
 
 export interface StripDeps {
   /** Translation of an English text; returns the text itself when there is none. */

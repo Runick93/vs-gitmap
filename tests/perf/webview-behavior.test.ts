@@ -93,3 +93,23 @@ test('+ and - change the zoom (AC-63)', async ({ page }) => {
   await page.keyboard.press('+');
   await expect.poll(async () => zoom.textContent()).not.toBe(start);
 });
+
+test('the "Commit details" tab asks for its texts, shows the selected commit and sends its actions (RF-47)', async ({
+  page,
+}) => {
+  await page.goto(pathToFileURL(join(__dirname, 'harness', 'details.html')).href);
+  await expect
+    .poll(async () => page.evaluate(`window.__sent.some((m) => m.type === 'ready')`))
+    .toBe(true);
+  const hash = 'a'.repeat(40);
+  await page.evaluate(`window.postMessage({ type: 'detailsInit', l10n: {} }, '*')`);
+  await page.evaluate(`window.postMessage({ type: 'detailsShow', commit: {
+    hash: '${hash}', short: 'aaaaaaa', kind: 'commit', branch: 'main', title: 'Fix the thing',
+    refs: [], parents: [] } }, '*')`);
+  await expect(page.locator('.strip')).toContainText('Fix the thing');
+  await expect(page.locator('.strip')).toContainText('aaaaaaa');
+  await expect(page.locator('.strip-grip')).toBeHidden();
+
+  await page.getByText('View changes').click();
+  expect(await page.evaluate(`window.__sent.at(-1)`)).toEqual({ type: 'openChanges', hash });
+});

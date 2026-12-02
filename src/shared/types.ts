@@ -58,6 +58,18 @@ export interface ParentInfo {
   available: boolean;
 }
 
+/** A commit as read from `git log`, before the layout gives it a position. */
+export interface RawCommit {
+  hash: string;
+  /** First 7 characters of the hash. */
+  short: string;
+  parents: string[];
+  /** Committer date, in seconds. */
+  committerTime: number;
+  subject: string;
+  kind: CommitKind;
+}
+
 export interface CommitDetail {
   hash: string;
   authorName: string;
@@ -141,7 +153,8 @@ export interface Snapshot {
   lines: Line[];
   lanes: Lane[];
   refs: Ref[];
-  head: HeadInfo;
+  /** Null when HEAD does not point to a commit. */
+  head: HeadInfo | null;
   counts: { branches: number; commits: number };
   /** Always false: there is no fixed limit (FR-013). */
   truncated: false;

@@ -77,22 +77,11 @@ function testTarget() {
   };
 }
 
-// The worker does not exist until the history phase (US1/US2): skip it until then. Remove this
-// exception when `src/graph/worker.ts` is created, so that a missing entry point fails the build.
-const NOT_YET = new Set(['src/graph/worker.ts']);
-
-function available(target) {
-  const list = Array.isArray(target.entryPoints)
-    ? target.entryPoints
-    : Object.values(target.entryPoints);
-  if (list.length > 0 && list.every((entry) => NOT_YET.has(entry) && !existsSync(entry))) {
-    console.warn(`skipping entry point not created yet: ${list.join(', ')}`);
-    return null;
-  }
-  return target;
-}
-
-const selected = (tests ? [testTarget()] : targets).map(available).filter(Boolean);
+// A test target without tests (an empty `entryPoints`) is skipped; a missing entry point of the
+// product fails the build.
+const selected = (tests ? [testTarget()] : targets).filter(
+  (target) => Object.keys(target.entryPoints).length > 0,
+);
 const contexts = await Promise.all(selected.map((options) => esbuild.context(options)));
 
 if (watch) {

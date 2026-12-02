@@ -2,6 +2,7 @@
 // registered here by their own phases (see specs/001-gitmap-branch-map/tasks.md).
 import * as vscode from 'vscode';
 import { registerCommands } from './commands';
+import { GraphClient } from './map/commit-service';
 import { MapPanels } from './map/map-panel';
 import { RepoStore } from './repos/repo-store';
 import { createLogger, type Logger } from './shared/log';
@@ -32,15 +33,20 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
 
   // `globalState` is kept per environment: the local machine and each remote have their own list.
   const store = new RepoStore(context.globalState);
+  const graph = new GraphClient(
+    vscode.Uri.joinPath(context.extensionUri, 'dist', 'worker.js').fsPath,
+  );
   const panels = new MapPanels({
     context,
     logger,
+    graph,
     emit: (event) => testEvents.fire(event),
   });
   const services: Services = { context, logger, store, panels, testEvents };
 
   context.subscriptions.push(
     panels,
+    { dispose: () => graph.dispose() },
     registerRepositoriesView(services.store),
     registerCommands({ store: services.store, panels: services.panels, logger }),
   );

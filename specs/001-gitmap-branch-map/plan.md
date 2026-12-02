@@ -122,7 +122,7 @@ src/
 ├── map/
 │   ├── map-panel.ts          # un panel por repositorio
 │   ├── map-serializer.ts
-│   ├── session.ts            # mapas abiertos y restauración
+│   ├── map-serializer.ts     # mapas abiertos y restauración (WebviewPanelSerializer)
 │   ├── html.ts               # HTML con CSP y nonce
 │   └── commit-service.ts     # carga, actualización y detalle
 ├── diff/

@@ -504,8 +504,8 @@ Task: "Implementar el analizador de referencias en src/git/parse/refs.ts"
 
 ## Phase 15: Convergence
 
-- [ ] T177 Hacer que AC-46 cumpla (≥ 19 de 20 diffs en < 300 ms) en el equipo de referencia: medir el costo de las primeras aperturas en frío (450, 325, 291, 309 ms) y reducirlo (precalentar `git`/proveedor de contenido o ajustar la medición) en `src/diff/` y `tests/perf/` per AC-46 (partial)
+- [X] T177 Hacer que AC-46 cumpla (≥ 19 de 20 diffs en < 300 ms) en el equipo de referencia: medir el costo de las primeras aperturas en frío (450, 325, 291, 309 ms) y reducirlo (precalentar `git`/proveedor de contenido o ajustar la medición) en `src/diff/` y `tests/perf/` per AC-46 (partial)
 - [ ] T178 Mostrar la ruta completa del repositorio como descripción emergente del editor del mapa, o documentar en la spec la limitación de la API de webview (no hay *tooltip* de pestaña) y ajustar FR-008 en `specs/001-gitmap-branch-map/spec.md` per FR-008 (partial)
-- [ ] T179 Alinear el plan con el código: `src/map/session.ts` no existe y la restauración vive en `src/map/map-serializer.ts`; actualizar `plan.md` o mover el código per plan: estructura de `src/map` (partial)
-- [ ] T180 [P] Agregar pruebas de integración que manejen el DOM del webview para búsqueda, ocultar ramas y teclado (hoy solo hay pruebas unitarias) en `tests/integration/` per US9 y US10 (partial)
+- [X] T179 Alinear el plan con el código: `src/map/session.ts` no existe y la restauración vive en `src/map/map-serializer.ts`; actualizar `plan.md` o mover el código per plan: estructura de `src/map` (partial)
+- [X] T180 [P] Agregar pruebas de integración que manejen el DOM del webview para búsqueda, ocultar ramas y teclado (hoy solo hay pruebas unitarias) en `tests/integration/` per US9 y US10 (partial)
 - [ ] T181 Definir `publisher` real y la licencia (`LICENSE` y campo `license`) en `package.json` para empaquetar sin `--skip-license`, per T171 (partial)

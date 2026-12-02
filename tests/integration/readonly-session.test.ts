@@ -9,7 +9,12 @@ import * as vscode from 'vscode';
 import type { ExtensionMessage } from '../../src/shared/protocol';
 import type { OpenFolderResult } from '../../src/shared/types';
 import { buildRepo } from '../fixtures/builder';
-import { developPullRequestSpec, stripScenario, stripSpec } from '../fixtures/scenarios';
+import {
+  changesScenario,
+  developPullRequestSpec,
+  stripScenario,
+  stripSpec,
+} from '../fixtures/scenarios';
 import { closeAllEditors, withRepo, type RepoContext } from './helpers/harness';
 import { assertUnchanged, diffSnapshots, isUnchanged, takeSnapshot } from './helpers/readonly';
 
@@ -77,6 +82,41 @@ suite('read-only guarantee of a whole session (US11)', () => {
       assert.ok(details.every((e) => (e.message as { detail?: unknown }).detail !== undefined));
       await closeAllEditors();
       // `withRepo` compares the snapshot of `.git` and of the working tree now.
+    });
+  });
+
+  test('opening diffs and the changes of commits change nothing either (AC-16, US6)', async () => {
+    await withRepo(changesScenario, async (context) => {
+      await vscode.commands.executeCommand<OpenFolderResult>(
+        'gitmap.openFolder',
+        vscode.Uri.file(context.repo.dir),
+      );
+      await rendered(context, 0);
+      const [entry] = await context.api.getRepositories();
+      assert.ok(entry);
+      const post = (message: unknown): Promise<void> =>
+        context.api.postFromWebview(entry.key, message);
+
+      // Every commit: its changes, and the diff of every file on the list.
+      for (const mark of ['c1', 'c2', 'c3', 'c4', 'c5', 'm1']) {
+        const hash = context.repo.sha(mark);
+        await post({ type: 'selectCommit', hash });
+        await post({ type: 'openChanges', hash });
+        const changes = await context.api.getChanges();
+        for (const file of changes.files) await context.api.openChangedFile(file.path);
+      }
+      // The second parent of the merge.
+      await context.api.pickParentIndex(1);
+      const second = await context.api.getChanges();
+      for (const file of second.files) await context.api.openChangedFile(file.path);
+      await post({ type: 'selectCommit', hash: null });
+
+      // A diff was opened, so the reading of both sides really happened.
+      const opened = vscode.window.tabGroups.all
+        .flatMap((group) => group.tabs)
+        .filter((tab) => tab.input instanceof vscode.TabInputTextDiff);
+      assert.ok(opened.length > 0);
+      await closeAllEditors();
     });
   });
 

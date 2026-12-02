@@ -10,5 +10,10 @@
   "command.openFolder.title": "Abrir carpeta…",
   "config.gitPath.description": "Ruta del ejecutable de `git`. Si está vacía, GitMap usa el de la extensión Git integrada (`git.path`) y después el `git` que haya en el `PATH`.",
   "command.fitView.title": "Ajustar vista",
-  "command.resetView.title": "Restablecer zoom y centrar en HEAD"
+  "command.resetView.title": "Restablecer zoom y centrar en HEAD",
+  "view.commitChanges.name": "Cambios del commit",
+  "view.commitChanges.welcome": "Seleccioná un commit del mapa.",
+  "command.openChanges.title": "Ver cambios del commit seleccionado",
+  "command.pickParent.title": "Comparar con otro padre…",
+  "command.openChangedFile.title": "Abrir el diff de un archivo"
 }

@@ -317,6 +317,17 @@ function buildUi(stripHeight: number): void {
     // Only a click on the map itself: the buttons over it have their own meaning.
     if (event.target === chrome?.canvas) select(nodeAt(event));
   });
+  // Double click on a node and `Enter` with the map focused open the changes of the commit.
+  chrome.area.addEventListener('dblclick', (event) => {
+    if (event.target !== chrome?.canvas) return;
+    select(nodeAt(event));
+    if (selectedHash !== null) vscode.postMessage({ type: 'openChanges', hash: selectedHash });
+  });
+  chrome.area.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.target !== chrome?.area || selectedHash === null) return;
+    event.preventDefault();
+    vscode.postMessage({ type: 'openChanges', hash: selectedHash });
+  });
   chrome.area.addEventListener('mousemove', (event) => {
     if (hoverFrame !== 0) return;
     hoverFrame = requestAnimationFrame(() => {

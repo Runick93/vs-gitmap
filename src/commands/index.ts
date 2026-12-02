@@ -6,11 +6,13 @@ import type { RepoStore } from '../repos/repo-store';
 import { validateRepoFolder } from '../repos/validate';
 import type { Logger } from '../shared/log';
 import type { OpenFolderResult, RepoEntry } from '../shared/types';
+import { OPEN_CHANGED_FILE_COMMAND, type ChangesViewHandle } from '../views/changes-view';
 import { OPEN_ENTRY_COMMAND } from '../views/repositories-view';
 
 export interface CommandDeps {
   store: RepoStore;
   panels: MapPanels;
+  changes: ChangesViewHandle;
   logger: Logger;
 }
 
@@ -69,6 +71,20 @@ export function registerCommands(deps: CommandDeps): vscode.Disposable {
     ),
     vscode.commands.registerCommand('gitmap.fitView', () => deps.panels.command('fit')),
     vscode.commands.registerCommand('gitmap.resetView', () => deps.panels.command('reset')),
+    vscode.commands.registerCommand('gitmap.openChanges', async () => {
+      const selection = deps.panels.selection();
+      if (!selection) {
+        void vscode.window.showInformationMessage(
+          vscode.l10n.t('Select a commit on the map first.'),
+        );
+        return;
+      }
+      await deps.changes.controller.open(selection.entry, selection.hash);
+    }),
+    vscode.commands.registerCommand(OPEN_CHANGED_FILE_COMMAND, (path: unknown) =>
+      typeof path === 'string' ? deps.changes.openFile(path) : undefined,
+    ),
+    vscode.commands.registerCommand('gitmap.pickParent', () => deps.changes.pickParent()),
     vscode.commands.registerCommand(OPEN_ENTRY_COMMAND, async (entry: RepoEntry) => {
       // The list may hold a folder that was moved: compute the key again to find the open map.
       deps.panels.show({ ...entry, key: entry.key || (await repoKey(entry.path)) });

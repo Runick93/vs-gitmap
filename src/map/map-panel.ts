@@ -15,6 +15,7 @@ import { GitError } from '../git/runner';
 import type { Logger } from '../shared/log';
 import { DEFAULT_STRIP_HEIGHT, savedStripHeight } from '../shared/strip-limits';
 import type { CommitDetail, RepoEntry, TestMessageEvent } from '../shared/types';
+import type { ChangesController } from '../views/changes-view';
 import { checkRepository, type GraphClient } from './commit-service';
 import type { NoData } from './nodata';
 import { resolveGitPath } from './git-path';
@@ -30,6 +31,8 @@ export interface MapPanelDeps {
   logger: Logger;
   /** Reads the history and lays it out in a worker thread. */
   graph: GraphClient;
+  /** The "Commit changes" view, told what is selected. */
+  changes: ChangesController;
   /** Reports every message of both directions (only listened to by the test harness). */
   emit(event: TestMessageEvent): void;
 }
@@ -95,6 +98,11 @@ class MapPanel {
     );
   }
 
+  /** The commit selected in this map, if any. */
+  get selection(): string | null {
+    return this.selected;
+  }
+
   /** Asks the webview to do something it owns, such as fitting the view. */
   command(name: CommandName): void {
     this.send({ type: 'command', name });
@@ -146,6 +154,14 @@ class MapPanel {
         break;
       case 'selectCommit':
         this.selected = message.hash !== null && this.known.has(message.hash) ? message.hash : null;
+        this.deps.changes.select(this.entry, this.selected);
+        break;
+      case 'openChanges':
+        // Only a commit of this map: the webview could be sending anything.
+        if (this.known.has(message.hash)) {
+          this.selected = message.hash;
+          await this.deps.changes.open(this.entry, message.hash);
+        }
         break;
       case 'setStripHeight':
         await this.deps.context.globalState.update(
@@ -154,7 +170,7 @@ class MapPanel {
         );
         break;
       default:
-        // The other messages belong to later stories (changes of the commit, search...).
+        // The other messages belong to later stories (search...).
         break;
     }
   }
@@ -261,7 +277,11 @@ class MapPanel {
           // The new map replaces the old one; what was read of its parents is read again.
           this.known = this.incoming;
           this.details.clear();
-          if (this.selected !== null && !this.known.has(this.selected)) this.selected = null;
+          if (this.selected !== null && !this.known.has(this.selected)) {
+            // The commit is gone: the view says so and the diffs already open stay as they are.
+            this.deps.changes.gone(this.entry, this.selected);
+            this.selected = null;
+          }
           this.send(message);
         },
       },
@@ -301,6 +321,13 @@ export class MapPanels implements vscode.Disposable {
     const target = maps.find((map) => map.panel.active) ?? maps.find((map) => map.panel.visible);
     target?.command(name);
     return target !== undefined;
+  }
+
+  /** The map that has the focus, or else the one that is visible, and its selected commit. */
+  selection(): { entry: RepoEntry; hash: string } | null {
+    const maps = [...this.panels.values()];
+    const map = maps.find((m) => m.panel.active) ?? maps.find((m) => m.panel.visible);
+    return map && map.selection !== null ? { entry: map.entry, hash: map.selection } : null;
   }
 
   has(key: string): boolean {

@@ -132,7 +132,8 @@ export type ExtensionMessage =
       lines: Line[];
       lanes: Lane[];
       refs: Ref[];
-      head: HeadInfo;
+      /** Null when HEAD does not point to a commit. */
+      head: HeadInfo | null;
       counts: { branches: number; commits: number };
       recenterOnHead: boolean;
     }
@@ -140,6 +141,9 @@ export type ExtensionMessage =
   | { type: 'command'; name: CommandName }
   | { type: 'setReduceMotion'; value: boolean }
   | { type: 'ping'; id: string | number };
+
+export type SnapshotMessage = Extract<ExtensionMessage, { type: 'snapshot' }>;
+export type SnapshotEndMessage = Extract<ExtensionMessage, { type: 'snapshotEnd' }>;
 
 export type WebviewMessage =
   | { type: 'ready'; protocolVersion: number }
@@ -582,7 +586,7 @@ export function parseExtensionMessage(raw: unknown): ExtensionMessage | null {
       const lines = list(o.lines, 1_000_000, parseLine);
       const lanes = list(o.lanes, 1_000_000, parseLane);
       const refs = list(o.refs, 1_000_000, parseRef);
-      const head = parseHead(o.head);
+      const head = o.head === null ? null : parseHead(o.head);
       const counts = rec(o.counts);
       const branches = counts ? int(counts.branches, 0, MAX_INDEX) : null;
       const commitCount = counts ? int(counts.commits, 0, MAX_INDEX) : null;
@@ -592,7 +596,7 @@ export function parseExtensionMessage(raw: unknown): ExtensionMessage | null {
         !lines ||
         !lanes ||
         !refs ||
-        !head ||
+        (o.head !== null && !head) ||
         branches === null ||
         commitCount === null ||
         recenterOnHead === null

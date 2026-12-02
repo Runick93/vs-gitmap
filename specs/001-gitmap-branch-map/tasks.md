@@ -122,29 +122,29 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 2 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T049 [P] [US2] Prueba unitaria del analizador de `git log` (separadores NUL y `0x1f`, merges, revert, título con caracteres especiales) en `tests/unit/git/parse-log.test.ts`
-- [ ] T050 [P] [US2] Prueba unitaria del analizador de referencias (tags anotados y livianos, `HEAD` suelto, ramas remotas excluidas) en `tests/unit/git/parse-refs.test.ts`
-- [ ] T051 [P] [US2] Prueba unitaria del orden topológico del layout (padres a la izquierda de sus hijos, aristas de primer padre e integración, cantidad de commits y ramas) en `tests/unit/graph/layout-order.test.ts` (AC-19, AC-25)
-- [ ] T052 [P] [US2] Prueba unitaria del recorte por viewport y del nivel de detalle por zoom en `tests/unit/webview/culling.test.ts` y `tests/unit/webview/lod.test.ts`
-- [ ] T053 [P] [US2] Prueba de integración del historial: solo ramas locales (AC-17), historial completo de más de 10.000 commits (AC-18), `HEAD` suelto y etiquetas de ramas, tags y `HEAD` (AC-26), y barra, mapa, franja y pie presentes (AC-47), en `tests/integration/history.test.ts`
-- [ ] T054 [P] [US2] Prueba de rendimiento AC-44 (20 aperturas del repositorio de 5.000 commits hasta el primer dibujo, al menos 19 en menos de 1,5 s) en `tests/perf/open-5000.test.ts`
-- [ ] T055 [P] [US2] Prueba unitaria del pie de estado (estado, ramas locales, commits y "Solo lectura") y de la pista de uso del mapa en `tests/unit/webview/chrome.test.ts` (AC-51, AC-53)
+- [X] T049 [P] [US2] Prueba unitaria del analizador de `git log` (separadores NUL y `0x1f`, merges, revert, título con caracteres especiales) en `tests/unit/git/parse-log.test.ts`
+- [X] T050 [P] [US2] Prueba unitaria del analizador de referencias (tags anotados y livianos, `HEAD` suelto, ramas remotas excluidas) en `tests/unit/git/parse-refs.test.ts`
+- [X] T051 [P] [US2] Prueba unitaria del orden topológico del layout (padres a la izquierda de sus hijos, aristas de primer padre e integración, cantidad de commits y ramas) en `tests/unit/graph/layout-order.test.ts` (AC-19, AC-25)
+- [X] T052 [P] [US2] Prueba unitaria del recorte por viewport y del nivel de detalle por zoom en `tests/unit/webview/culling.test.ts` y `tests/unit/webview/lod.test.ts`
+- [X] T053 [P] [US2] Prueba de integración del historial: solo ramas locales (AC-17), historial completo de más de 10.000 commits (AC-18), `HEAD` suelto y etiquetas de ramas, tags y `HEAD` (AC-26), y barra, mapa, franja y pie presentes (AC-47), en `tests/integration/history.test.ts`
+- [X] T054 [P] [US2] Prueba de rendimiento AC-44 (20 aperturas del repositorio de 5.000 commits hasta el primer dibujo, al menos 19 en menos de 1,5 s) en `tests/perf/open-5000.test.ts`
+- [X] T055 [P] [US2] Prueba unitaria del pie de estado (estado, ramas locales, commits y "Solo lectura") y de la pista de uso del mapa en `tests/unit/webview/chrome.test.ts` (AC-51, AC-53)
 
 ### Implementation for User Story 2
 
-- [ ] T056 [P] [US2] Implementar el analizador de `git log` en `src/git/parse/log.ts` (data-model.md `Commit.hash`, `Commit.short`, `Commit.kind`, `Commit.committerTime`)
-- [ ] T057 [P] [US2] Implementar el analizador de referencias y de `HEAD` en `src/git/parse/refs.ts` (data-model.md `Ref.kind`, `Ref.isHead`)
-- [ ] T058 [US2] Implementar la lectura del historial en flujo y de las referencias en `src/git/history.ts` y completar `src/git/refs.ts` (depende de T020, T056, T057)
-- [ ] T059 [US2] Implementar el layout inicial en `src/graph/layout.ts`: posición `x` por orden topológico, aristas, tipo de commit y una fila por línea como asignación provisoria de carriles que reemplaza US3 (data-model.md `Commit.x`, `Edge.kind`, `Snapshot.truncated`)
-- [ ] T060 [US2] Implementar el punto de entrada del worker (lectura de `git`, análisis y layout fuera del hilo principal) en `src/graph/worker.ts` y su ciclo de vida en `src/map/commit-service.ts` (depende de T058, T059)
-- [ ] T061 [US2] Implementar el envío del snapshot en bloques columnares de hasta 5.000 commits y `snapshotEnd` en `src/map/commit-service.ts` y `src/shared/protocol.ts` (depende de T060)
-- [ ] T062 [US2] Implementar la recepción del snapshot y el estado del webview en `src/webview/state.ts` y `src/webview/main.ts` (depende de T061)
-- [ ] T063 [US2] Implementar el módulo de viewport (transformación, ajuste inicial y centrado en `HEAD`) en `src/webview/viewport.ts`
-- [ ] T064 [US2] Implementar el dibujo del mapa en `src/webview/canvas-renderer.ts`: nodos, aristas con curva suave, merges con nodo hueco y arista discontinua con flecha, etiquetas de ramas, tags y `HEAD`, hashes, anillo punteado giratorio con reducción de movimiento, y recorte por viewport (depende de T062, T063)
-- [ ] T065 [P] [US2] [PROVISIONAL R16] Implementar el nivel de detalle por zoom en `src/webview/lod.ts` (textos ocultos por debajo de 6 px de tamaño dibujado)
-- [ ] T066 [US2] Implementar el tema base (variables `--vscode-*`, clase de tema y tipografías) en `src/webview/theme.ts` y la barra, el área del mapa y el pie con "Cargando…", "Actualizado", "Actualizando…" y "Sin datos", las ramas locales y los commits en `src/webview/main.ts` y `src/webview/styles.css` (data-model.md `MapViewState.status`)
-- [ ] T067 [US2] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
-- [ ] T068 [US2] Ejecutar la prueba de rendimiento AC-44 con `npm run test:perf`, anotar el equipo y ajustar la lectura o el envío por bloques si no se cumple (R6 de [research.md](research.md)) en `tests/perf/open-5000.test.ts`
+- [X] T056 [P] [US2] Implementar el analizador de `git log` en `src/git/parse/log.ts` (data-model.md `Commit.hash`, `Commit.short`, `Commit.kind`, `Commit.committerTime`)
+- [X] T057 [P] [US2] Implementar el analizador de referencias y de `HEAD` en `src/git/parse/refs.ts` (data-model.md `Ref.kind`, `Ref.isHead`)
+- [X] T058 [US2] Implementar la lectura del historial en flujo y de las referencias en `src/git/history.ts` y completar `src/git/refs.ts` (depende de T020, T056, T057)
+- [X] T059 [US2] Implementar el layout inicial en `src/graph/layout.ts`: posición `x` por orden topológico, aristas, tipo de commit y una fila por línea como asignación provisoria de carriles que reemplaza US3 (data-model.md `Commit.x`, `Edge.kind`, `Snapshot.truncated`)
+- [X] T060 [US2] Implementar el punto de entrada del worker (lectura de `git`, análisis y layout fuera del hilo principal) en `src/graph/worker.ts` y su ciclo de vida en `src/map/commit-service.ts` (depende de T058, T059)
+- [X] T061 [US2] Implementar el envío del snapshot en bloques columnares de hasta 5.000 commits y `snapshotEnd` en `src/map/commit-service.ts` y `src/shared/protocol.ts` (depende de T060)
+- [X] T062 [US2] Implementar la recepción del snapshot y el estado del webview en `src/webview/state.ts` y `src/webview/main.ts` (depende de T061)
+- [X] T063 [US2] Implementar el módulo de viewport (transformación, ajuste inicial y centrado en `HEAD`) en `src/webview/viewport.ts`
+- [X] T064 [US2] Implementar el dibujo del mapa en `src/webview/canvas-renderer.ts`: nodos, aristas con curva suave, merges con nodo hueco y arista discontinua con flecha, etiquetas de ramas, tags y `HEAD`, hashes, anillo punteado giratorio con reducción de movimiento, y recorte por viewport (depende de T062, T063)
+- [X] T065 [P] [US2] [PROVISIONAL R16] Implementar el nivel de detalle por zoom en `src/webview/lod.ts` (textos ocultos por debajo de 6 px de tamaño dibujado)
+- [X] T066 [US2] Implementar el tema base (variables `--vscode-*`, clase de tema y tipografías) en `src/webview/theme.ts` y la barra, el área del mapa y el pie con "Cargando…", "Actualizado", "Actualizando…" y "Sin datos", las ramas locales y los commits en `src/webview/main.ts` y `src/webview/styles.css` (data-model.md `MapViewState.status`)
+- [X] T067 [US2] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [X] T068 [US2] Ejecutar la prueba de rendimiento AC-44 con `npm run test:perf`, anotar el equipo y ajustar la lectura o el envío por bloques si no se cumple (R6 de [research.md](research.md)) en `tests/perf/open-5000.test.ts`
 
 **Checkpoint**: US1 y US2 funcionan: se abre un repositorio y se ve su historial completo.
 

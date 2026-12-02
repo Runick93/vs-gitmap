@@ -336,6 +336,23 @@ describe('extension -> webview validators', () => {
     expect(parseExtensionMessage(message)).toEqual(message);
   });
 
+  it('accepts snapshotEnd without HEAD (a HEAD that is not a commit)', () => {
+    const message = {
+      type: 'snapshotEnd',
+      seq: 0,
+      lines: [],
+      lanes: [],
+      refs: [],
+      head: null,
+      counts: { branches: 0, commits: 0 },
+      recenterOnHead: false,
+    };
+    expect(parseExtensionMessage(message)).toEqual(message);
+    expect(
+      parseExtensionMessage({ ...message, head: { detached: 'yes', target: 'x' } }),
+    ).toBeNull();
+  });
+
   it('accepts commitDetail, command, setReduceMotion and ping', () => {
     const detail = {
       hash: H1,

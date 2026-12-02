@@ -1,0 +1,330 @@
+// Drawing of the map on a 2D canvas (research R5): lane guides, edges, nodes, labels and the
+// selection ring, with culling by viewport and level of detail by zoom.
+import type { Line, Ref } from '../shared/types';
+import { edgeIntersects, laneRange, viewportBounds, visibleRange } from './culling';
+import {
+  EDGE_WIDTH,
+  FONT_PX,
+  LABEL_HEIGHT,
+  LABEL_PAD_X,
+  LABEL_RADIUS,
+  LANE_GAP,
+  LANE_NAME_PX,
+  MERGE_RADIUS,
+  NODE_RADIUS,
+  RING_RADIUS,
+  RING_WIDTH,
+  TIP_RADIUS,
+  X_STEP,
+  worldX,
+  worldY,
+  type Size,
+} from './geometry';
+import { textVisible } from './lod';
+import type { MapData } from './state';
+import type { Palette, UiColors } from './theme';
+import type { Viewport } from './viewport';
+
+export interface RenderScene {
+  data: MapData | null;
+  view: Viewport;
+  /** Size of the canvas in CSS pixels. */
+  area: Size;
+  pixelRatio: number;
+  palette: Palette;
+  ui: UiColors;
+  /** Index of the selected commit, or -1. */
+  selected: number;
+  /** Phase of the rotating selection ring, in milliseconds; 0 keeps it still. */
+  ringTime: number;
+}
+
+const LABEL_FONT_PX = 11;
+const PILL_STEP = LABEL_HEIGHT + 4;
+const LABEL_MARGIN = 3 * X_STEP;
+
+function lineColor(scene: RenderScene, line: Line | undefined): string {
+  return scene.palette.lines[line?.colorKey ?? 'grey'];
+}
+
+function drawGuides(
+  ctx: CanvasRenderingContext2D,
+  scene: RenderScene,
+  bounds: { minX: number; maxX: number },
+  lanes: [number, number],
+): void {
+  ctx.save();
+  ctx.strokeStyle = scene.ui.guide;
+  ctx.globalAlpha = 0.7;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2, 4]);
+  ctx.beginPath();
+  for (let lane = lanes[0]; lane <= lanes[1]; lane++) {
+    const y = worldY(lane);
+    ctx.moveTo(bounds.minX, y);
+    ctx.lineTo(bounds.maxX, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawEdges(ctx: CanvasRenderingContext2D, scene: RenderScene, data: MapData): void {
+  const bounds = viewportBounds(scene.view, scene.area);
+  const lineWidth = Math.max(EDGE_WIDTH, 1 / scene.view.zoom);
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = 'round';
+  for (const edge of data.edges) {
+    const child = data.commits[edge.from];
+    const parent = data.commits[edge.to];
+    if (!child || !parent) continue;
+    if (!edgeIntersects(bounds, parent.x, parent.lane, child.x, child.lane, LABEL_MARGIN)) continue;
+
+    const x1 = worldX(parent.x);
+    const y1 = worldY(parent.lane);
+    const x2 = worldX(child.x);
+    const y2 = worldY(child.lane);
+    const reach = Math.min(X_STEP * 0.9, Math.max(0, x2 - x1));
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    if (edge.kind === 'merge') {
+      // An integration: along the lane of the merged branch and into the merge node.
+      ctx.strokeStyle = scene.palette.merge;
+      ctx.setLineDash([6, 4]);
+      if (y1 === y2) ctx.lineTo(x2, y2);
+      else {
+        ctx.lineTo(x2 - reach, y1);
+        ctx.bezierCurveTo(x2 - reach / 2, y1, x2 - reach / 2, y2, x2, y2);
+      }
+    } else {
+      // The first parent: the line of the child leaves the parent and then runs along its lane.
+      ctx.strokeStyle = lineColor(scene, data.lineOfCommit[edge.from]);
+      ctx.setLineDash([]);
+      if (y1 === y2) ctx.lineTo(x2, y2);
+      else {
+        ctx.bezierCurveTo(x1 + reach / 2, y1, x1 + reach / 2, y2, x1 + reach, y2);
+        ctx.lineTo(x2, y2);
+      }
+    }
+    ctx.stroke();
+
+    if (edge.kind === 'merge') {
+      ctx.setLineDash([]);
+      ctx.fillStyle = scene.palette.merge;
+      const tipX = x2 - MERGE_RADIUS - 1;
+      ctx.beginPath();
+      ctx.moveTo(tipX, y2);
+      ctx.lineTo(tipX - 8, y2 - 4.5);
+      ctx.lineTo(tipX - 8, y2 + 4.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  ctx.setLineDash([]);
+}
+
+function drawNodes(
+  ctx: CanvasRenderingContext2D,
+  scene: RenderScene,
+  data: MapData,
+  range: [number, number],
+  lanes: [number, number],
+): void {
+  ctx.lineWidth = EDGE_WIDTH;
+  for (let i = range[0]; i < range[1]; i++) {
+    const commit = data.commits[i];
+    if (!commit || commit.lane < lanes[0] || commit.lane > lanes[1]) continue;
+    const x = worldX(commit.x);
+    const y = worldY(commit.lane);
+    const color = lineColor(scene, data.lineOfCommit[i]);
+    ctx.beginPath();
+    if (commit.kind === 'merge') {
+      // A merge is a hollow node.
+      ctx.arc(x, y, MERGE_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = scene.ui.background;
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.stroke();
+    } else {
+      const isTip = data.refsByCommit.get(i)?.some((ref) => ref.kind === 'branch') ?? false;
+      ctx.arc(x, y, isTip ? TIP_RADIUS : NODE_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+  }
+}
+
+function pillPath(ctx: CanvasRenderingContext2D, x: number, y: number, width: number): void {
+  const r = LABEL_RADIUS;
+  const right = x + width;
+  const bottom = y + LABEL_HEIGHT;
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(right, y, right, bottom, r);
+  ctx.arcTo(right, bottom, x, bottom, r);
+  ctx.arcTo(x, bottom, x, y, r);
+  ctx.arcTo(x, y, right, y, r);
+  ctx.closePath();
+}
+
+interface Pill {
+  text: string;
+  color: string;
+  filled: boolean;
+}
+
+function pillsOf(scene: RenderScene, data: MapData, refs: readonly Ref[]): Pill[] {
+  const pills: Pill[] = [];
+  for (const ref of refs) {
+    if (ref.kind === 'branch') {
+      const color = lineColor(scene, data.lineByBranch.get(ref.name));
+      pills.push(
+        ref.isHead
+          ? { text: `HEAD · ${ref.name}`, color, filled: true }
+          : { text: ref.name, color, filled: false },
+      );
+    } else if (ref.kind === 'tag') {
+      pills.push({ text: ref.name, color: scene.palette.tag, filled: false });
+    } else {
+      pills.push({ text: 'HEAD', color: scene.palette.lines.pink, filled: true });
+    }
+  }
+  return pills;
+}
+
+function drawLabels(
+  ctx: CanvasRenderingContext2D,
+  scene: RenderScene,
+  data: MapData,
+  range: [number, number],
+  lanes: [number, number],
+): void {
+  const lastLane = data.lanes.length - 1;
+  ctx.textAlign = 'center';
+  for (let i = range[0]; i < range[1]; i++) {
+    const commit = data.commits[i];
+    if (!commit || commit.lane < lanes[0] || commit.lane > lanes[1]) continue;
+    const x = worldX(commit.x);
+    const y = worldY(commit.lane);
+    // Labels go above the node, except in the lowest lane, where they go below.
+    const below = commit.lane === lastLane && lastLane > 0;
+    const direction = below ? 1 : -1;
+
+    ctx.font = `bold ${LABEL_FONT_PX}px ${scene.ui.monoFont}`;
+    ctx.fillStyle = scene.ui.muted;
+    ctx.textBaseline = below ? 'top' : 'bottom';
+    ctx.fillText(commit.short, x, y + direction * (MERGE_RADIUS + 5));
+
+    const refs = data.refsByCommit.get(i);
+    if (!refs) continue;
+    ctx.font = `${LABEL_FONT_PX}px ${scene.ui.monoFont}`;
+    ctx.textBaseline = 'middle';
+    pillsOf(scene, data, refs).forEach((pill, level) => {
+      const width = ctx.measureText(pill.text).width + 2 * LABEL_PAD_X;
+      const offset = MERGE_RADIUS + 22 + level * PILL_STEP;
+      const top = below ? y + offset : y - offset - LABEL_HEIGHT;
+      pillPath(ctx, x - width / 2, top, width);
+      ctx.lineWidth = 1.5;
+      if (pill.filled) {
+        ctx.fillStyle = pill.color;
+        ctx.fill();
+        ctx.fillStyle = scene.ui.background;
+      } else {
+        ctx.fillStyle = scene.ui.background;
+        ctx.fill();
+        ctx.strokeStyle = pill.color;
+        ctx.stroke();
+        ctx.fillStyle = scene.ui.foreground;
+      }
+      ctx.fillText(pill.text, x, top + LABEL_HEIGHT / 2 + 0.5);
+    });
+  }
+}
+
+function drawLaneNames(
+  ctx: CanvasRenderingContext2D,
+  scene: RenderScene,
+  data: MapData,
+  lanes: [number, number],
+  bounds: { minX: number; maxX: number },
+): void {
+  ctx.font = `bold ${LANE_NAME_PX}px ${scene.ui.monoFont}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  for (let lane = lanes[0]; lane <= lanes[1]; lane++) {
+    const info = data.lanes[lane];
+    if (!info?.own || !info.label) continue;
+    const x = worldX(data.laneEnd[lane] ?? 0) + X_STEP * 0.8;
+    if (x < bounds.minX - LABEL_MARGIN || x > bounds.maxX + LABEL_MARGIN) continue;
+    ctx.fillStyle = lineColor(
+      scene,
+      data.lines.find((line) => line.lane === lane),
+    );
+    ctx.fillText(info.label, x, worldY(lane));
+  }
+}
+
+function drawRing(ctx: CanvasRenderingContext2D, scene: RenderScene, data: MapData): void {
+  const commit = data.commits[scene.selected];
+  if (!commit) return;
+  ctx.save();
+  ctx.translate(worldX(commit.x), worldY(commit.lane));
+  ctx.rotate((scene.ringTime / 4000) * Math.PI * 2);
+  ctx.strokeStyle = lineColor(scene, data.lineOfCommit[scene.selected]);
+  ctx.lineWidth = RING_WIDTH;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.arc(0, 0, RING_RADIUS, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Draws one frame. Everything outside of the visible area is skipped. */
+export function drawScene(ctx: CanvasRenderingContext2D, scene: RenderScene): void {
+  const { data, view, area } = scene;
+  ctx.setTransform(scene.pixelRatio, 0, 0, scene.pixelRatio, 0, 0);
+  ctx.fillStyle = scene.ui.background;
+  ctx.fillRect(0, 0, area.width, area.height);
+  if (!data || data.commits.length === 0) return;
+
+  ctx.save();
+  ctx.translate(view.panX, view.panY);
+  ctx.scale(view.zoom, view.zoom);
+
+  const bounds = viewportBounds(view, area);
+  const range = visibleRange(data.ranks, bounds, LABEL_MARGIN);
+  const lanes = laneRange(bounds, LANE_GAP, data.lanes.length);
+
+  drawGuides(ctx, scene, bounds, lanes);
+  drawEdges(ctx, scene, data);
+  drawNodes(ctx, scene, data, range, lanes);
+  // Below the detail threshold the texts are skipped; nodes and edges are always drawn.
+  if (textVisible(FONT_PX, view.zoom)) {
+    drawLabels(ctx, scene, data, range, lanes);
+    drawLaneNames(ctx, scene, data, lanes, bounds);
+  }
+  if (scene.selected >= 0) drawRing(ctx, scene, data);
+  ctx.restore();
+}
+
+/** The canvas of the map: keeps its pixel size in step with the area and the display. */
+export class MapCanvas {
+  private readonly context: CanvasRenderingContext2D;
+
+  constructor(private readonly canvas: HTMLCanvasElement) {
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('2D canvas is not available');
+    this.context = context;
+  }
+
+  resize(area: Size, pixelRatio: number): void {
+    const width = Math.max(1, Math.round(area.width * pixelRatio));
+    const height = Math.max(1, Math.round(area.height * pixelRatio));
+    if (this.canvas.width !== width) this.canvas.width = width;
+    if (this.canvas.height !== height) this.canvas.height = height;
+  }
+
+  draw(scene: RenderScene): void {
+    drawScene(this.context, scene);
+  }
+}

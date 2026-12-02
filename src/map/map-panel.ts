@@ -11,7 +11,8 @@ import {
 } from '../shared/protocol';
 import type { Logger } from '../shared/log';
 import type { RepoEntry, TestMessageEvent } from '../shared/types';
-import { checkRepository } from './commit-service';
+import { checkRepository, type GraphClient } from './commit-service';
+import type { NoData } from './nodata';
 import { resolveGitPath } from './git-path';
 import { buildWebviewHtml, createNonce } from './html';
 
@@ -22,6 +23,8 @@ export const DEFAULT_STRIP_HEIGHT = 240;
 export interface MapPanelDeps {
   context: vscode.ExtensionContext;
   logger: Logger;
+  /** Reads the history and lays it out in a worker thread. */
+  graph: GraphClient;
   /** Reports every message of both directions (only listened to by the test harness). */
   emit(event: TestMessageEvent): void;
 }
@@ -45,6 +48,7 @@ class MapPanel {
   private disposed = false;
   /** Identifies the current load, so a slow answer of an old one is dropped. */
   private generation = 0;
+  private loading: AbortController | null = null;
 
   constructor(
     readonly entry: RepoEntry,
@@ -73,6 +77,7 @@ class MapPanel {
       this.panel.onDidDispose(() => {
         this.disposed = true;
         this.generation++;
+        this.loading?.abort();
         for (const subscription of this.subscriptions) subscription.dispose();
         onDispose();
       }),
@@ -97,6 +102,9 @@ class MapPanel {
       case 'ready':
         await this.start();
         break;
+      case 'refresh':
+        await this.load(true);
+        break;
       case 'openGitSettings':
         await vscode.commands.executeCommand('workbench.action.openSettings', 'gitmap.gitPath');
         break;
@@ -109,9 +117,8 @@ class MapPanel {
     }
   }
 
-  /** Answers `ready` with `init`, then shows "Loading…" and the state of the repository. */
+  /** Answers `ready` with `init` and loads the map. */
   private async start(): Promise<void> {
-    const generation = ++this.generation;
     this.send({
       type: 'init',
       protocolVersion: PROTOCOL_VERSION,
@@ -126,20 +133,55 @@ class MapPanel {
       l10n: webviewStrings(),
       state: null,
     });
-    this.send({ type: 'status', status: 'loading' });
+    await this.load(false);
+  }
 
-    const result = await checkRepository({ cwd: this.entry.path, gitPath: resolveGitPath() });
-    if (generation !== this.generation) return;
-    if (result.status === 'ready') {
-      this.send({ type: 'status', status: 'ready' });
-    } else {
-      this.send({
-        type: 'status',
-        status: 'nodata',
-        reason: result.reason,
-        ...(result.detail ? { detail: result.detail } : {}),
-      });
+  private sendNoData(noData: NoData): void {
+    this.send({
+      type: 'status',
+      status: 'nodata',
+      reason: noData.reason,
+      ...(noData.detail ? { detail: noData.detail } : {}),
+    });
+  }
+
+  /**
+   * Checks the repository and, if it can be shown, reads its history in the worker and sends it
+   * in blocks: loading (or updating, on a refresh), blocks, end, ready (or no data and why).
+   */
+  private async load(refresh: boolean): Promise<void> {
+    this.loading?.abort();
+    const controller = new AbortController();
+    this.loading = controller;
+    const generation = ++this.generation;
+    const stale = (): boolean => this.disposed || generation !== this.generation;
+
+    this.send({ type: 'status', status: refresh ? 'updating' : 'loading' });
+    const cwd = this.entry.path;
+    const gitPath = resolveGitPath();
+
+    const check = await checkRepository({ cwd, gitPath });
+    if (stale()) return;
+    if (check.status === 'nodata') {
+      this.sendNoData(check);
+      return;
     }
+
+    const result = await this.deps.graph.load(
+      { cwd, gitPath, recenterOnHead: refresh },
+      {
+        onBlock: (message) => {
+          if (!stale()) this.send(message);
+        },
+        onEnd: (message) => {
+          if (!stale()) this.send(message);
+        },
+      },
+      controller.signal,
+    );
+    if (stale()) return;
+    if (result.ok) this.send({ type: 'status', status: 'ready' });
+    else this.sendNoData(result.noData);
   }
 }
 

@@ -37,6 +37,11 @@ En todo el documento, `Ctrl` equivale a `Cmd` en macOS y todos los atajos son re
 - Q: ¿Cómo se muestra "No Data" en la interfaz en español, dado que todos los textos se traducen? → A: Se traduce: "Sin datos" en español y "No Data" en inglés; esta spec usa "Sin datos" como texto de la versión en español.
 - Q: ¿Qué significa "commit más reciente" (centrado sin `HEAD` válido y orden de la búsqueda)? → A: El de fecha de committer más reciente; con empate, el que está más a la derecha en el mapa.
 - Q: ¿Debe haber alternativas por teclado para el paneo del mapa y para el alto de la franja? → A: No: ambos quedan solo con mouse; la navegación con flechas mantiene la selección a la vista.
+- Q: Sin ramas `main`, `master` ni `develop`, ¿cuál es la "rama prioritaria" que recibe carril propio? → A: La rama de `HEAD`; si `HEAD` está suelto, la rama local cuya punta tiene la fecha de committer más reciente.
+- Q: ¿Qué criterio mínimo hace "distinguibles" a los colores de las ramas en los tres tipos de tema? → A: Contraste de al menos 3:1 contra el fondo del editor y ningún valor repetido entre tipos de rama distintos.
+- Q: ¿Cómo se muestran en el mapa los nombres de rama o tag muy largos? → A: No se recortan: la etiqueta ocupa el ancho completo del nombre, aunque se superponga con otras.
+- Q: En "Cambios del commit", ¿qué pasa con los cambios de submódulos y con los que solo modifican permisos? → A: Se omiten de la lista; los enlaces simbólicos se listan como texto.
+- Q: ¿GitMap impone un tamaño máximo a los archivos que abre en el editor de diferencias? → A: No: rige el límite del editor de diferencias de VS Code.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -260,10 +265,11 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 - Mapa en una pestaña oculta cuando el repositorio cambia: no se relee hasta volver a mostrarse.
 - Commit seleccionado que desaparece tras una actualización: la lista de cambios lo avisa y los diffs ya abiertos siguen abiertos.
 - Archivos con codificación distinta de UTF-8 o detección ambigua de binarios: se descartan los binarios y el texto se decodifica de forma tolerante.
+- Cambios de submódulos y cambios que solo modifican permisos: se omiten de la lista de cambios; los enlaces simbólicos se listan como texto.
 - Rutas duplicadas por mayúsculas, barras finales o enlaces simbólicos: se detectan como el mismo repositorio.
 - Dos repositorios con el mismo nombre de carpeta: se distinguen por la ruta completa.
 - Muchas ramas locales activas en paralelo: las filas se reutilizan cuando los tramos no se solapan.
-- Etiquetas largas de ramas o tags: no deben tapar los nodos ni romper el diseño del mapa.
+- Etiquetas largas de ramas o tags: nunca se recortan; la etiqueta ocupa el ancho completo del nombre, aunque se superponga con otras etiquetas.
 - Atajos que chocan con los de VS Code (`Ctrl+0`, `Ctrl+F`): rigen solo con el foco en el mapa y son reasignables.
 - Entorno remoto (WSL, SSH, Dev Containers): el selector de carpetas, la lectura y la vigilancia se hacen en el equipo remoto.
 - Texto de búsqueda de menos de 4 caracteres: no dispara búsqueda.
@@ -293,15 +299,15 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 - **FR-013** (RF-13): El sistema DEBE leer el historial completo de commits alcanzables desde las ramas locales, sin límite fijo de cantidad; con `HEAD` suelto en un commit que ninguna rama local alcanza, DEBE leer y graficar también ese commit y su historia; NO DEBE graficar ramas remotas.
 - **FR-014** (RF-14): El sistema DEBE graficar el mapa en horizontal, de izquierda a derecha, con los commits más antiguos a la izquierda y los más recientes a la derecha, respetando el orden padre → hijo.
 - **FR-015** (RF-15): El sistema DEBE asignar carriles horizontales sin solapamientos según estas reglas:
-  - Tienen carril propio `main`, `master`, `develop`, la rama prioritaria cuando no es ninguna de ellas y el `HEAD` suelto.
+  - Tienen carril propio `main`, `master`, `develop`, la rama prioritaria cuando no es ninguna de ellas y el `HEAD` suelto; la rama prioritaria es la rama de `HEAD` o, si `HEAD` está suelto, la rama local cuya punta tiene la fecha de committer más reciente.
   - Las demás ramas (temporales) y las líneas mergeadas sin rama comparten filas: una fila se reutiliza cuando los tramos no se solapan, no lleva nombre al final y su guía es gris.
-  - Un commit presente en la línea de varias ramas se dibuja en la de mayor prioridad: `main` (o `master` si no existe `main`), luego `develop` y las demás en orden alfabético; sin ninguna de las tres, encabeza la rama de `HEAD`.
+  - Un commit presente en la línea de varias ramas se dibuja en la de mayor prioridad: `main` (o `master` si no existe `main`), luego `develop` y las demás en orden alfabético; sin ninguna de las tres, encabeza la rama prioritaria.
   - Si existe `develop`, en su carril van sus commits propios y los tramos que un merge identifica como suyos: el segundo padre de un merge cuyo título es `Merge pull request #N from .../develop`, `Merge branch 'develop'...` o `Merge remote-tracking branch '.../develop'...`, siguiendo el primer padre hasta un commit que ya esté en una línea; esos tramos tienen la prioridad de `develop` y, si dos se solapan, entra el más reciente.
   - Cuando la punta de `develop` está en la línea de `main` o `master`, el commit se dibuja ahí y se repite en el carril de `develop` como nodo hueco unido por una línea verde, con la etiqueta de `develop`; es el mismo commit y la cantidad de commits no cambia.
   - El color depende del nombre: azul para `main` y `master`, verde para `develop`, amarillo para `feature/...`, rojo para `hotfix/...` y `fix/...`, y las ramas de un mismo tipo comparten color; las demás ramas, el `HEAD` suelto y las líneas sin rama usan violetas y rosas distintos entre sí.
-  - El color reservado a las integraciones (FR-016) NO DEBE usarse en ninguna rama ni carril, y cada color DEBE tener variantes para tema claro, oscuro y de alto contraste que se distingan y lean sobre el fondo del editor.
+  - El color reservado a las integraciones (FR-016) NO DEBE usarse en ninguna rama ni carril, y cada color DEBE tener variantes para tema claro, oscuro y de alto contraste que se distingan y lean sobre el fondo del editor: cada color de rama tiene un contraste de al menos 3:1 contra el fondo del editor y no hay dos tipos de rama distintos con el mismo valor.
 - **FR-016** (RF-16): El sistema DEBE representar cada commit como un nodo conectado a sus padres con aristas visibles y cambios de carril en curva suave; en los merges, las aristas a padres distintos del primero DEBEN ser discontinuas, con flecha y en un color propio de las integraciones, y el nodo del merge DEBE dibujarse hueco.
-- **FR-017** (RF-17): El sistema DEBE mostrar etiquetas de ramas locales (borde del color de su carril) y de tags (borde gris) sobre sus commits, e indicar `HEAD` con "HEAD · <rama>" o "HEAD" si está suelto; el commit seleccionado DEBE marcarse con un anillo punteado del color de su carril que gira despacio mientras está a la vista, salvo con reducción de movimiento activada.
+- **FR-017** (RF-17): El sistema DEBE mostrar etiquetas de ramas locales (borde del color de su carril) y de tags (borde gris) sobre sus commits, e indicar `HEAD` con "HEAD · <rama>" o "HEAD" si está suelto; el commit seleccionado DEBE marcarse con un anillo punteado del color de su carril que gira despacio mientras está a la vista, salvo con reducción de movimiento activada. Los nombres largos de ramas y tags nunca se recortan: la etiqueta ocupa el ancho completo del nombre, aunque se superponga con otras etiquetas.
 - **FR-018** (RF-18): El sistema DEBE vigilar los cambios en referencias e historial (incluidos *worktrees* y submódulos) y actualizar automáticamente el mapa cuando cambien externamente, dentro de 1 segundo desde que termina el cambio (agrupando las ráfagas de una misma operación); los mapas no visibles NO DEBEN releerse: se marcan como desactualizados y se actualizan al mostrarse.
 - **FR-019** (RF-19): El sistema DEBE ofrecer el botón "Refrescar" y el comando `GitMap: Refrescar` para releer el repositorio y redibujar el mapa bajo demanda.
 
@@ -326,10 +332,10 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
   - autor (nombre y email) y la fecha y hora en que se aplicó el commit al repositorio (la del committer, no la de autoría), con el formato del idioma de VS Code;
   - ramas locales y tags asociados;
   - hash corto de cada padre, o "Commit inicial" si no tiene.
-- **FR-027** (RF-27): La vista "Cambios del commit" DEBE listar los archivos de texto cambiados respecto al padre comparado, con nombre, carpeta y estado Agregado (`A`), Modificado (`M`), Eliminado (`D`) o Renombrado (`R`) consistentes con Control de código fuente; al seleccionar un archivo DEBE abrir en el editor de diferencias el archivo completo, con la versión del padre a la izquierda y la del commit a la derecha, en solo lectura y con el título "<archivo> (<hash corto>)"; el coloreado de sintaxis, el modo lado a lado o en línea, el resaltado dentro de la línea, el tamaño de letra y la navegación entre cambios los aporta el editor nativo.
+- **FR-027** (RF-27): La vista "Cambios del commit" DEBE listar los archivos de texto cambiados respecto al padre comparado, con nombre, carpeta y estado Agregado (`A`), Modificado (`M`), Eliminado (`D`) o Renombrado (`R`) consistentes con Control de código fuente; al seleccionar un archivo DEBE abrir en el editor de diferencias el archivo completo, con la versión del padre a la izquierda y la del commit a la derecha, en solo lectura y con el título "<archivo> (<hash corto>)"; el coloreado de sintaxis, el modo lado a lado o en línea, el resaltado dentro de la línea, el tamaño de letra y la navegación entre cambios los aporta el editor nativo. GitMap no impone un tamaño máximo propio a los archivos: rige el límite del editor de diferencias de VS Code.
 - **FR-028** (RF-28): Para un commit sin padres, la vista DEBE indicar "Commit inicial", listar todos sus archivos de texto como agregados y abrir su diff con todas las líneas agregadas.
 - **FR-029** (RF-29): Para un commit con dos o más padres, la vista DEBE incluir un selector de padre (hash corto y título de cada uno, primer padre por defecto) que actualice la lista y el diff, e indicar el padre elegido en su descripción.
-- **FR-030** (RF-30): El sistema DEBE descartar los archivos binarios de la lista; si no hay cambios de texto, DEBE mostrar un mensaje claro que lo indique.
+- **FR-030** (RF-30): El sistema DEBE descartar los archivos binarios de la lista; si no hay cambios de texto, DEBE mostrar un mensaje claro que lo indique; tampoco DEBE listar los cambios de submódulos ni los que solo modifican permisos (no tienen diff de texto), y los enlaces simbólicos se listan como texto.
 
 **Interfaz del mapa**
 
@@ -374,7 +380,7 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 - **SC-006** (RNF-02, AC-01): El 100 % de las funciones opera sin conexión; ningún dato de repositorios, rutas ni código sale del equipo, y la extensión no recolecta telemetría propia.
 - **SC-007** (RNF-07, AC-14, AC-62): El 100 % de la sesión (repositorios agregados, mapas abiertos, alto de la franja) se recupera tras reiniciar VS Code sin crear archivos dentro de los repositorios ni de `.vscode`.
 - **SC-008** (RNF-08, AC-68): Todos los textos de la interfaz aparecen en español o inglés según el idioma de VS Code (inglés si no está soportado).
-- **SC-009** (RNF-09, AC-24, AC-64): La interfaz es legible en temas claro, oscuro y de alto contraste con contraste de texto de al menos 4,5:1, y todas las acciones del mapa, salvo el paneo libre y el cambio del alto de la franja (FR-044), se pueden realizar con teclado.
+- **SC-009** (RNF-09, AC-24, AC-64): La interfaz es legible en temas claro, oscuro y de alto contraste con contraste de texto de al menos 4,5:1 y de los colores de las ramas de al menos 3:1 contra el fondo del editor (FR-015), y todas las acciones del mapa, salvo el paneo libre y el cambio del alto de la franja (FR-044), se pueden realizar con teclado.
 - **SC-010** (RNF-10, AC-69): La extensión no ejecuta configuración definida por el repositorio (diff externo, conversión de texto, monitor del sistema de archivos) y no se activa en Modo restringido hasta que se confía en el workspace.
 - **SC-011** (RNF-11): La extensión no agrega tiempo al arranque de VS Code: solo se activa al abrir su vista, ejecutar uno de sus comandos o restaurar un mapa.
 - **SC-012** (RF-18, AC-27): Tras un cambio externo en el repositorio (nuevo commit o cambio de rama), un mapa que está a la vista refleja el cambio en menos de 1 segundo desde que termina la operación.

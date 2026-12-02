@@ -128,6 +128,8 @@ Estos puntos no estaban definidos en la spec y el plan los cierra con un valor p
 | Equipo de referencia de rendimiento (CHK040) | El de la máquina de desarrollo documentada en [quickstart.md](quickstart.md), con SSD local | Los umbrales son relativos al equipo de medición |
 | Qué incluye el límite de 300 ms (CHK044) | Desde la acción hasta que el diff es visible, incluida la lectura de `git` | Es lo más cercano a la experiencia |
 
+Confirmados después en la spec (clarificaciones de la tercera sesión del 2026-12-01): el tamaño máximo de un diff (sin límite propio), los submódulos y cambios solo de permisos (se omiten; los enlaces simbólicos se listan como texto), la "rama prioritaria" (la de `HEAD` o, con `HEAD` suelto, la de la punta más reciente), el criterio de colores distinguibles (contraste de 3:1 contra el fondo y sin valores repetidos) y las etiquetas largas (no se recortan). Siguen siendo supuestos del plan: la decodificación UTF-8 tolerante, la conservación del último mapa válido, las reglas de las flechas y el umbral de 6 px del nivel de detalle.
+
 ## R17. Comandos, menús y atajos
 
 - **Decisión**: los comandos y menús están en [vscode-contributions.md](contracts/vscode-contributions.md): vista "Repositorios" con estado vacío por `viewsWelcome`, `explorer/context` para "GitMap: Abrir mapa aquí" y `scm/title` para "GitMap: Abrir mapa" (condicionado al proveedor `git`). "Abrir carpeta" no tiene atajo por defecto; `Ctrl+0` y `Ctrl+F` se enlazan solo con el foco en un mapa.

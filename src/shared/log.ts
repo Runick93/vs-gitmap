@@ -32,6 +32,14 @@ export function redactPaths(text: string, allowedRoots: readonly string[]): stri
   return text.replace(PATH_PATTERN, (match) => (isInside(match, allowedRoots) ? match : '<path>'));
 }
 
+const AUTHOR_LINE = /\b(author|committer|co-authored-by):[^\n]*/gi;
+const EMAIL = /[^\s<>@"']+@[^\s<>@"']+\.[^\s<>@"']+/g;
+
+/** Drops author, committer and co-author lines and any email address (FR-044). */
+export function redactAuthors(text: string): string {
+  return text.replace(AUTHOR_LINE, '$1: <redacted>').replace(EMAIL, '<email>');
+}
+
 /** `write` receives finished lines; `getRoots` returns the repository folders at call time. */
 export function createLogger(
   write: (line: string) => void,
@@ -40,6 +48,6 @@ export function createLogger(
   const log =
     (level: LogLevel) =>
     (message: string): void =>
-      write(`[${level}] ${redactPaths(message, getRoots())}`);
+      write(`[${level}] ${redactAuthors(redactPaths(message, getRoots()))}`);
   return { debug: log('debug'), info: log('info'), warn: log('warn'), error: log('error') };
 }

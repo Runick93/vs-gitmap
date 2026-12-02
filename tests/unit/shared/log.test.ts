@@ -1,5 +1,7 @@
 // Output channel logging must not leak paths outside the repository (contracts/git-commands.md).
 import { describe, expect, it } from 'vitest';
+import { GitError } from '../../../src/git/runner';
+import { noDataFromError } from '../../../src/map/nodata';
 import { createLogger, redactPaths } from '../../../src/shared/log';
 
 describe('redactPaths', () => {
@@ -57,5 +59,57 @@ describe('createLogger', () => {
       '[error] boom',
       '[debug] details',
     ]);
+  });
+});
+
+describe('author data in the output channel', () => {
+  const lines = (message: string): string => {
+    const written: string[] = [];
+    createLogger(
+      (line) => written.push(line),
+      () => ['/repo'],
+    ).warn(message);
+    return written.join('\n');
+  };
+
+  it('does not write email addresses', () => {
+    const line = lines('failed for ada@example.com while reading');
+    expect(line).not.toContain('ada@example.com');
+    expect(line).toContain('<email>');
+  });
+
+  it('does not write author, committer or co-author lines', () => {
+    const line = lines(
+      'Author: Ada Lovelace <ada@example.com>\nCo-authored-by: Grace Hopper <grace@example.com> x',
+    );
+    for (const secret of ['Ada', 'Lovelace', 'Grace', 'Hopper', 'example.com']) {
+      expect(line, secret).not.toContain(secret);
+    }
+  });
+
+  it('keeps ordinary text, such as a short hash or a branch name', () => {
+    expect(lines('read 1a2b3c4 on feature/login')).toBe('[warn] read 1a2b3c4 on feature/login');
+  });
+});
+
+describe('the errors the user sees', () => {
+  const error = new GitError('exit', 'git: exited with code 128', {
+    exitCode: 128,
+    stderr:
+      'fatal: bad object in /home/someone/secret/repo/.git for Ada Lovelace <ada@example.com>',
+  });
+
+  it('do not carry the output of git, with its paths and names', () => {
+    expect(error.message).not.toContain('/home/someone');
+    expect(error.message).not.toContain('ada@example.com');
+    const noData = JSON.stringify(noDataFromError(error));
+    expect(noData).not.toContain('/home/someone');
+    expect(noData).not.toContain('ada@example.com');
+    expect(noData).not.toContain('Ada');
+  });
+
+  it('are classified without giving the output of git back', () => {
+    expect(noDataFromError(error)).toEqual({ reason: 'corrupt' });
+    expect(noDataFromError(new Error('C:\\Users\\me\\x failed'))).toEqual({ reason: 'corrupt' });
   });
 });

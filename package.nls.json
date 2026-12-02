@@ -1,6 +1,8 @@
 {
   "displayName": "GitMap",
   "description": "Read-only map of the local Git branches of a repository.",
+  "capabilities.untrusted": "GitMap reads the repository with git, so it stays off until you trust this workspace.",
+  "capabilities.virtual": "GitMap needs a local git repository and does not work in virtual workspaces.",
   "viewContainer.title": "GitMap",
   "view.repositories.name": "Repositories",
   "view.repositories.welcome": "Your history, in perspective.\nOpen a local Git repository to get started.\n[Open Folder](command:gitmap.openFolder)",

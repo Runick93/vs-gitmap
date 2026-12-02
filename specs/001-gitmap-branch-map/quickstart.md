@@ -89,3 +89,27 @@ npm run package
 ```
 
 Genera el `.vsix`. Instalalo en un VS Code limpio con `code --install-extension` y repetí los escenarios 1, 2 y 5. Comprobá que el paquete no incluye fuentes, pruebas ni mapas de fuente.
+
+## Resultados registrados (Polish)
+
+### Equipo de medición (T169)
+
+Intel Core i7-8700T (12 hilos lógicos), 16 GB de RAM, SSD local, Windows 11 Pro. Es el equipo de referencia de los umbrales.
+
+| Criterio | Umbral | Resultado |
+|----------|--------|-----------|
+| AC-44 | ≥ 19 de 20 aperturas en < 1,5 s | Cumple: mediana de 726 ms |
+| AC-45 | ≥ 95 % de los cuadros a 60 FPS | Cumple en la corrida de `test:perf` |
+| AC-46 | ≥ 19 de 20 diffs en < 300 ms | **No cumple hoy en este equipo**: las primeras ~4 aperturas tardan 290 a 450 ms y el resto ~215 ms. La versión previa a la vigilancia (US7) y la compilación sin vigilante fallan igual, así que es del entorno (arranque en frío). Pendiente: volver a medir en un equipo menos cargado o con una apertura de calentamiento |
+
+### Revisión de seguridad (T170)
+
+- CSP estricta con *nonce* en `src/map/html.ts`: sin `unsafe-inline` en scripts, sin red, solo recursos empaquetados.
+- Mensajes del webview validados contra `src/shared/protocol.ts` antes de actuar.
+- `git` solo desde `src/git/runner.ts`, con lista cerrada, `GIT_OPTIONAL_LOCKS=0` y diff externo, `textconv` y `core.fsmonitor` desactivados; una regla de lint impide `child_process` fuera de `src/git/`.
+- `untrustedWorkspaces` en `false`: no se activa en Modo restringido.
+- Sin dependencias de ejecución.
+
+### Empaquetado (T171)
+
+`vsce package` genera un `.vsix` de 12 archivos y 60 KB: sin fuentes, pruebas ni mapas de fuente (`.vscodeignore` incluye solo `*.js` y `*.css` de `dist`). Se empaquetó con `--skip-license --allow-missing-repository`: falta decidir `publisher` (hoy `gitmap`, provisorio) y la licencia. La instalación en un VS Code limpio queda para la prueba manual.

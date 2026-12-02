@@ -1,5 +1,6 @@
 **
-!dist/**
+!dist/**/*.js
+!dist/**/*.css
 !l10n/**
 !resources/**
 !package.json
@@ -8,4 +9,3 @@
 !README.md
 !LICENSE*
 !CHANGELOG.md
-dist/**/*.map

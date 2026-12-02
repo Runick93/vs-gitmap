@@ -38,7 +38,7 @@ const targets = [
   },
   {
     ...common,
-    entryPoints: ['src/webview/main.ts', 'src/webview/styles.css'],
+    entryPoints: ['src/webview/main.ts', 'src/webview/details.ts', 'src/webview/styles.css'],
     outdir: 'dist/webview',
     platform: 'browser',
     format: 'iife',

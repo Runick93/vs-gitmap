@@ -13,6 +13,7 @@ import { registerBlobProvider } from './diff/blob-provider';
 import { registerDecorations } from './views/decorations';
 import { registerBranchesView } from './views/branches-view';
 import { registerChangesView } from './views/changes-view';
+import { registerDetailsView } from './views/details-view';
 import { registerRepositoriesView } from './views/repositories-view';
 
 /** Everything the modules share. */
@@ -47,15 +48,22 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
   // The view asks the maps to hide a branch, and the maps are created after it.
   let hideBranch: (key: string, name: string) => void = () => undefined;
   const branches = registerBranchesView((key, name) => hideBranch(key, name));
+  // "View changes" and "copy hash" of the panel go back to the map that owns the commit.
+  let actOnMap: (key: string, message: unknown) => void = () => undefined;
+  const details = registerDetailsView(context.extensionUri, (entry, action) =>
+    actOnMap(entry.key, action),
+  );
   const panels = new MapPanels({
     context,
     logger,
     graph,
     changes: changes.controller,
     branches: branches.controller,
+    details: details.controller,
     emit: (event) => testEvents.fire(event),
   });
   hideBranch = (key, name) => panels.toggleBranch(key, name);
+  actOnMap = (key, message) => void panels.deliver(key, message);
   const services: Services = { context, logger, store, panels, testEvents };
 
   const repositoriesView = registerRepositoriesView(catalog);
@@ -64,6 +72,7 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
     catalog,
     changes,
     branches,
+    details,
     registerDecorations(),
     registerBlobProvider((path) => catalog.knows(path), logger),
     registerMapSerializer(panels, catalog, logger),
@@ -102,6 +111,7 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
       },
       postFromWebview: (repoKey, message) => panels.deliver(repoKey, message),
       getBranches: () => branches.items(),
+      getDetails: () => details.snapshot(),
       getChanges: () => changes.snapshot(),
       openChangedFile: (path) => changes.openFile(path),
       pickParentIndex: (index) => changes.pickParent(index),

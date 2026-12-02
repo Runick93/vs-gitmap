@@ -10,7 +10,7 @@ el editor de diferencias nativo de VS Code.
   trabajo, merges, tags, `HEAD` y una leyenda de colores.
 - **Zoom y paneo:** rueda del mouse para acercar, click derecho y arrastre para mover, `Ctrl+0` para
   volver a `HEAD`, "Ajustar vista" para ver todo.
-- **Franja del commit:** hash, tipo, autor, fecha, mensaje, ramas y padres del commit seleccionado.
+- **Detalle del commit:** hash, tipo, autor, fecha, mensaje, ramas y padres del commit seleccionado, en la pestaña **Detalle del commit** del panel inferior, para que el mapa y el diff conserven todo el alto. Con el ajuste `gitmap.detailsLocation` en `editor` vuelve a ser una franja dentro del mapa.
 - **Cambios del commit:** vista de árbol con los archivos de texto del commit; cada archivo abre su
   diff nativo. En un merge se elige con qué padre comparar.
 - **Varios repositorios:** los de la carpeta de trabajo aparecen solos y se pueden agregar otros con
@@ -52,6 +52,7 @@ cada repositorio ofrece **GitMap: Abrir mapa**.
 
 | Ajuste           | Descripción                                                                                                                              |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `gitmap.detailsLocation` | Dónde se muestra el detalle del commit: `panel` (por defecto) o `editor`. Rige para los mapas que se abren o se actualizan después de cambiarlo. |
 | `gitmap.gitPath` | Ejecutable de `git`. Vacío: usa `git.path` de la extensión Git integrada y, si no, el `git` del `PATH`. Alcance `machine-overridable`. |
 
 ## Garantía de solo lectura

@@ -521,3 +521,14 @@ Decisiones del usuario: se mantiene la semántica de RF-40 (el mapa no se recalc
 - [X] T186 Implementar los mensajes `branches` y `toggleBranch` en `src/shared/protocol.ts` y el webview (`src/webview/main.ts`, `src/webview/legend.ts`, `src/webview/chrome.ts`), quitando la leyenda del mapa per RF-34
 - [X] T187 Implementar la vista "Ramas" en `src/views/branches-view.ts`, registrarla en `src/extension.ts` y en `package.json` (vista, comandos, menús, textos es y en) per RF-34, RF-40
 - [X] T188 Conectar `MapPanel` y `MapPanels` con la vista (rama activa, `toggleBranch`) y vaciar las ramas ocultas al restaurar la sesión en `src/map/map-panel.ts` y `src/map/map-serializer.ts` per RF-11, RF-40
+
+## Phase 17: Detalle del commit en el panel inferior (RF-47)
+
+Decisión del usuario: la franja le saca alto al código al revisar un diff; se ofrece la pestaña "Detalle del commit" del panel y un ajuste para elegir dónde.
+
+- [X] T189 [P] Pruebas unitarias del protocolo: `selection` (webview a extensión), `detailsShow` y `detailsInit` (extensión a la vista del panel) y el campo `detailsInPanel` de `init`, en `tests/unit/shared/protocol.test.ts` per RF-47
+- [X] T190 [P] Prueba unitaria del manifiesto: contenedor de panel, vista `gitmap.details`, ajuste `gitmap.detailsLocation` y textos en es y en, en `tests/unit/manifest.test.ts` per RF-47
+- [X] T191 [P] Prueba de integración: con `panel` la vista recibe el commit seleccionado y su detalle; con `editor` no, en `tests/integration/details-view.test.ts` per RF-47
+- [X] T192 Implementar los mensajes en `src/shared/protocol.ts` y `selection` en `src/webview/main.ts`; en modo panel ocultar la franja y su borde per RF-47
+- [X] T193 Implementar la vista `gitmap.details` (WebviewViewProvider) en `src/views/details-view.ts`, su webview `src/webview/details.ts` y el destino de compilación en `esbuild.config.mjs` per RF-47
+- [X] T194 Conectar `MapPanel` y `MapPanels` con la vista, el ajuste `gitmap.detailsLocation`, el manifiesto y los textos es y en per RF-47

@@ -20,6 +20,7 @@ import type { CommitDetail, RepoEntry, TestMessageEvent, ViewState } from '../sh
 import type { BranchesInput } from '../views/branches-model';
 import type { BranchesController } from '../views/branches-view';
 import type { ChangesController } from '../views/changes-view';
+import type { DetailsController } from '../views/details-view';
 import { checkRepository, type GraphClient } from './commit-service';
 import type { NoData } from './nodata';
 import { resolveGitPath } from './git-path';
@@ -37,10 +38,19 @@ export interface MapPanelDeps {
   graph: GraphClient;
   /** The "Commit changes" view, told what is selected. */
   changes: ChangesController;
+  /** The "Commit details" tab of the panel, told what is selected (RF-47). */
+  details: DetailsController;
   /** The "Branches" view, told which branches the map has and which are hidden. */
   branches: BranchesController;
   /** Reports every message of both directions (only listened to by the test harness). */
   emit(event: TestMessageEvent): void;
+}
+
+/** Where the details of the commit go (RF-47): the panel unless the setting says the editor. */
+function detailsInPanel(): boolean {
+  return (
+    vscode.workspace.getConfiguration('gitmap').get<string>('detailsLocation', 'panel') !== 'editor'
+  );
 }
 
 function themeKind(): ThemeKind {
@@ -125,6 +135,7 @@ class MapPanel {
       this.panel.onDidDispose(() => {
         this.disposed = true;
         this.deps.branches.forget(this.entry);
+        this.deps.details.forget(this.entry);
         this.watcher?.dispose();
         this.generation++;
         this.loading?.abort();
@@ -196,6 +207,9 @@ class MapPanel {
   private send(message: ExtensionMessage): void {
     if (this.disposed) return;
     this.deps.emit({ repoKey: this.entry.key, direction: 'toWebview', message });
+    if (message.type === 'commitDetail' && detailsInPanel()) {
+      this.deps.details.detail(this.entry, message.hash, message.detail, message.error);
+    }
     void this.panel.webview.postMessage(message);
   }
 
@@ -250,6 +264,10 @@ class MapPanel {
         break;
       case 'viewState':
         this.lastViewState = message.state;
+        break;
+      case 'selection':
+        // The webview draws no strip when the details are in the panel (RF-47).
+        if (detailsInPanel()) this.deps.details.show(this.entry, message.commit);
         break;
       case 'branches':
         this.branchesNow = { items: message.items, hidden: message.hidden, merge: message.merge };
@@ -318,6 +336,7 @@ class MapPanel {
       reduceMotion:
         vscode.workspace.getConfiguration('workbench').get<string>('reduceMotion') === 'on',
       stripHeight: this.stripHeight(),
+      detailsInPanel: detailsInPanel(),
       l10n: webviewStrings(),
       state: this.lastViewState,
     });

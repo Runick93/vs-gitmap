@@ -32,6 +32,7 @@ export async function generateSnapshot(commits = 5000): Promise<HarnessSnapshot>
         theme: 'dark',
         reduceMotion: false,
         stripHeight: 240,
+        detailsInPanel: false,
         l10n: {},
         state: null,
       },

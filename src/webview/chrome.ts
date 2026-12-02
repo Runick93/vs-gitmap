@@ -63,7 +63,7 @@ function button(label: string, action: string, onClick: () => void): HTMLButtonE
 }
 
 /** Date and time in the language of the page, which is the one of VS Code (FR-026). */
-function defaultFormatDate(seconds: number): string {
+export function defaultFormatDate(seconds: number): string {
   const language = document.documentElement.lang || undefined;
   try {
     return new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(

@@ -92,7 +92,8 @@ src/
 ├── extension.ts              # activate/deactivate y cableado
 ├── shared/                   # tipos y protocolo compartidos (sin dependencia de vscode)
 │   ├── types.ts
-│   └── protocol.ts
+│   ├── protocol.ts
+│   └── log.ts                # registro sin rutas ni datos del usuario (sin dependencia de vscode)
 ├── git/                      # todo lo que ejecuta git (único lugar con child_process)
 │   ├── runner.ts             # spawn, lista cerrada, entorno y flags de endurecimiento
 │   ├── locate.ts             # gitmap.gitPath, git.path, PATH
@@ -102,7 +103,7 @@ src/
 │   ├── commit-detail.ts      # detalle bajo demanda de un commit
 │   ├── changes.ts            # diff-tree (estados y numstat)
 │   ├── blob.ts               # cat-file blob
-│   └── parse/                # parsers puros, con pruebas unitarias
+│   └── parse/                # parsers puros (log, refs, detail, changes), con pruebas unitarias
 ├── graph/                    # layout puro, ejecutable en el worker
 │   ├── lines.ts              # asignación de commits a ramas y tramos
 │   ├── lanes.ts              # carriles propios y filas compartidas
@@ -138,6 +139,7 @@ src/
     ├── main.ts
     ├── canvas-renderer.ts
     ├── viewport.ts           # zoom, paneo, ajuste, límites
+    ├── floating-control.ts   # control flotante de zoom y restablecer
     ├── hit-test.ts
     ├── lod.ts                # nivel de detalle por zoom
     ├── theme.ts              # variables del tema y paletas por tipo de tema
@@ -152,7 +154,7 @@ src/
 tests/
 ├── unit/                     # Vitest: parse, graph, webview (lógica pura)
 ├── integration/              # @vscode/test-cli: apertura, sesión, diffs, solo lectura
-├── perf/                     # AC-44, AC-45 y AC-46
+├── perf/                     # AC-44, AC-45 (arnés y snapshot en harness/) y AC-46
 └── fixtures/                 # generadores de repositorios con git fast-import
 ```
 

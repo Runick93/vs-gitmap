@@ -13,7 +13,7 @@ Mensajes JSON por `webview.postMessage` en ambos sentidos. Cada mensaje tiene un
 | `snapshot` | `seq`, `first` (booleano), `commits` (columnas), `edges` (columnas) | Uno o más bloques de hasta 5.000 commits |
 | `snapshotEnd` | `seq`, `lines`, `lanes`, `refs`, `head`, `counts: { branches, commits }`, `recenterOnHead` (booleano) | Cierra la carga; el webview dibuja el primer cuadro |
 | `commitDetail` | `hash`, `detail?` (ver `CommitDetail`), `error?` | Respuesta a `requestDetail` |
-| `command` | `name: "fit" \| "reset" \| "find" \| "zoomIn" \| "zoomOut" \| "copyHash" \| "openChanges"` | Cuando el atajo o el comando de VS Code se resuelve en la extensión (por ejemplo, desde la paleta) |
+| `command` | `name: "fit" \| "reset" \| "find" \| "copyHash" \| "openChanges"` | Cuando el atajo o el comando de VS Code se resuelve en la extensión (por ejemplo, desde la paleta) |
 | `setReduceMotion` | `value` | Cuando cambia `workbench.reduceMotion` |
 | `ping` | `id` | Prueba de integración (opcional) |
 

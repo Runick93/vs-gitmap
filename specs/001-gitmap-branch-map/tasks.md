@@ -532,3 +532,10 @@ Decisión del usuario: la franja le saca alto al código al revisar un diff; se 
 - [X] T192 Implementar los mensajes en `src/shared/protocol.ts` y `selection` en `src/webview/main.ts`; en modo panel ocultar la franja y su borde per RF-47
 - [X] T193 Implementar la vista `gitmap.details` (WebviewViewProvider) en `src/views/details-view.ts`, su webview `src/webview/details.ts` y el destino de compilación en `esbuild.config.mjs` per RF-47
 - [X] T194 Conectar `MapPanel` y `MapPanels` con la vista, el ajuste `gitmap.detailsLocation`, el manifiesto y los textos es y en per RF-47
+
+## Phase 18: Convergence
+
+- [ ] T195 Reconciliar el PRD, la spec y `quickstart.md` con el detalle en el panel y la vista "Ramas": RF-24, RF-36, AC-47 y AC-50 siguen diciendo que la franja está debajo del mapa en el editor, y los pasos 7 y 10 de `quickstart.md` mandan a ocultar ramas desde la leyenda; deben decir que la franja va en el panel por defecto (RF-47) y que las ramas se ocultan desde la vista "Ramas" (RF-34, RF-40) per RF-47 (contradicts)
+- [ ] T196 [P] Agregar una prueba que compruebe que el webview oculta la franja y no deja hueco en el mapa cuando `init` trae `detailsInPanel` en verdadero, y la muestra cuando es falso, en `tests/unit/webview/` o `tests/perf/webview-behavior.test.ts` per RF-47 (partial)
+- [ ] T197 [P] Agregar una prueba de integración de ocultar y mostrar una rama desde la vista "Ramas" cuando la pestaña del mapa está oculta (camino sin webview en `MapPanel.toggleBranch`), en `tests/integration/branches-view.test.ts` per RF-40 (partial)
+- [ ] T198 [P] Agregar una prueba de integración de que la pestaña "Detalle del commit" se revela una sola vez por sesión y sin tomar el foco, en `tests/integration/details-view.test.ts` per RF-47 (partial)

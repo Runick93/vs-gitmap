@@ -29,8 +29,10 @@
       // A stand-in for the API of the webview: it plays the part of the extension. When the
       // webview says it is ready, it receives the init message and the blocks of the snapshot.
       window.__rendered = null;
+      window.__sent = [];
       window.acquireVsCodeApi = () => ({
         postMessage(message) {
+          window.__sent.push(message);
           if (message.type === 'ready') {
             const { init, blocks, end } = window.__GITMAP_SNAPSHOT;
             setTimeout(() => {

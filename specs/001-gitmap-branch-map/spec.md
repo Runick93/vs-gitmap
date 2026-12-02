@@ -102,7 +102,7 @@ Cada línea de desarrollo se dibuja en un carril propio o compartido según regl
 3. **Given** `claude/x` que sale de `develop` y suma commits propios, **When** se grafica, **Then** los commits de `develop` quedan en su carril y los propios de `claude/x` en una fila compartida. (AC-22)
 4. **Given** `develop` integrada en `main` con un merge de Pull Request y luego avanzada hasta `main`, **When** se grafica, **Then** `develop` tiene carril y leyenda verdes, el tramo integrado está en su carril y el commit compartido se repite ahí como nodo hueco. (AC-23)
 5. **Given** un mapa abierto, **When** cambia entre un tema claro, uno oscuro y uno de alto contraste, **Then** el mapa se adapta sin recargar, los colores de las ramas siguen distinguibles y el texto legible. (AC-24)
-6. **Given** `main` integrada en `feature` y un commit de revert, **When** se grafica, **Then** la leyenda nombra ambas ramas y "merge", cada commit muestra su hash corto, el merge lleva "merge main", el revert "revert", y al pasar el cursor sobre un nodo se ve su título. (AC-49)
+6. **Given** `main` integrada en `feature` y un commit de revert, **When** se grafica, **Then** la vista "Ramas" nombra ambas ramas y "merge", cada commit muestra su hash corto, el merge lleva "merge main", el revert "revert", y al pasar el cursor sobre un nodo se ve su título. (AC-49)
 
 ---
 
@@ -204,7 +204,7 @@ Cuando el historial o las referencias cambian desde la terminal u otra herramien
 
 ### User Story 9 - Ocultar ramas y buscar commits por hash (Priority: P3)
 
-La persona oculta o muestra ramas desde la leyenda para despejar el mapa y encuentra un commit por el comienzo de su hash.
+La persona oculta o muestra ramas desde la vista "Ramas" para despejar el mapa y encuentra un commit por el comienzo de su hash.
 
 **Why this priority**: mejora el uso en repositorios grandes, pero no bloquea el análisis básico.
 
@@ -212,7 +212,7 @@ La persona oculta o muestra ramas desde la leyenda para despejar el mapa y encue
 
 **Acceptance Scenarios**:
 
-1. **Given** `main` y `feature/x` con commits propios, **When** pulsa `feature/x` en la leyenda, **Then** sus commits y aristas dejan de verse sin mover los de `main`; al pulsarla otra vez vuelven. (AC-54)
+1. **Given** `main` y `feature/x` con commits propios, **When** oculta `feature/x` en la vista "Ramas", **Then** sus commits y aristas dejan de verse sin mover los de `main`; al mostrarla otra vez vuelven. (AC-54)
 2. **Given** un commit seleccionado de una rama, **When** oculta esa rama, **Then** el commit se deselecciona. (AC-55)
 3. **Given** el mapa de la historia de `develop` integrada en `main`, **When** oculta `main`, **Then** el commit compartido sigue visible y seleccionable en el carril de `develop`. (AC-56)
 4. **Given** ese mismo mapa, **When** oculta `develop`, **Then** desaparecen su tramo, el nodo repetido y su etiqueta, y el commit sigue en el carril de `main`. (AC-57)
@@ -339,14 +339,14 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 
 **Interfaz del mapa**
 
-- **FR-031** (RF-31): El editor del mapa DEBE tener una barra con el título "Mapa de ramas", el subtítulo "Historial y relaciones entre commits", el campo de búsqueda, "Refrescar" y "Ajustar vista"; el área del mapa con su control flotante y su leyenda; la franja del commit; y el pie de estado. La lista de repositorios, "Abrir carpeta", "Cerrar todos" y el indicador "Local · Solo lectura" pasan a la vista "Repositorios" y al pie del mapa; la barra lateral de GitMap se mueve, oculta y ancla con los mecanismos de VS Code.
-- **FR-034** (RF-34): El mapa DEBE mostrar una leyenda con el color y el nombre de cada rama local y la referencia "merge" de las aristas de integración.
+- **FR-031** (RF-31): El editor del mapa DEBE tener una barra con el título "Mapa de ramas", el subtítulo "Historial y relaciones entre commits", el campo de búsqueda, "Refrescar" y "Ajustar vista"; el área del mapa con su control flotante (sin leyenda: las ramas y sus colores están en la vista "Ramas"); la franja del commit; y el pie de estado. La lista de repositorios, "Abrir carpeta", "Cerrar todos" y el indicador "Local · Solo lectura" pasan a la vista "Repositorios" y al pie del mapa; la barra lateral de GitMap se mueve, oculta y ancla con los mecanismos de VS Code.
+- **FR-034** (RF-34): Las ramas locales con su color, y la referencia "merge" de las aristas de integración, DEBEN mostrarse en la vista "Ramas" del contenedor GitMap, para el mapa activo; el mapa NO dibuja leyenda.
 - **FR-035** (RF-35): El mapa DEBE mostrar el hash corto de cada commit, una línea guía por carril, el nombre de la rama al final de cada carril propio y, al pasar el cursor sobre un nodo, su título; los merges llevan la nota "merge <rama>" (o "merge" sin rama) y los commits cuyo título empieza con `Revert "` llevan "revert".
 - **FR-036** (RF-36): Bajo el mapa DEBE haber una franja con: arriba, la rama de la línea (si tiene), el tipo (Commit, Merge o Revert), el hash corto y el botón "Ver cambios"; debajo, a la izquierda el mensaje y a la derecha los demás datos; lo conocido por el mapa se muestra al instante y el resto al terminar de leerse el commit, avisando si no se puede leer o un padre no está disponible; sin selección muestra "Sin selección" y "Seleccioná un commit del mapa" con el botón deshabilitado.
 - **FR-037** (RF-37): El pie de estado DEBE mostrar el estado del mapa ("Cargando…", "Actualizado", "Actualizando…" o "Sin datos"; en inglés, este último es "No Data"), la cantidad de ramas locales, la cantidad de commits y "Solo lectura".
 - **FR-038** (RF-38): La interfaz DEBE adoptar el tema activo de VS Code (claro, oscuro o alto contraste) con sus colores, tipografía y tamaño de letra, cambiar en caliente con el tema, tomar el acento del tema (personalizable con la configuración de colores de VS Code) sin selector propio, y no alterar por el acento los colores de las ramas.
 - **FR-039** (RF-39): El área del mapa DEBE mostrar la pista "Rueda: zoom · Click derecho + arrastrar: paneo · Click: inspeccionar commit".
-- **FR-040** (RF-40): Cada rama de la leyenda DEBE poder ocultarse y mostrarse con un click: al ocultarla desaparecen sus commits, hashes, etiquetas, notas y las aristas que llegan o salen de ellos; la leyenda la muestra apagada; si tiene carril propio conserva su lugar con guía y nombre atenuados; el resto del mapa no se mueve; un commit repetido en el carril de `develop` solo deja de verse con ambas ramas ocultas (al ocultar la de arriba queda el de `develop`, relleno y con hash; al ocultar `develop` desaparecen sus tramos, el nodo repetido y su etiqueta); una rama sin carril propio oculta solo su etiqueta; las líneas mergeadas sin rama siempre se ven; ocultar el commit seleccionado lo deselecciona; lo oculto se conserva al alternar pestañas y restaurar la sesión.
+- **FR-040** (RF-40): Cada rama de la vista "Ramas" DEBE poder ocultarse y mostrarse con un click en su ojito o en su fila: al ocultarla desaparecen sus commits, hashes, etiquetas, notas y las aristas que llegan o salen de ellos; la vista la muestra apagada, con el ojo cerrado; si tiene carril propio conserva su lugar con guía y nombre atenuados; el resto del mapa no se mueve; un commit repetido en el carril de `develop` solo deja de verse con ambas ramas ocultas (al ocultar la de arriba queda el de `develop`, relleno y con hash; al ocultar `develop` desaparecen sus tramos, el nodo repetido y su etiqueta); una rama sin carril propio oculta solo su etiqueta; las líneas mergeadas sin rama siempre se ven; ocultar el commit seleccionado lo deselecciona; lo oculto se conserva al alternar pestañas y restaurar la sesión.
 - **FR-041** (RF-41): Junto a "Refrescar" DEBE haber un campo para buscar un commit por el comienzo de su hash (desde 4 caracteres, sin distinguir mayúsculas); `Ctrl+F` con el foco en el mapa lleva el cursor a él; al escribir se selecciona la coincidencia más reciente, se centra la vista a 100 % (o al zoom actual si es mayor) y se indica "1 de N"; `Enter` pasa a la siguiente, de la más reciente a la más antigua, y vuelve a empezar; sin coincidencias se muestra "Sin resultados" sin cambiar selección ni vista; si el commit está en una rama oculta y en ninguna otra visible, la rama se vuelve a mostrar; `Escape` en el campo lo vacía.
 - **FR-042** (RF-42): El alto de la franja DEBE cambiarse arrastrando su borde superior: empieza en 240, no baja de 210 y no deja al mapa con menos de 200; es único para todos los repositorios y se recuerda entre ejecuciones; en un editor de poco alto la franja se achica hasta 210 sin cambiar el alto elegido.
 - **FR-043** (RF-43): El mensaje de la franja DEBE desplazarse con una barra cuando no entra en su alto y empezar desde arriba al cambiar de commit; los demás datos NO DEBEN desplazarse: se ven enteros, un renglón por cada uno, con lo que no entra a lo ancho recortado y completo al pasar el cursor.

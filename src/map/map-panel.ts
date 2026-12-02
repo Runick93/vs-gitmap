@@ -17,6 +17,8 @@ import { GitError } from '../git/runner';
 import type { Logger } from '../shared/log';
 import { DEFAULT_STRIP_HEIGHT, savedStripHeight } from '../shared/strip-limits';
 import type { CommitDetail, RepoEntry, TestMessageEvent, ViewState } from '../shared/types';
+import type { BranchesInput } from '../views/branches-model';
+import type { BranchesController } from '../views/branches-view';
 import type { ChangesController } from '../views/changes-view';
 import { checkRepository, type GraphClient } from './commit-service';
 import type { NoData } from './nodata';
@@ -35,6 +37,8 @@ export interface MapPanelDeps {
   graph: GraphClient;
   /** The "Commit changes" view, told what is selected. */
   changes: ChangesController;
+  /** The "Branches" view, told which branches the map has and which are hidden. */
+  branches: BranchesController;
   /** Reports every message of both directions (only listened to by the test harness). */
   emit(event: TestMessageEvent): void;
 }
@@ -76,6 +80,8 @@ class MapPanel {
   private stale = false;
   /** A map was drawn already: a failed update leaves it as it is (research R16). */
   private hasMap = false;
+  /** The branches the map told the "Branches" view about, kept while its tab is hidden. */
+  private branchesNow: BranchesInput | null = null;
 
   constructor(
     readonly entry: RepoEntry,
@@ -114,9 +120,11 @@ class MapPanel {
       this.panel.onDidChangeViewState(() => {
         // A tab shown again that changed while it was hidden is read now.
         if (this.panel.visible && this.stale) void this.refresh();
+        if (this.panel.active) this.deps.branches.activate(this.entry);
       }),
       this.panel.onDidDispose(() => {
         this.disposed = true;
+        this.deps.branches.forget(this.entry);
         this.watcher?.dispose();
         this.generation++;
         this.loading?.abort();
@@ -124,6 +132,25 @@ class MapPanel {
         onDispose();
       }),
     );
+  }
+
+  /**
+   * Hides a branch of this map, or shows it again (RF-40). A visible map does it itself and tells
+   * the view back; a hidden one has no webview, so its saved view and the view are updated here.
+   */
+  toggleBranch(name: string): void {
+    if (this.panel.visible) {
+      this.send({ type: 'toggleBranch', name });
+      return;
+    }
+    const now = this.branchesNow;
+    if (!now) return;
+    const hidden = now.hidden.includes(name)
+      ? now.hidden.filter((branch) => branch !== name)
+      : [...now.hidden, name];
+    this.branchesNow = { ...now, hidden };
+    if (this.lastViewState) this.lastViewState = { ...this.lastViewState, hiddenBranches: hidden };
+    this.deps.branches.set(this.entry, this.branchesNow);
   }
 
   /** The commit selected in this map, if any. */
@@ -223,6 +250,11 @@ class MapPanel {
         break;
       case 'viewState':
         this.lastViewState = message.state;
+        break;
+      case 'branches':
+        this.branchesNow = { items: message.items, hidden: message.hidden, merge: message.merge };
+        this.deps.branches.set(this.entry, this.branchesNow);
+        if (this.panel.active) this.deps.branches.activate(this.entry);
         break;
       case 'setStripHeight':
         await this.deps.context.globalState.update(
@@ -405,6 +437,11 @@ export class MapPanels implements vscode.Disposable {
       new MapPanel(entry, this.deps, () => this.panels.delete(entry.key), { panel, state }),
     );
     return true;
+  }
+
+  /** Hides or shows a branch in the map of the repository `key`. */
+  toggleBranch(key: string, name: string): void {
+    this.panels.get(key)?.toggleBranch(name);
   }
 
   /** The keys of the open maps. */

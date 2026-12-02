@@ -52,6 +52,10 @@
           "name": "%view.repositories.name%"
         },
         {
+          "id": "gitmap.branches",
+          "name": "%view.branches.name%"
+        },
+        {
           "id": "gitmap.commitChanges",
           "name": "%view.commitChanges.name%"
         }
@@ -93,6 +97,23 @@
         "command": "gitmap.copyHash",
         "category": "%command.category%",
         "title": "%command.copyHash.title%"
+      },
+      {
+        "command": "gitmap.toggleBranch",
+        "category": "%command.category%",
+        "title": "%command.toggleBranch.title%"
+      },
+      {
+        "command": "gitmap.hideBranch",
+        "category": "%command.category%",
+        "title": "%command.hideBranch.title%",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "gitmap.showBranch",
+        "category": "%command.category%",
+        "title": "%command.showBranch.title%",
+        "icon": "$(eye-closed)"
       },
       {
         "command": "gitmap.refresh",
@@ -161,6 +182,18 @@
       ],
       "commandPalette": [
         {
+          "command": "gitmap.toggleBranch",
+          "when": "false"
+        },
+        {
+          "command": "gitmap.hideBranch",
+          "when": "false"
+        },
+        {
+          "command": "gitmap.showBranch",
+          "when": "false"
+        },
+        {
           "command": "gitmap.openMapHere",
           "when": "false"
         },
@@ -196,6 +229,16 @@
         }
       ],
       "view/item/context": [
+        {
+          "command": "gitmap.hideBranch",
+          "when": "view == gitmap.branches && viewItem == branch.shown",
+          "group": "inline"
+        },
+        {
+          "command": "gitmap.showBranch",
+          "when": "view == gitmap.branches && viewItem == branch.hidden",
+          "group": "inline"
+        },
         {
           "command": "gitmap.removeRepo",
           "when": "view == gitmap.repositories && viewItem == gitmap.repo.added",

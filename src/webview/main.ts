@@ -15,7 +15,7 @@ import { buildChrome, updateFooter, type ChromeElements } from './chrome';
 import { buildFloatingControl, type FloatingControl } from './floating-control';
 import { attachInput } from './input';
 import { arrowOf, navigate, scrollIntoView, zoomKey } from './keyboard';
-import { legendEntries, renderLegend } from './legend';
+import { legendEntries } from './legend';
 import { findMatches, nextMatch, revealTarget, searchSummary } from './search';
 import { computeVisibility, keepSelection, type Visibility } from './visibility';
 import {
@@ -312,7 +312,7 @@ function applyVisibility(): void {
   invalidate();
 }
 
-/** Hides a branch of the legend, or shows it again (FR-040). */
+/** Hides a branch, or shows it again, from the "Branches" view (FR-040). */
 function toggleBranch(name: string): void {
   if (hiddenBranches.has(name)) hiddenBranches.delete(name);
   else hiddenBranches.add(name);
@@ -362,18 +362,15 @@ function focusSearch(): void {
   chrome?.search.select();
 }
 
+/** Tells the "Branches" view which branches there are, their colours and which are hidden. */
 function refreshLegend(): void {
-  if (!chrome) return;
-  if (data && status !== 'nodata') {
-    renderLegend(
-      chrome.legend,
-      legendEntries(data, palette),
-      { label: t('merge'), color: palette.merge },
-      { hidden: hiddenBranches, onToggle: toggleBranch },
-    );
-  } else {
-    chrome.legend.replaceChildren();
-  }
+  const shown = data !== null && status !== 'nodata';
+  vscode.postMessage({
+    type: 'branches',
+    items: shown && data ? legendEntries(data, palette) : [],
+    hidden: [...hiddenBranches],
+    merge: palette.merge,
+  });
 }
 
 function refreshStates(): void {
@@ -597,6 +594,9 @@ function handle(message: ExtensionMessage): void {
       if (message.name === 'fit') fit();
       else if (message.name === 'reset') reset();
       else if (message.name === 'find') focusSearch();
+      break;
+    case 'toggleBranch':
+      toggleBranch(message.name);
       break;
     case 'setReduceMotion':
       reduceMotion = message.value;

@@ -23,6 +23,8 @@ export interface ChromeElements {
   searchStatus: HTMLElement;
   area: HTMLElement;
   canvas: HTMLCanvasElement;
+  /** Live region that tells a screen reader which commit was selected; not shown on screen. */
+  announcer: HTMLElement;
   /** Where the floating control of the zoom is mounted. */
   floating: HTMLElement;
   /** The legend of the branches, over the top left corner of the map. */
@@ -106,6 +108,11 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
   const area = element('main', 'area');
   // The map takes the keyboard focus, so that its shortcuts (Ctrl+0) work with it.
   area.tabIndex = 0;
+  area.setAttribute('role', 'group');
+  area.setAttribute('aria-label', t('Branch map'));
+  const announcer = element('div', 'sr-only');
+  announcer.setAttribute('aria-live', 'polite');
+  announcer.setAttribute('aria-atomic', 'true');
   const canvas = element('canvas', 'canvas');
   canvas.setAttribute('aria-hidden', 'true');
   const legend = element('div', 'legend');
@@ -116,7 +123,7 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
     'hint',
     t('Wheel: zoom · Right click + drag: pan · Click: inspect commit'),
   );
-  area.append(canvas, legend, overlay, hint, floating);
+  area.append(canvas, legend, overlay, hint, floating, announcer);
 
   const stripApi = buildStrip({
     t,
@@ -144,6 +151,7 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
     root: frame,
     search,
     searchStatus,
+    announcer,
     area,
     canvas,
     floating,

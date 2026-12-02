@@ -71,6 +71,26 @@
         "title": "%command.openFolder.title%"
       },
       {
+        "command": "gitmap.openMap",
+        "category": "%command.category%",
+        "title": "%command.openMap.title%"
+      },
+      {
+        "command": "gitmap.openMapHere",
+        "category": "%command.category%",
+        "title": "%command.openMapHere.title%"
+      },
+      {
+        "command": "gitmap.openMapFromScm",
+        "category": "%command.category%",
+        "title": "%command.openMapFromScm.title%"
+      },
+      {
+        "command": "gitmap.copyHash",
+        "category": "%command.category%",
+        "title": "%command.copyHash.title%"
+      },
+      {
         "command": "gitmap.refresh",
         "category": "%command.category%",
         "title": "%command.refresh.title%"
@@ -137,6 +157,14 @@
       ],
       "commandPalette": [
         {
+          "command": "gitmap.openMapHere",
+          "when": "false"
+        },
+        {
+          "command": "gitmap.openMapFromScm",
+          "when": "false"
+        },
+        {
           "command": "gitmap.openChangedFile",
           "when": "false"
         },
@@ -147,6 +175,20 @@
         {
           "command": "gitmap.removeRepo",
           "when": "false"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "gitmap.openMapHere",
+          "when": "explorerResourceIsFolder",
+          "group": "navigation@50"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "gitmap.openMapFromScm",
+          "when": "scmProvider == git",
+          "group": "navigation@50"
         }
       ],
       "view/item/context": [

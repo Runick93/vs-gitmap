@@ -10,9 +10,11 @@ import {
 } from '../shared/protocol';
 import type { NoDataReason } from '../shared/types';
 import { MapCanvas } from './canvas-renderer';
+import { announceSelection, ringTime, shouldReduceMotion } from './a11y';
 import { buildChrome, updateFooter, type ChromeElements } from './chrome';
 import { buildFloatingControl, type FloatingControl } from './floating-control';
 import { attachInput } from './input';
+import { arrowOf, navigate, scrollIntoView, zoomKey } from './keyboard';
 import { legendEntries, renderLegend } from './legend';
 import { findMatches, nextMatch, revealTarget, searchSummary } from './search';
 import { computeVisibility, keepSelection, type Visibility } from './visibility';
@@ -88,6 +90,9 @@ let ui: UiColors = readUiColors(getComputedStyle(document.documentElement));
 
 const t = (key: string): string => strings[key] ?? key;
 
+/** How far from the edge of the map a node selected with the keyboard is kept, in pixels. */
+const KEEP_IN_VIEW_MARGIN = 60;
+
 function readTheme(): void {
   palette = paletteFor(themeFromClasses(document.body.classList));
   ui = readUiColors(getComputedStyle(document.documentElement));
@@ -148,6 +153,28 @@ function reset(): void {
   if (data) setView(resetView(focusPoint(data), area));
 }
 
+const systemMotion =
+  typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+
+/** Reduced motion: `workbench.reduceMotion` of VS Code, or the preference of the system (AC-65). */
+function motionReduced(): boolean {
+  return shouldReduceMotion(reduceMotion, systemMotion?.matches ?? false);
+}
+
+/** The selection ring only turns while the selected node is in view and the map is shown. */
+function ringIsTurning(): boolean {
+  if (selectedNode < 0 || !data || motionReduced() || document.visibilityState !== 'visible') {
+    return false;
+  }
+  const commit = data.commits[selectedNode];
+  if (!commit) return false;
+  const x = worldX(commit.x) * view.zoom + view.panX;
+  const y = worldY(commit.lane) * view.zoom + view.panY;
+  return x >= 0 && y >= 0 && x <= area.width && y <= area.height;
+}
+
 function paint(): void {
   frame = 0;
   if (!mapCanvas || area.width === 0 || area.height === 0) return;
@@ -164,7 +191,7 @@ function paint(): void {
     t,
     selected: selectedNode,
     visibility,
-    ringTime: 0,
+    ringTime: ringTime(performance.now(), motionReduced(), selectedNode >= 0),
   });
   if (reportPending && data) {
     reportPending = false;
@@ -174,6 +201,7 @@ function paint(): void {
       commits: data.commits.length,
     });
   }
+  if (ringIsTurning()) invalidate();
 }
 
 function invalidate(): void {
@@ -211,6 +239,13 @@ function stripCommitOf(map: MapData, node: number): StripCommit | null {
 /** Selects the node `index` (or nothing, with -1) and asks for the detail of its commit. */
 function select(index: number): void {
   const next = data ? stripCommitOf(data, index) : null;
+  if (chrome && (next === null || selectedNode !== index)) {
+    announceSelection(
+      chrome.announcer,
+      next ? { short: next.short, title: next.title, branch: next.branch } : null,
+      t,
+    );
+  }
   if (!next) {
     if (selectedHash === null) return;
     selectedHash = null;
@@ -400,6 +435,33 @@ function buildUi(stripHeight: number): void {
     if (event.target !== chrome?.canvas) return;
     select(nodeAt(event));
     if (selectedHash !== null) vscode.postMessage({ type: 'openChanges', hash: selectedHash });
+  });
+  chrome.area.addEventListener('keydown', (event) => {
+    // Only with the map itself focused: the fields and buttons keep their own keys.
+    if (event.target !== chrome?.area || !data) return;
+    const plain = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+    const arrow = plain ? arrowOf(event.key) : null;
+    if (arrow) {
+      event.preventDefault();
+      const node = navigate(data, visibility, selectedNode, arrow);
+      if (node >= 0 && node !== selectedNode) select(node);
+      const commit = data.commits[selectedNode];
+      if (commit) {
+        const moved = scrollIntoView(
+          view,
+          area,
+          { x: worldX(commit.x), y: worldY(commit.lane) },
+          KEEP_IN_VIEW_MARGIN,
+        );
+        if (moved !== view) setView(moved);
+      }
+      return;
+    }
+    const zoom = zoomKey(event);
+    if (zoom !== 0) {
+      event.preventDefault();
+      setView(stepZoom(view, zoom, area));
+    }
   });
   chrome.area.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.target !== chrome?.area || selectedHash === null) return;

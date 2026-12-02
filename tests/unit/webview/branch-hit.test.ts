@@ -66,4 +66,32 @@ describe('branchAt', () => {
     expect(branchAt(data, middle(3, 4, 1), 1, hidden)).toBeNull();
     expect(branchAt(data, middle(0, 1, 0), 1, hidden)).toBe('main');
   });
+
+  it('names develop over its segments that have no branch and over its repeated node', () => {
+    const DEVELOP_SEGMENT: Line = {
+      id: 0,
+      branch: null,
+      kind: 'develop',
+      colorKey: 'green',
+      lane: 0,
+    };
+    const DEVELOP: Line = { id: 1, branch: 'develop', kind: 'develop', colorKey: 'green', lane: 0 };
+    const develop = mapOf(
+      [
+        { hash: fullHash(1), x: 0, lane: 0, lineId: 0 },
+        { hash: fullHash(2), x: 1, lane: 0, lineId: 0 },
+        { hash: fullHash(2), x: 2, lane: 0, lineId: 1, ghostOf: fullHash(2) },
+      ],
+      [DEVELOP_SEGMENT, DEVELOP],
+      {
+        lanes: [{ index: 0, own: true, label: 'develop' }],
+        edges: [
+          { from: 1, to: 0, kind: 'first', ghost: false },
+          { from: 2, to: 1, kind: 'first', ghost: true },
+        ],
+      },
+    );
+    expect(branchAt(develop, middle(0, 1, 0), 1, null)).toBe('develop');
+    expect(branchAt(develop, middle(1, 2, 0), 1, null)).toBe('develop');
+  });
 });

@@ -273,13 +273,39 @@ body {
 }
 
 .strip {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-height: 0;
-  padding: 8px 12px;
-  overflow: auto;
+  box-sizing: border-box;
+  padding: 10px 12px 8px;
+  overflow: hidden;
   border-top: 1px solid var(--vscode-panel-border, transparent);
+}
+
+.strip-grip {
+  position: absolute;
+  /* Inside the strip: its overflow is hidden, so a part outside would not take the pointer. */
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.strip-grip:hover,
+.strip-grip:focus-visible {
+  background: var(--vscode-sash-hoverBorder, var(--vscode-focusBorder));
+  outline: none;
+}
+
+.strip-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .strip-title {
@@ -287,13 +313,123 @@ body {
   font-weight: 600;
 }
 
-.strip-text {
+.strip-pill,
+.strip-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 9px;
+  border: 1px solid var(--vscode-editorWidget-border, var(--vscode-panel-border, transparent));
+  border-radius: 10px;
+  color: var(--vscode-editor-foreground);
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.strip-chip {
+  cursor: pointer;
+}
+
+.strip-chip:hover {
+  background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.2));
+}
+
+.strip-chip:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.strip-kind {
+  color: var(--vscode-descriptionForeground);
+  font-size: 12px;
+}
+
+.strip-icon {
+  flex: none;
+}
+
+.strip-view {
+  margin-left: auto;
+}
+
+.strip-body {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 16px;
+  min-height: 0;
+}
+
+/* Only the message scrolls: the cards of the header and of the table stay where they are. */
+.strip-message {
+  flex: 1 1 55%;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.strip-message:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+}
+
+.message-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.message-text,
+.message-list {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message-list {
+  padding-left: 18px;
+  white-space: normal;
+}
+
+.strip-table {
+  flex: 1 1 45%;
+  min-width: 0;
   margin: 0;
+  overflow-y: auto;
+}
+
+.strip-row {
+  display: flex;
+  gap: 8px;
+  padding: 1px 0;
+}
+
+.strip-label {
+  flex: none;
+  width: 7em;
   color: var(--vscode-descriptionForeground);
 }
 
-.strip .button {
-  align-self: flex-start;
+.strip-value {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 12px;
+}
+
+.strip-notice {
+  margin: 0;
+  color: var(--vscode-editorWarning-foreground, var(--vscode-descriptionForeground));
+  font-size: 12px;
+}
+
+.strip-notice:empty {
+  display: none;
+}
+
+.strip-text {
+  margin: 0;
+  color: var(--vscode-descriptionForeground);
 }
 
 .footer {

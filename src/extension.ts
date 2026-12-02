@@ -3,7 +3,7 @@
 import * as vscode from 'vscode';
 import { registerCommands } from './commands';
 import { GraphClient } from './map/commit-service';
-import { MapPanels } from './map/map-panel';
+import { MapPanels, STRIP_HEIGHT_KEY } from './map/map-panel';
 import { RepoStore } from './repos/repo-store';
 import { createLogger, type Logger } from './shared/log';
 import type { GitMapTestApi, TestMessageEvent } from './shared/types';
@@ -59,7 +59,9 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
       resetState: async () => {
         panels.closeAll();
         await store.clear();
+        await context.globalState.update(STRIP_HEIGHT_KEY, undefined);
       },
+      postFromWebview: (repoKey, message) => panels.deliver(repoKey, message),
     };
   }
   return undefined;

@@ -22,7 +22,7 @@ Este contrato fija lo único que la extensión puede ejecutar. Lo aplica `src/gi
 | `HEAD` | `git rev-parse HEAD` y `git symbolic-ref -q HEAD` | `HEAD` suelto: el segundo comando falla |
 | Referencias | `git for-each-ref refs/heads refs/tags --format=%(refname)%00%(objectname)%00%(*objectname)` | Resuelve tags anotados con el tercer campo |
 | Historial | `git log --topo-order -z --branches HEAD --format=%H%x1f%P%x1f%ct%x1f%s` | Se lee en flujo; sin límite de cantidad |
-| Detalle | `git show -s --no-show-signature --format=%H%x1f%an%x1f%ae%x1f%ct%x1f%B <hash>` | A demanda al seleccionar |
+| Detalle | `git show -s --no-show-signature --format=%H%x1f%an%x1f%ae%x1f%ct%x1f%P%x1f%B <hash>` | A demanda al seleccionar; `%P` da el hash corto de cada padre aunque no esté en el mapa |
 | Estados | `git diff-tree -r -M -z --raw --no-ext-diff --no-textconv <padre> <hash>` | `--root <hash>` para el commit inicial |
 | Binarios | `git diff-tree -r -M -z --numstat --no-ext-diff --no-textconv <padre> <hash>` | `-` en ambas columnas indica binario |
 | Contenido | `git cat-file blob <oid>` | No aplica filtros ni `textconv`; el `oid` sale de la salida `--raw` |

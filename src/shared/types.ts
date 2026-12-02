@@ -179,8 +179,10 @@ export interface GitMapTestApi {
   onMessage(listener: (event: TestMessageEvent) => void): { dispose(): void };
   /** The list of the "Repositories" view. */
   getRepositories(): Promise<RepoEntry[]>;
-  /** Closes every map and empties the list of added repositories (isolates the tests). */
+  /** Closes every map, empties the list of added repositories and forgets the saved height of the strip (isolates the tests). */
   resetState(): Promise<void>;
+  /** Hands the map of `repoKey` a message as if its webview had sent it. */
+  postFromWebview(repoKey: string, message: unknown): Promise<void>;
 }
 
 /** What the list of repositories knows about each entry (no Git state). */

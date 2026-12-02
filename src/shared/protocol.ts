@@ -145,6 +145,8 @@ export type ExtensionMessage =
   | { type: 'setReduceMotion'; value: boolean }
   /** Hide or show a branch, from the "Branches" view (RF-40). */
   | { type: 'toggleBranch'; name: string }
+  /** Go to the origin of a branch: select and centre its first commit (RF-50). */
+  | { type: 'goToBranch'; name: string }
   /** To the view of the panel: the texts it needs (RF-47). */
   | { type: 'detailsInit'; l10n: Record<string, string> }
   /** To the view of the panel: the commit it shows, or none (RF-47). */
@@ -723,6 +725,10 @@ export function parseExtensionMessage(raw: unknown): ExtensionMessage | null {
       if (o.commit === null) return { type: 'detailsShow', commit: null };
       const commit = parseStripCommit(o.commit);
       return commit === null ? null : { type: 'detailsShow', commit };
+    }
+    case 'goToBranch': {
+      const name = text(o.name, 1024, 1);
+      return name === null ? null : { type: 'goToBranch', name };
     }
     case 'toggleBranch': {
       const name = text(o.name, 1024, 1);

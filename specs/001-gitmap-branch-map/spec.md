@@ -233,7 +233,7 @@ La persona usa el mapa con teclado y lector de pantalla, ejecuta las acciones de
 **Acceptance Scenarios**:
 
 1. **Given** un mapa con el foco, **When** presiona `←`, `→`, `↑` y `↓`, **Then** la selección pasa al padre, al hijo y a los commits más cercanos de los carriles contiguos, la vista mantiene visible la selección, `Enter` abre los cambios y `+` y `−` acercan y alejan. (AC-64)
-2. **Given** un lector de pantalla activo, **When** la selección cambia, **Then** se anuncian hash corto, título y rama; y con reducción de movimiento activada, el anillo de selección no gira. (AC-65)
+2. **Given** un lector de pantalla activo, **When** la selección cambia, **Then** se anuncian hash corto, título y rama; y con reducción de movimiento activada, el anillo de selección no gira y toma el color de la rama del commit. (AC-65)
 3. **Given** la paleta de comandos, **When** escribe `GitMap:`, **Then** ve todos los comandos previstos; y al hacer click derecho sobre una carpeta con `.git` en el Explorador, ve "GitMap: Abrir mapa aquí" y al elegirlo se abre su mapa. (AC-66)
 4. **Given** el ajuste de ruta de `git` apuntando a un ejecutable válido, **When** abre un mapa, **Then** se usa ese ejecutable; y con una ruta inexistente se muestra el aviso de `git` no encontrado. (AC-67)
 5. **Given** un mapa abierto, **When** cambia el tema de VS Code o el color de foco, **Then** botones, selección y marcas adoptan el nuevo color sin recargar y los colores de las ramas no cambian por esa personalización. (AC-52)
@@ -357,6 +357,9 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 - **FR-045** (RF-45): Las acciones principales DEBEN estar en la paleta de comandos con el prefijo `GitMap:` (Abrir carpeta…, Abrir mapa de un repositorio…, Refrescar, Ajustar vista, Restablecer zoom y centrar en HEAD, Buscar commit por hash, Ver cambios del commit seleccionado, Copiar hash del commit seleccionado y Cerrar todos los mapas); el menú contextual de una carpeta del Explorador DEBE ofrecer "GitMap: Abrir mapa aquí" (sujeto a FR-004) y el título de cada repositorio de Control de código fuente "GitMap: Abrir mapa".
 - **FR-046** (RF-46): La extensión DEBE ofrecer el ajuste `gitmap.gitPath` para indicar el ejecutable de `git`; si está vacío usa el que expone la extensión Git integrada y, si no, el `git` del `PATH`.
 - **FR-047** (RF-47): La franja del commit DEBE poder mostrarse en la pestaña "Detalle del commit" del panel inferior o dentro del editor, según `gitmap.detailsLocation` (`panel` por defecto, o `editor`); con `panel` el mapa ocupa todo el alto del editor y la pestaña muestra lo mismo que la franja para el commit seleccionado en el último mapa activo, y se revela sola, sin tomar el foco, la primera vez que se selecciona un commit en la sesión.
+- **FR-048** (RF-48): Al pasar el mouse sobre la línea de una rama, el mapa DEBE mostrar una descripción emergente con su nombre completo; sobre un commit, su título; sobre un segmento sin rama, nada.
+- **FR-049** (RF-49): El mapa DEBE dibujar sobre cada commit y merge una barra vertical tenue y, en el borde superior del área visible, la fecha DD/MM/AAAA y debajo la hora HH:MM, ralas con poco zoom y ausentes bajo el umbral de detalle; sin barra los commits ocultos y los nodos repetidos de `develop`.
+- **FR-050** (RF-50): Un click en una rama de la vista "Ramas" DEBE seleccionar y centrar su primer commit propio (o su punta si no tiene) y mostrarla si estaba oculta; ocultar y mostrar se hace solo con su ojito.
 
 ### Key Entities *(include if feature involves data)*
 

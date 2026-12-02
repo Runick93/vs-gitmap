@@ -17,7 +17,7 @@ el editor de diferencias nativo de VS Code.
   "Abrir carpeta". Cada repositorio tiene su pestaña, y la sesión se recupera al reiniciar.
 - **Siempre al día:** el mapa se actualiza solo cuando cambia el repositorio (un commit o un cambio de
   rama desde una terminal), y también con "Refrescar".
-- **Ocultar ramas y buscar:** cada rama de la vista **Ramas** (con su color y un ojito) se oculta y se muestra con un click, sin tapar el mapa con chips; el campo de búsqueda
+- **Ocultar ramas y buscar:** cada rama de la vista **Ramas** (con su color y un ojito) se oculta y se muestra con el ojito, y un click en la fila lleva al origen de la rama; el mapa no tiene chips que lo tapen, muestra barras con fecha y hora sobre los commits, el nombre de la rama al pasar el mouse y un anillo de selección del color de la rama; el campo de búsqueda
   encuentra un commit por el comienzo de su hash (`Ctrl+F`).
 - **Teclado y accesibilidad:** las flechas recorren el grafo, `Enter` abre los cambios, `+` y `−`
   hacen zoom, y cada selección se anuncia a los lectores de pantalla.

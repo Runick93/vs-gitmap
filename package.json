@@ -113,6 +113,11 @@
         "title": "%command.copyHash.title%"
       },
       {
+        "command": "gitmap.goToBranch",
+        "category": "%command.category%",
+        "title": "%command.goToBranch.title%"
+      },
+      {
         "command": "gitmap.toggleBranch",
         "category": "%command.category%",
         "title": "%command.toggleBranch.title%"
@@ -195,6 +200,10 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "gitmap.goToBranch",
+          "when": "false"
+        },
         {
           "command": "gitmap.toggleBranch",
           "when": "false"

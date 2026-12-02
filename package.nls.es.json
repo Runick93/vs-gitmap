@@ -18,6 +18,7 @@
   "command.fitView.title": "Ajustar vista",
   "command.resetView.title": "Restablecer zoom y centrar en HEAD",
   "view.branches.name": "Ramas",
+  "command.goToBranch.title": "Ir al origen de la rama",
   "command.toggleBranch.title": "Ocultar o mostrar rama",
   "command.hideBranch.title": "Ocultar rama",
   "command.showBranch.title": "Mostrar rama",

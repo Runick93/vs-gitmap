@@ -1,8 +1,7 @@
 {
   "Commit details": "Detalle del commit",
   "Hidden": "Oculta",
-  "Show branch": "Mostrar rama",
-  "Hide branch": "Ocultar rama",
+  "Go to the origin of the branch": "Ir al origen de la rama",
   "Open a map to see its branches.": "Abrí un mapa para ver sus ramas.",
   "Commit {0}: {1}": "Commit {0}: {1}",
   "Commit {0}: {1}, branch {2}": "Commit {0}: {1}, rama {2}",

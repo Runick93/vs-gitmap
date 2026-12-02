@@ -600,3 +600,15 @@ describe('details of the commit in the panel (RF-47)', () => {
     expect(parseExtensionMessage({ type: 'detailsInit' })).toBeNull();
   });
 });
+
+describe('goToBranch (RF-50)', () => {
+  it('tells the webview which branch to go to', () => {
+    expect(parseExtensionMessage({ type: 'goToBranch', name: 'feature/x' })).toEqual({
+      type: 'goToBranch',
+      name: 'feature/x',
+    });
+    expect(parseExtensionMessage({ type: 'goToBranch' })).toBeNull();
+    expect(parseExtensionMessage({ type: 'goToBranch', name: '' })).toBeNull();
+    expect(parseExtensionMessage({ type: 'goToBranch', name: 3 })).toBeNull();
+  });
+});

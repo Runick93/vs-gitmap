@@ -15,6 +15,8 @@ import { buildChrome, updateFooter, type ChromeElements } from './chrome';
 import { buildFloatingControl, type FloatingControl } from './floating-control';
 import { attachInput } from './input';
 import { arrowOf, navigate, scrollIntoView, zoomKey } from './keyboard';
+import { branchAt } from './branch-hit';
+import { originOf } from './branch-origin';
 import { legendEntries } from './legend';
 import { findMatches, nextMatch, revealTarget, searchSummary } from './search';
 import { computeVisibility, keepSelection, type Visibility } from './visibility';
@@ -320,6 +322,25 @@ function applyVisibility(): void {
   invalidate();
 }
 
+/** Goes to where a branch was born: its first commit is selected and centred (RF-50). */
+function goToBranch(name: string): void {
+  if (!data) return;
+  const node = originOf(data, name);
+  if (node === null) return;
+  // A hidden branch is shown again so that there is something to go to.
+  if (hiddenBranches.delete(name)) {
+    applyVisibility();
+    scheduleSave();
+  }
+  select(node);
+  const commit = data.commits[node];
+  if (commit) {
+    setView(
+      centerOn({ x: worldX(commit.x), y: worldY(commit.lane) }, area, Math.max(1, view.zoom)),
+    );
+  }
+}
+
 /** Hides a branch, or shows it again, from the "Branches" view (FR-040). */
 function toggleBranch(name: string): void {
   if (hiddenBranches.has(name)) hiddenBranches.delete(name);
@@ -479,7 +500,22 @@ function buildUi(stripHeight: number): void {
       hoverFrame = 0;
       if (!chrome) return;
       const node = event.buttons === 0 ? nodeAt(event) : -1;
-      chrome.area.title = data && node >= 0 ? commitTitle(data, node) : '';
+      if (!data) {
+        chrome.area.title = '';
+        return;
+      }
+      if (node >= 0) {
+        chrome.area.title = commitTitle(data, node);
+        return;
+      }
+      // Over no commit: the name of the branch whose line is under the cursor (RF-48).
+      const rect = chrome.area.getBoundingClientRect();
+      const point = screenToWorld(view, {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+      });
+      chrome.area.title =
+        event.buttons === 0 ? (branchAt(data, point, view.zoom, visibility) ?? '') : '';
     });
   });
   chrome.search.addEventListener('input', runSearch);
@@ -607,6 +643,9 @@ function handle(message: ExtensionMessage): void {
       break;
     case 'toggleBranch':
       toggleBranch(message.name);
+      break;
+    case 'goToBranch':
+      goToBranch(message.name);
       break;
     case 'setReduceMotion':
       reduceMotion = message.value;

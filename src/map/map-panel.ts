@@ -92,6 +92,8 @@ class MapPanel {
   private hasMap = false;
   /** The branches the map told the "Branches" view about, kept while its tab is hidden. */
   private branchesNow: BranchesInput | null = null;
+  /** A branch to go to as soon as the webview is built again (its tab was hidden). */
+  private pendingGoTo: string | null = null;
 
   constructor(
     readonly entry: RepoEntry,
@@ -162,6 +164,19 @@ class MapPanel {
     this.branchesNow = { ...now, hidden };
     if (this.lastViewState) this.lastViewState = { ...this.lastViewState, hiddenBranches: hidden };
     this.deps.branches.set(this.entry, this.branchesNow);
+  }
+
+  /**
+   * Takes the map to where a branch was born (RF-50). A map in view does it itself; a hidden one is
+   * shown first and is told once its webview is ready, since a message sent before is lost.
+   */
+  goToBranch(name: string): void {
+    if (this.panel.visible) {
+      this.send({ type: 'goToBranch', name });
+      return;
+    }
+    this.pendingGoTo = name;
+    this.panel.reveal(undefined, true);
   }
 
   /** The commit selected in this map, if any. */
@@ -341,6 +356,11 @@ class MapPanel {
       state: this.lastViewState,
     });
     await this.load(false);
+    if (this.pendingGoTo !== null) {
+      const name = this.pendingGoTo;
+      this.pendingGoTo = null;
+      this.send({ type: 'goToBranch', name });
+    }
   }
 
   private sendNoData(noData: NoData): void {
@@ -461,6 +481,11 @@ export class MapPanels implements vscode.Disposable {
   /** Hides or shows a branch in the map of the repository `key`. */
   toggleBranch(key: string, name: string): void {
     this.panels.get(key)?.toggleBranch(name);
+  }
+
+  /** Takes the map of the repository `key` to the origin of a branch. */
+  goToBranch(key: string, name: string): void {
+    this.panels.get(key)?.goToBranch(name);
   }
 
   /** The keys of the open maps. */

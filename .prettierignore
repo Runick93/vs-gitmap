@@ -1,0 +1,16 @@
+node_modules/
+dist/
+out/
+.vscode-test/
+coverage/
+test-results/
+playwright-report/
+package-lock.json
+l10n/
+docs/
+specs/
+.claude/
+.specify/
+AGENTS.md
+CLAUDE.md
+README.md

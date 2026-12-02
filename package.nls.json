@@ -1,0 +1,4 @@
+{
+  "displayName": "GitMap",
+  "description": "Read-only map of the local Git branches of a repository."
+}

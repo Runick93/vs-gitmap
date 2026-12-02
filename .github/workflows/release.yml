@@ -1,0 +1,50 @@
+# Manual release build: it only runs when someone starts it from the "Actions" tab ("Run
+# workflow") or with `gh workflow run release.yml`. It builds the .vsix and leaves it as an
+# artifact of the run; it does not publish anything and does not create tags or releases.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_checks:
+        description: 'Run lint, typecheck and unit tests before packaging'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint, typecheck and unit tests
+        if: ${{ inputs.run_checks }}
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run test:unit
+
+      # TODO: remove both flags once `publisher`, `license` and `repository` are set in package.json.
+      - name: Package the extension
+        run: npm run package -- --skip-license --allow-missing-repository
+
+      - name: Name of the file
+        id: vsix
+        run: echo "file=$(ls *.vsix)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.vsix.outputs.file }}
+          path: ${{ steps.vsix.outputs.file }}
+          if-no-files-found: error
+          retention-days: 30

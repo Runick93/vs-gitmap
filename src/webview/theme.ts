@@ -34,7 +34,7 @@ const PALETTES: Record<ThemeKind, Palette> = {
     {
       blue: '#1d63c9',
       green: '#3a7a2a',
-      yellow: '#9a6700',
+      yellow: '#8a5a00',
       red: '#c62828',
       violet: '#6d44c9',
       pink: '#c2185b',

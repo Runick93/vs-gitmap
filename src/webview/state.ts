@@ -85,12 +85,21 @@ export class SnapshotAssembler {
     for (const line of end.lines) if (line.branch !== null) lineByBranch.set(line.branch, line);
 
     const indexByHash = new Map<string, number>();
-    commits.forEach((commit, index) => indexByHash.set(commit.hash, index));
+    // A repeated node (ghostOf >= 0) has the hash of the real commit: the hash means the real one.
+    const ghostOfReal = new Map<number, number>();
+    commits.forEach((commit, index) => {
+      if (commit.ghostOf === -1) indexByHash.set(commit.hash, index);
+      else ghostOfReal.set(commit.ghostOf, index);
+    });
 
     const refsByCommit = new Map<number, Ref[]>();
     for (const ref of end.refs) {
-      const index = indexByHash.get(ref.target);
+      let index = indexByHash.get(ref.target);
       if (index === undefined) continue;
+      // The label of develop goes on its repeated node when there is one.
+      if (ref.kind === 'branch' && lineByBranch.get(ref.name)?.kind === 'develop') {
+        index = ghostOfReal.get(index) ?? index;
+      }
       const list = refsByCommit.get(index);
       if (list) list.push(ref);
       else refsByCommit.set(index, [ref]);
@@ -132,6 +141,7 @@ function focusIndex(
   // The most recent commit: the latest committer date and, on a tie, the rightmost one.
   let best = -1;
   commits.forEach((commit, index) => {
+    if (commit.ghostOf !== -1) return;
     const current = best === -1 ? undefined : commits[best];
     if (
       !current ||

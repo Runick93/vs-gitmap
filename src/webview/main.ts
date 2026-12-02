@@ -10,6 +10,7 @@ import {
 import type { NoDataReason } from '../shared/types';
 import { MapCanvas } from './canvas-renderer';
 import { buildChrome, updateFooter, type ChromeElements } from './chrome';
+import { legendEntries, renderLegend } from './legend';
 import { MARGIN_X, MARGIN_Y, X_STEP, worldX, worldY, type Bounds, type Size } from './geometry';
 import { SnapshotAssembler, type MapData } from './state';
 import { renderStatusView } from './status-view';
@@ -87,7 +88,7 @@ function paint(): void {
   if (needsPlacement) placeView();
   const pixelRatio = window.devicePixelRatio || 1;
   mapCanvas.resize(area, pixelRatio);
-  mapCanvas.draw({ data, view, area, pixelRatio, palette, ui, selected: -1, ringTime: 0 });
+  mapCanvas.draw({ data, view, area, pixelRatio, palette, ui, t, selected: -1, ringTime: 0 });
   if (reportPending && data) {
     reportPending = false;
     vscode.postMessage({
@@ -100,6 +101,18 @@ function paint(): void {
 
 function invalidate(): void {
   if (frame === 0) frame = requestAnimationFrame(paint);
+}
+
+function refreshLegend(): void {
+  if (!chrome) return;
+  if (data && status !== 'nodata') {
+    renderLegend(chrome.legend, legendEntries(data, palette), {
+      label: t('merge'),
+      color: palette.merge,
+    });
+  } else {
+    chrome.legend.replaceChildren();
+  }
 }
 
 function refreshStates(): void {
@@ -115,6 +128,7 @@ function refreshStates(): void {
   } else {
     chrome.overlay.replaceChildren();
   }
+  refreshLegend();
   updateFooter(
     chrome,
     { status, branches: data?.counts.branches, commits: data?.counts.commits },
@@ -207,6 +221,7 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
 // A change of theme changes the classes of `body` and the variables of the document.
 const themeObserver = new MutationObserver(() => {
   readTheme();
+  refreshLegend();
   invalidate();
 });
 themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });

@@ -158,23 +158,23 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 3 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T069 [P] [US3] Prueba unitaria del tipo y color lógico por nombre de rama (`main` y `master` azul, `develop` verde, `feature/` amarillo, `hotfix/` y `fix/` rojo, otras en violetas y rosas distintos) en `tests/unit/graph/branch-kind.test.ts`
-- [ ] T070 [P] [US3] Prueba unitaria de la asignación de commits a líneas (prioridad `main`, `master`, `develop` y alfabético; sin ellas, la rama prioritaria: la de `HEAD` o, con `HEAD` suelto, la rama cuya punta tiene la fecha de committer más reciente; tramos de merges de `develop` por los tres formatos de título) en `tests/unit/graph/lines.test.ts`
-- [ ] T071 [P] [US3] Prueba unitaria de carriles (propios y filas compartidas sin solapamiento, `feature/...` sucesivas, `claude/x` que sale de `develop`) en `tests/unit/graph/lanes.test.ts` (AC-20, AC-21, AC-22)
-- [ ] T072 [P] [US3] Prueba unitaria del nodo repetido de `develop` cuando su punta está en la línea de `main` (el mismo commit, la cantidad no cambia, línea verde) en `tests/unit/graph/develop-ghost.test.ts` (AC-23)
-- [ ] T073 [P] [US3] Prueba unitaria de las paletas por tipo de tema (contraste de texto de al menos 4,5:1 y de al menos 3:1 de cada color de rama contra el fondo, sin valores repetidos entre tipos de rama distintos, en claro, oscuro y alto contraste; el color de integración no se usa en ramas) en `tests/unit/webview/palette.test.ts` (AC-24)
-- [ ] T074 [P] [US3] Prueba unitaria de la leyenda y de las notas "merge <rama>" y "revert", y de que los nombres largos de rama y tag no se recortan ni en la leyenda ni en las etiquetas del mapa (FR-017), en `tests/unit/webview/legend.test.ts` (AC-49)
+- [X] T069 [P] [US3] Prueba unitaria del tipo y color lógico por nombre de rama (`main` y `master` azul, `develop` verde, `feature/` amarillo, `hotfix/` y `fix/` rojo, otras en violetas y rosas distintos) en `tests/unit/graph/branch-kind.test.ts`
+- [X] T070 [P] [US3] Prueba unitaria de la asignación de commits a líneas (prioridad `main`, `master`, `develop` y alfabético; sin ellas, la rama prioritaria: la de `HEAD` o, con `HEAD` suelto, la rama cuya punta tiene la fecha de committer más reciente; tramos de merges de `develop` por los tres formatos de título) en `tests/unit/graph/lines.test.ts`
+- [X] T071 [P] [US3] Prueba unitaria de carriles (propios y filas compartidas sin solapamiento, `feature/...` sucesivas, `claude/x` que sale de `develop`) en `tests/unit/graph/lanes.test.ts` (AC-20, AC-21, AC-22)
+- [X] T072 [P] [US3] Prueba unitaria del nodo repetido de `develop` cuando su punta está en la línea de `main` (el mismo commit, la cantidad no cambia, línea verde) en `tests/unit/graph/develop-ghost.test.ts` (AC-23)
+- [X] T073 [P] [US3] Prueba unitaria de las paletas por tipo de tema (contraste de texto de al menos 4,5:1 y de al menos 3:1 de cada color de rama contra el fondo, sin valores repetidos entre tipos de rama distintos, en claro, oscuro y alto contraste; el color de integración no se usa en ramas) en `tests/unit/webview/palette.test.ts` (AC-24)
+- [X] T074 [P] [US3] Prueba unitaria de la leyenda y de las notas "merge <rama>" y "revert", y de que los nombres largos de rama y tag no se recortan ni en la leyenda ni en las etiquetas del mapa (FR-017), en `tests/unit/webview/legend.test.ts` (AC-49)
 
 ### Implementation for User Story 3
 
-- [ ] T075 [P] [US3] Implementar el tipo de rama y el color lógico por nombre en `src/graph/branch-kind.ts` (data-model.md `Line.kind`, `Line.colorKey`)
-- [ ] T076 [US3] Implementar la asignación de commits a líneas y tramos de `develop`, incluida la rama prioritaria definida en FR-015, en `src/graph/lines.ts` (depende de T075)
-- [ ] T077 [US3] Implementar los carriles propios y las filas compartidas por intervalos en `src/graph/lanes.ts` (data-model.md `Lane.own`, `Lane.label`) (depende de T076)
-- [ ] T078 [US3] Integrar líneas y carriles en `src/graph/layout.ts` (reemplaza la asignación provisoria de US2) y agregar el nodo repetido de `develop` (data-model.md `Commit.ghostOf`, `Edge.ghost`) (depende de T077)
-- [ ] T079 [P] [US3] Implementar las paletas de ramas por tipo de tema y su lectura al cambiar la clase de `body` en `src/webview/theme.ts`, tomando de [research.md](research.md) R18 los valores de la variante oscura
-- [ ] T080 [P] [US3] Implementar la leyenda con punto de color, nombre y referencia "merge" (en pastillas que se reparten en varias líneas) en `src/webview/legend.ts`
-- [ ] T081 [US3] Dibujar en `src/webview/canvas-renderer.ts` las guías de carril punteadas, el nombre al final de cada carril propio, las notas "merge <rama>" y "revert", el nodo repetido de `develop` con su línea verde y la regla de colocación de etiquetas y hashes de [research.md](research.md) R18, con la etiqueta a todo el ancho del nombre y sin recorte (depende de T078, T079)
-- [ ] T082 [US3] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [X] T075 [P] [US3] Implementar el tipo de rama y el color lógico por nombre en `src/graph/branch-kind.ts` (data-model.md `Line.kind`, `Line.colorKey`)
+- [X] T076 [US3] Implementar la asignación de commits a líneas y tramos de `develop`, incluida la rama prioritaria definida en FR-015, en `src/graph/lines.ts` (depende de T075)
+- [X] T077 [US3] Implementar los carriles propios y las filas compartidas por intervalos en `src/graph/lanes.ts` (data-model.md `Lane.own`, `Lane.label`) (depende de T076)
+- [X] T078 [US3] Integrar líneas y carriles en `src/graph/layout.ts` (reemplaza la asignación provisoria de US2) y agregar el nodo repetido de `develop` (data-model.md `Commit.ghostOf`, `Edge.ghost`) (depende de T077)
+- [X] T079 [P] [US3] Implementar las paletas de ramas por tipo de tema y su lectura al cambiar la clase de `body` en `src/webview/theme.ts`, tomando de [research.md](research.md) R18 los valores de la variante oscura
+- [X] T080 [P] [US3] Implementar la leyenda con punto de color, nombre y referencia "merge" (en pastillas que se reparten en varias líneas) en `src/webview/legend.ts`
+- [X] T081 [US3] Dibujar en `src/webview/canvas-renderer.ts` las guías de carril punteadas, el nombre al final de cada carril propio, las notas "merge <rama>" y "revert", el nodo repetido de `develop` con su línea verde y la regla de colocación de etiquetas y hashes de [research.md](research.md) R18, con la etiqueta a todo el ancho del nombre y sin recorte (depende de T078, T079)
+- [X] T082 [US3] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: US1 a US3 funcionan: mapa correcto, con carriles, colores y leyenda.
 

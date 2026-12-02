@@ -4,7 +4,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: '.',
-  testMatch: 'webview-fps.test.ts',
+  testMatch: ['webview-fps.test.ts', 'webview-behavior.test.ts'],
   timeout: 240_000,
   workers: 1,
   reporter: 'list',

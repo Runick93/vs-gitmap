@@ -21,7 +21,7 @@ Fija las reglas que no se negocian. Queda en `.specify/memory/constitution.md`.
 Describí el qué y el por qué, sin tecnología. Genera `specs/001-<nombre>/spec.md` y su checklist de calidad. Puede hacer hasta 3 preguntas.
 
 ```text
-/speckit-specify Creá la especificación a partir de docs/PRD.md. Cubrí todos los requisitos funcionales (RF-01 a RF-46), no funcionales (RNF-01 a RNF-11) y criterios de aceptación (AC-01 a AC-70), respetá las decisiones de plataforma del PRD y no agregues nada de Fuera de alcance.
+/speckit-specify Creá la especificación a partir de docs/PRD.md. Cubrí todos los requisitos funcionales (RF-01 a RF-46), no funcionales (RNF-01 a RNF-11) y criterios de aceptación (AC-01 a AC-72), respetá las decisiones de plataforma del PRD y no agregues nada de Fuera de alcance.
 ```
 
 ---

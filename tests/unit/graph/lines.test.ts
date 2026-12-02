@@ -233,12 +233,12 @@ describe('the rest of the commits', () => {
     });
   });
 
-  it('alternates violet and pink between lines without a branch', () => {
+  it('draws the lines without a branch in grey and does not spend the violet/pink alternation on them', () => {
     const commits = [c(1, []), c(2, [1]), c(3, [1]), c(4, [1, 2, 3], 'Octopus')];
     const result = assign(commits, [branch('main', 4)]);
     const unnamed = result.lines.filter((l) => l.kind === 'unnamed');
     expect(unnamed).toHaveLength(2);
-    expect(new Set(unnamed.map((l) => l.colorKey))).toEqual(new Set(['violet', 'pink']));
+    expect(unnamed.every((l) => l.colorKey === 'grey')).toBe(true);
   });
 
   it('assigns every commit to exactly one line', () => {

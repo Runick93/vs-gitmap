@@ -4,11 +4,6 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": []
   },
-  "include": [
-    "./**/*.ts",
-    "../shared/**/*.ts",
-    "../../tests/unit/webview/**/*.ts",
-    "../../tests/perf/harness/**/*.ts"
-  ],
+  "include": ["./**/*.ts", "../shared/**/*.ts", "../../tests/unit/webview/**/*.ts"],
   "exclude": []
 }

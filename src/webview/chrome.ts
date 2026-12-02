@@ -16,6 +16,8 @@ export interface ChromeElements {
   search: HTMLInputElement;
   area: HTMLElement;
   canvas: HTMLCanvasElement;
+  /** Where the floating control of the zoom is mounted. */
+  floating: HTMLElement;
   /** The legend of the branches, over the top left corner of the map. */
   legend: HTMLElement;
   /** Where the states "Loading…" and "No Data" are shown over the map. */
@@ -77,16 +79,19 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
   bar.append(titles, actions);
 
   const area = element('main', 'area');
+  // The map takes the keyboard focus, so that its shortcuts (Ctrl+0) work with it.
+  area.tabIndex = 0;
   const canvas = element('canvas', 'canvas');
   canvas.setAttribute('aria-hidden', 'true');
   const legend = element('div', 'legend');
+  const floating = element('div', 'floating-slot');
   const overlay = element('div', 'overlay');
   const hint = element(
     'p',
     'hint',
     t('Wheel: zoom · Right click + drag: pan · Click: inspect commit'),
   );
-  area.append(canvas, legend, overlay, hint);
+  area.append(canvas, legend, overlay, hint, floating);
 
   const strip = element('section', 'strip');
   const stripTitle = element('p', 'strip-title', t('No selection'));
@@ -114,6 +119,7 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
     search,
     area,
     canvas,
+    floating,
     legend,
     overlay,
     strip,

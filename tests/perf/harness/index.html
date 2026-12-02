@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" class="vscode-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>GitMap webview harness</title>
+    <!-- The colours VS Code would provide to the webview. -->
+    <style>
+      :root {
+        --vscode-editor-background: #1e1e1e;
+        --vscode-editor-foreground: #cccccc;
+        --vscode-descriptionForeground: #9d9d9d;
+        --vscode-font-family: system-ui, sans-serif;
+        --vscode-font-size: 13px;
+        --vscode-editor-font-family: Consolas, 'Courier New', monospace;
+        --vscode-panel-border: #3c3c3c;
+        --vscode-focusBorder: #007fd4;
+        --vscode-editorWidget-background: #252526;
+        --vscode-editorWidget-border: #454545;
+        --vscode-button-background: #0e639c;
+        --vscode-button-foreground: #ffffff;
+      }
+    </style>
+    <link rel="stylesheet" href="../../../dist/webview/styles.css" />
+  </head>
+  <body class="vscode-dark">
+    <div id="app"></div>
+    <script src="./.generated/snapshot.js"></script>
+    <script>
+      // A stand-in for the API of the webview: it plays the part of the extension. When the
+      // webview says it is ready, it receives the init message and the blocks of the snapshot.
+      window.__rendered = null;
+      window.acquireVsCodeApi = () => ({
+        postMessage(message) {
+          if (message.type === 'ready') {
+            const { init, blocks, end } = window.__GITMAP_SNAPSHOT;
+            setTimeout(() => {
+              window.postMessage(init, '*');
+              window.postMessage({ type: 'status', status: 'loading' }, '*');
+              for (const block of blocks) window.postMessage(block, '*');
+              window.postMessage(end, '*');
+              window.postMessage({ type: 'status', status: 'ready' }, '*');
+            }, 0);
+          } else if (message.type === 'rendered') {
+            window.__rendered = message;
+          }
+        },
+        getState: () => undefined,
+        setState: () => undefined,
+      });
+
+      // Ten seconds of the input that AC-45 asks for: the wheel zooms in and out around a moving
+      // cursor while the right button drags the map, one event of each per frame. Resolves with
+      // the duration of every frame and the zoom levels that were shown.
+      window.__measure = (durationMs) =>
+        new Promise((resolve) => {
+          const area = document.querySelector('.area');
+          const rect = area.getBoundingClientRect();
+          const frames = [];
+          const zooms = new Set();
+          const startX = rect.left + 200;
+          const startY = rect.top + 150;
+          area.dispatchEvent(
+            new MouseEvent('mousedown', {
+              button: 2,
+              clientX: startX,
+              clientY: startY,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+          let index = 0;
+          let last = performance.now();
+          const start = last;
+          function tick(now) {
+            const direction = Math.floor(index / 90) % 2 === 0 ? -1 : 1;
+            area.dispatchEvent(
+              new WheelEvent('wheel', {
+                deltaY: direction * 8,
+                clientX: rect.left + rect.width * (0.3 + 0.4 * Math.abs(Math.sin(index / 150))),
+                clientY: rect.top + rect.height / 2,
+                bubbles: true,
+                cancelable: true,
+              }),
+            );
+            window.dispatchEvent(
+              new MouseEvent('mousemove', {
+                clientX: startX + 220 * Math.sin(index / 80),
+                clientY: startY + 90 * Math.cos(index / 60),
+                bubbles: true,
+              }),
+            );
+            frames.push(now - last);
+            zooms.add(document.querySelector('.zoom-percent').textContent);
+            last = now;
+            index += 1;
+            if (now - start < durationMs) requestAnimationFrame(tick);
+            else {
+              window.dispatchEvent(new MouseEvent('mouseup', { button: 2, bubbles: true }));
+              resolve({ frames, zooms: [...zooms] });
+            }
+          }
+          requestAnimationFrame(tick);
+        });
+    </script>
+    <script src="../../../dist/webview/main.js"></script>
+  </body>
+</html>

@@ -188,19 +188,19 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 4 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T083 [P] [US4] Prueba unitaria del viewport (zoom con foco, límites de 10 % y 400 %, pasos de 1,25 veces, ajuste entre 10 % y 100 %, 10 % centrado en `HEAD` si no entra, restablecer a 100 % en `HEAD` o en el commit más reciente) en `tests/unit/webview/viewport.test.ts` (AC-29, AC-30, AC-32, AC-48)
-- [ ] T084 [P] [US4] Prueba unitaria del manejo de entrada (paneo con click derecho sin menú contextual, `Ctrl+0`) en `tests/unit/webview/input.test.ts` (AC-31, AC-32)
-- [ ] T085 [P] [US4] Generar un snapshot de prueba (el worker corrido en Node sobre el repositorio de 5.000 commits, guardado como JSON) para el arnés del navegador en `tests/perf/harness/snapshot.ts`
-- [ ] T086 [US4] Prueba de rendimiento AC-45 con el paquete del webview en un navegador de Playwright (10 s de zoom y paneo sobre 5.000 commits, al menos el 95 % de los cuadros a 60 FPS) en `tests/perf/webview-fps.test.ts` su página de prueba `tests/perf/harness/index.html` y la configuración `tests/perf/playwright.config.ts`, que usa el snapshot de `tests/perf/harness/snapshot.ts` (depende de T085)
+- [X] T083 [P] [US4] Prueba unitaria del viewport (zoom con foco, límites de 10 % y 400 %, pasos de 1,25 veces, ajuste entre 10 % y 100 %, 10 % centrado en `HEAD` si no entra, restablecer a 100 % en `HEAD` o en el commit más reciente) en `tests/unit/webview/viewport.test.ts` (AC-29, AC-30, AC-32, AC-48)
+- [X] T084 [P] [US4] Prueba unitaria del manejo de entrada (paneo con click derecho sin menú contextual, `Ctrl+0`) en `tests/unit/webview/input.test.ts` (AC-31, AC-32)
+- [X] T085 [P] [US4] Generar un snapshot de prueba (el worker corrido en Node sobre el repositorio de 5.000 commits, guardado como JSON) para el arnés del navegador en `tests/perf/harness/snapshot.ts`
+- [X] T086 [US4] Prueba de rendimiento AC-45 con el paquete del webview en un navegador de Playwright (10 s de zoom y paneo sobre 5.000 commits, al menos el 95 % de los cuadros a 60 FPS) en `tests/perf/webview-fps.test.ts` su página de prueba `tests/perf/harness/index.html` y la configuración `tests/perf/playwright.config.ts`, que usa el snapshot de `tests/perf/harness/snapshot.ts` (depende de T085)
 
 ### Implementation for User Story 4
 
-- [ ] T087 [US4] Completar el módulo de viewport con zoom con foco en el cursor, límites, pasos y reglas de ajuste y restablecer en `src/webview/viewport.ts` (data-model.md `MapViewState.view.zoom`, `MapViewState.view.panX`, `MapViewState.view.panY`)
-- [ ] T088 [US4] Implementar la entrada del mapa (rueda, paneo con click derecho, cancelación del menú contextual y `Ctrl+0`) en `src/webview/main.ts`, y montar el control flotante de T089
-- [ ] T089 [P] [US4] Implementar el control flotante (alejar, acercar, porcentaje y restablecer) y la pista de uso en `src/webview/floating-control.ts` y `src/webview/styles.css`; se monta desde `src/webview/main.ts` dentro de T088
-- [ ] T090 [US4] Implementar "Ajustar vista" y "Restablecer zoom y centrar en HEAD" en el webview y los comandos `gitmap.fitView` y `gitmap.resetView` con el enlace `Ctrl+0` condicionado a `activeWebviewPanelId == 'gitmap.map'` en `src/commands/index.ts` y `package.json`
-- [ ] T091 [US4] Guardar el zoom y el paneo en `vscode.setState` y restaurarlos en `src/webview/state.ts`
-- [ ] T092 [US4] Ejecutar la prueba AC-45 con `npm run test:perf`, anotar el equipo y optimizar el dibujo si no se cumple en `src/webview/canvas-renderer.ts`
+- [X] T087 [US4] Completar el módulo de viewport con zoom con foco en el cursor, límites, pasos y reglas de ajuste y restablecer en `src/webview/viewport.ts` (data-model.md `MapViewState.view.zoom`, `MapViewState.view.panX`, `MapViewState.view.panY`)
+- [X] T088 [US4] Implementar la entrada del mapa (rueda, paneo con click derecho, cancelación del menú contextual y `Ctrl+0`) en `src/webview/main.ts`, y montar el control flotante de T089
+- [X] T089 [P] [US4] Implementar el control flotante (alejar, acercar, porcentaje y restablecer) y la pista de uso en `src/webview/floating-control.ts` y `src/webview/styles.css`; se monta desde `src/webview/main.ts` dentro de T088
+- [X] T090 [US4] Implementar "Ajustar vista" y "Restablecer zoom y centrar en HEAD" en el webview y los comandos `gitmap.fitView` y `gitmap.resetView` con el enlace `Ctrl+0` condicionado a `activeWebviewPanelId == 'gitmap.map'` en `src/commands/index.ts` y `package.json`
+- [X] T091 [US4] Guardar el zoom y el paneo en `vscode.setState` y restaurarlos en `src/webview/state.ts`
+- [X] T092 [US4] Ejecutar la prueba AC-45 con `npm run test:perf`, anotar el equipo y optimizar el dibujo si no se cumple en `src/webview/canvas-renderer.ts`
 
 **Checkpoint**: US1 a US4 funcionan: el mapa se recorre con fluidez.
 

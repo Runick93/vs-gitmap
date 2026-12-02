@@ -59,10 +59,9 @@ function findTests(dir) {
 
 function testTarget() {
   const entryPoints = Object.fromEntries(
-    [...findTests('tests/integration'), ...findTests('tests/perf')].map((file) => [
-      relative('tests', file).replace(/\.ts$/, '').replaceAll('\\', '/'),
-      file,
-    ]),
+    [...findTests('tests/integration'), ...findTests('tests/perf')]
+      .filter((file) => !file.includes('webview-fps'))
+      .map((file) => [relative('tests', file).replace(/\.ts$/, '').replaceAll('\\', '/'), file]),
   );
   return {
     ...common,

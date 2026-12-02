@@ -5,6 +5,7 @@ import { webviewStrings } from '../l10n/strings';
 import {
   PROTOCOL_VERSION,
   parseWebviewMessage,
+  type CommandName,
   type ExtensionMessage,
   type ThemeKind,
   type WebviewMessage,
@@ -82,6 +83,11 @@ class MapPanel {
         onDispose();
       }),
     );
+  }
+
+  /** Asks the webview to do something it owns, such as fitting the view. */
+  command(name: CommandName): void {
+    this.send({ type: 'command', name });
   }
 
   private send(message: ExtensionMessage): void {
@@ -200,6 +206,14 @@ export class MapPanels implements vscode.Disposable {
     }
     this.panels.set(entry.key, new MapPanel(entry, this.deps, () => this.panels.delete(entry.key)));
     return 'opened';
+  }
+
+  /** Sends a command to the map that has the focus, or else to the one that is visible. */
+  command(name: CommandName): boolean {
+    const maps = [...this.panels.values()];
+    const target = maps.find((map) => map.panel.active) ?? maps.find((map) => map.panel.visible);
+    target?.command(name);
+    return target !== undefined;
   }
 
   has(key: string): boolean {

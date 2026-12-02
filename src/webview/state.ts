@@ -1,13 +1,15 @@
 // The map in the webview: reassembly of the snapshot from its blocks (contracts/webview-protocol.md)
 // and the indexes the drawing needs. Pure; does not touch the DOM.
 import {
+  validateViewState,
   decodeCommits,
   decodeEdges,
   type DecodedCommit,
   type SnapshotEndMessage,
   type SnapshotMessage,
 } from '../shared/protocol';
-import type { Edge, HeadInfo, Lane, Line, Ref } from '../shared/types';
+import type { Edge, HeadInfo, Lane, Line, Ref, ViewState } from '../shared/types';
+import type { Viewport } from './viewport';
 
 export interface MapData {
   commits: DecodedCommit[];
@@ -152,4 +154,30 @@ function focusIndex(
     }
   });
   return best;
+}
+
+/** The state to save: the zoom and the pan, over what was already saved (FR-009). */
+export function viewToState(
+  repoKey: string,
+  view: Viewport,
+  previous: ViewState | null,
+): ViewState {
+  return {
+    selected: null,
+    hiddenBranches: [],
+    search: '',
+    ...previous,
+    repoKey,
+    zoom: view.zoom,
+    panX: view.panX,
+    panY: view.panY,
+  };
+}
+
+/** The view saved for this repository, or null if there is none, it is damaged or it is another one's. */
+export function loadSavedView(raw: unknown, repoKey: string): Viewport | null {
+  const state = validateViewState(raw);
+  return state && state.repoKey === repoKey
+    ? { zoom: state.zoom, panX: state.panX, panY: state.panY }
+    : null;
 }

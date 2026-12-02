@@ -3,10 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
   MAX_ZOOM,
   MIN_ZOOM,
+  ZOOM_STEP,
   centerOn,
   clampZoom,
   fitView,
+  resetView,
   screenToWorld,
+  stepZoom,
+  wheelFactor,
   worldToScreen,
   zoomAt,
 } from '../../../src/webview/viewport';
@@ -102,5 +106,59 @@ describe('fitView (FR-032)', () => {
     const screen = worldToScreen(view, focus);
     expect(screen.x).toBeCloseTo(AREA.width / 2, 6);
     expect(screen.y).toBeCloseTo(AREA.height / 2, 6);
+  });
+});
+
+describe('zoom steps of the buttons (FR-033, AC-48)', () => {
+  it('multiply and divide the zoom by 1.25 around the centre of the area', () => {
+    expect(ZOOM_STEP).toBe(1.25);
+    const view = { zoom: 1, panX: 37, panY: -20 };
+    const centre = { x: AREA.width / 2, y: AREA.height / 2 };
+    const before = screenToWorld(view, centre);
+    const closer = stepZoom(view, 1, AREA);
+    expect(closer.zoom).toBeCloseTo(1.25, 9);
+    expect(screenToWorld(closer, centre).x).toBeCloseTo(before.x, 6);
+    expect(screenToWorld(closer, centre).y).toBeCloseTo(before.y, 6);
+    expect(stepZoom(closer, -1, AREA).zoom).toBeCloseTo(1, 9);
+  });
+
+  it('stop at the limits', () => {
+    expect(stepZoom({ zoom: 3.5, panX: 0, panY: 0 }, 1, AREA).zoom).toBe(4);
+    expect(stepZoom({ zoom: 0.11, panX: 0, panY: 0 }, -1, AREA).zoom).toBe(0.1);
+  });
+});
+
+describe('reset (FR-023, AC-32)', () => {
+  it('goes back to 100 % with the focus in the middle of the area', () => {
+    const focus = { x: 4200, y: 310 };
+    const view = resetView(focus, AREA);
+    expect(view.zoom).toBe(1);
+    expect(worldToScreen(view, focus)).toEqual({ x: AREA.width / 2, y: AREA.height / 2 });
+  });
+});
+
+describe('wheelFactor (FR-020)', () => {
+  it('zooms in when the wheel goes up and out when it goes down', () => {
+    expect(wheelFactor(-100, 0)).toBeGreaterThan(1);
+    expect(wheelFactor(100, 0)).toBeLessThan(1);
+    expect(wheelFactor(0, 0)).toBe(1);
+  });
+
+  it('undoes itself: the same turn in both directions is neutral', () => {
+    expect(wheelFactor(-120, 0) * wheelFactor(120, 0)).toBeCloseTo(1, 9);
+  });
+
+  it('grows with the size of the turn, and lines count as more than pixels', () => {
+    expect(wheelFactor(-200, 0)).toBeGreaterThan(wheelFactor(-100, 0));
+    expect(wheelFactor(-3, 1)).toBeGreaterThan(wheelFactor(-3, 0));
+  });
+
+  it('caps one very large turn so a single event cannot jump across the whole range', () => {
+    expect(wheelFactor(-1e6, 0)).toBeLessThanOrEqual(2);
+    expect(wheelFactor(1e6, 0)).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it('ignores a value that is not a number', () => {
+    expect(wheelFactor(Number.NaN, 0)).toBe(1);
   });
 });

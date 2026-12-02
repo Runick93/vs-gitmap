@@ -4,18 +4,21 @@
 import {
   PROTOCOL_VERSION,
   parseExtensionMessage,
+  validateViewState,
   type ExtensionMessage,
   type StatusName,
 } from '../shared/protocol';
 import type { NoDataReason } from '../shared/types';
 import { MapCanvas } from './canvas-renderer';
 import { buildChrome, updateFooter, type ChromeElements } from './chrome';
+import { buildFloatingControl, type FloatingControl } from './floating-control';
+import { attachInput } from './input';
 import { legendEntries, renderLegend } from './legend';
 import { MARGIN_X, MARGIN_Y, X_STEP, worldX, worldY, type Bounds, type Size } from './geometry';
-import { SnapshotAssembler, type MapData } from './state';
+import { SnapshotAssembler, loadSavedView, viewToState, type MapData } from './state';
 import { renderStatusView } from './status-view';
 import { paletteFor, readUiColors, themeFromClasses, type Palette, type UiColors } from './theme';
-import { centerOn, fitView, type Viewport } from './viewport';
+import { centerOn, fitView, resetView, stepZoom, type Viewport } from './viewport';
 
 interface VsCodeApi {
   postMessage(message: unknown): void;
@@ -35,6 +38,9 @@ let reduceMotion = false;
 
 let chrome: ChromeElements | null = null;
 let mapCanvas: MapCanvas | null = null;
+let floating: FloatingControl | null = null;
+let detachInput: (() => void) | null = null;
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let area: Size = { width: 0, height: 0 };
 let data: MapData | null = null;
 let view: Viewport = { zoom: 1, panX: 0, panY: 0 };
@@ -75,11 +81,38 @@ function contentBounds(map: MapData): Bounds {
   };
 }
 
+/** Changes the view, and shows, draws and saves it. */
+function setView(next: Viewport): void {
+  view = next;
+  needsPlacement = false;
+  floating?.update(view.zoom);
+  invalidate();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveView, 250);
+}
+
+/** The zoom and the pan survive the map being hidden and shown again (FR-009). */
+function saveView(): void {
+  const previous = validateViewState(vscode.getState());
+  const state = viewToState(repo.path, view, previous?.repoKey === repo.path ? previous : null);
+  vscode.setState(state);
+  vscode.postMessage({ type: 'viewState', state });
+}
+
 function placeView(): void {
   if (!data || area.width === 0 || area.height === 0) return;
   // The first view, and the one after an update, is centred on HEAD (FR-009, FR-023).
   view = centerOn(focusPoint(data), area, keepZoomOnPlacement ? view.zoom : 1);
   needsPlacement = false;
+  floating?.update(view.zoom);
+}
+
+function fit(): void {
+  if (data) setView(fitView(contentBounds(data), area, focusPoint(data)));
+}
+
+function reset(): void {
+  if (data) setView(resetView(focusPoint(data), area));
 }
 
 function paint(): void {
@@ -141,12 +174,18 @@ function buildUi(stripHeight: number): void {
   chrome = buildChrome(app, {
     t,
     onRefresh: () => vscode.postMessage({ type: 'refresh' }),
-    onFit: () => {
-      if (!data) return;
-      view = fitView(contentBounds(data), area, focusPoint(data));
-      invalidate();
-    },
+    onFit: fit,
   });
+  floating = buildFloatingControl({
+    t,
+    onZoomOut: () => setView(stepZoom(view, -1, area)),
+    onZoomIn: () => setView(stepZoom(view, 1, area)),
+    onReset: reset,
+  });
+  floating.update(view.zoom);
+  chrome.floating.replaceChildren(floating.element);
+  detachInput?.();
+  detachInput = attachInput(chrome.area, { getView: () => view, setView, onReset: reset });
   chrome.strip.style.height = `${stripHeight}px`;
   mapCanvas = new MapCanvas(chrome.canvas);
   new ResizeObserver(() => {
@@ -199,12 +238,23 @@ function handle(message: ExtensionMessage): void {
         data = map;
         needsPlacement = firstMap || map.recenterOnHead;
         keepZoomOnPlacement = !firstMap;
+        // A view saved by the webview (it was hidden and shown again) comes back as it was.
+        const saved = firstMap ? loadSavedView(vscode.getState(), repo.path) : null;
+        if (saved) {
+          view = saved;
+          needsPlacement = false;
+          floating?.update(view.zoom);
+        }
         reportPending = true;
       }
       refreshStates();
       invalidate();
       break;
     }
+    case 'command':
+      if (message.name === 'fit') fit();
+      else if (message.name === 'reset') reset();
+      break;
     case 'setReduceMotion':
       reduceMotion = message.value;
       break;

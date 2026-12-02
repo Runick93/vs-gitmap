@@ -18,12 +18,5 @@
     "noEmit": true
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
-  "exclude": [
-    "src/webview/**",
-    "tests/unit/webview/**",
-    "tests/perf/harness/**",
-    "node_modules",
-    "dist",
-    "out"
-  ]
+  "exclude": ["src/webview/**", "tests/unit/webview/**", "node_modules", "dist", "out"]
 }

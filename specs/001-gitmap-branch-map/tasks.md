@@ -299,20 +299,20 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 7 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T130 [P] [US7] Prueba unitaria de la unión de repositorios del workspace y de la API de la extensión Git integrada sin duplicados en `tests/unit/repos/discovery.test.ts`
-- [ ] T131 [P] [US7] Prueba de integración de la lista: dos repositorios del workspace sin "Abrir carpeta" (AC-10) y dos carpetas llamadas `app` con ruta completa (AC-11), en `tests/integration/repo-list.test.ts`
-- [ ] T132 [P] [US7] Prueba de integración de pestañas: la vista de un mapa se conserva al alternar (AC-12), "Cerrar todos los mapas", "Quitar de la lista" que cierra su mapa y estado vacío (AC-13), en `tests/integration/tabs.test.ts`
-- [ ] T133 [P] [US7] Prueba de integración de restauración con el serializador de paneles y el estado guardado, y carpeta eliminada con "Sin datos" (AC-14, AC-15), en `tests/integration/session.test.ts`
+- [X] T130 [P] [US7] Prueba unitaria de la unión de repositorios del workspace y de la API de la extensión Git integrada sin duplicados en `tests/unit/repos/discovery.test.ts`
+- [X] T131 [P] [US7] Prueba de integración de la lista: dos repositorios del workspace sin "Abrir carpeta" (AC-10) y dos carpetas llamadas `app` con ruta completa (AC-11), en `tests/integration/repo-list.test.ts`
+- [X] T132 [P] [US7] Prueba de integración de pestañas: la vista de un mapa se conserva al alternar (AC-12), "Cerrar todos los mapas", "Quitar de la lista" que cierra su mapa y estado vacío (AC-13), en `tests/integration/tabs.test.ts`
+- [X] T133 [P] [US7] Prueba de integración de restauración con el serializador de paneles y el estado guardado, y carpeta eliminada con "Sin datos" (AC-14, AC-15), en `tests/integration/session.test.ts`
 
 ### Implementation for User Story 7
 
-- [ ] T134 [P] [US7] Implementar el descubrimiento (carpetas del workspace y API `vscode.git` si está activa) en `src/repos/discovery.ts`
-- [ ] T135 [US7] Completar la vista "Repositorios" (origen, ruta completa en la descripción emergente, "Quitar de la lista" para los agregados) en `src/views/repositories-view.ts` (data-model.md `Repo.source`) (depende de T134)
-- [ ] T136 [US7] Implementar la lista por entorno y la regla de que "Quitar de la lista" cierra el mapa en `src/repos/repo-store.ts` y `src/map/session.ts` (data-model.md `Persisted.gitmap.addedRepos`)
-- [ ] T137 [US7] Implementar el serializador de paneles y la restauración con "Sin datos" por carpeta ausente en `src/map/map-serializer.ts` y `src/map/session.ts`
-- [ ] T138 [US7] Persistir y restaurar el estado de vista (zoom, paneo y commit seleccionado) con `viewState` y `setState`, dejando el estado extensible para las ramas ocultas y la búsqueda de US9, en `src/webview/state.ts` y `src/map/map-panel.ts` (data-model.md `MapViewState.view.zoom`)
-- [ ] T139 [US7] Implementar `gitmap.closeAllMaps` y `gitmap.removeRepo` y el estado vacío al quedar sin repositorios en `src/commands/index.ts` y `package.json`
-- [ ] T140 [P] [US7] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [X] T134 [P] [US7] Implementar el descubrimiento (carpetas del workspace y API `vscode.git` si está activa) en `src/repos/discovery.ts`
+- [X] T135 [US7] Completar la vista "Repositorios" (origen, ruta completa en la descripción emergente, "Quitar de la lista" para los agregados) en `src/views/repositories-view.ts` (data-model.md `Repo.source`) (depende de T134)
+- [X] T136 [US7] Implementar la lista por entorno y la regla de que "Quitar de la lista" cierra el mapa en `src/repos/repo-store.ts` y `src/map/session.ts` (data-model.md `Persisted.gitmap.addedRepos`)
+- [X] T137 [US7] Implementar el serializador de paneles y la restauración con "Sin datos" por carpeta ausente en `src/map/map-serializer.ts` y `src/map/session.ts`
+- [X] T138 [US7] Persistir y restaurar el estado de vista (zoom, paneo y commit seleccionado) con `viewState` y `setState`, dejando el estado extensible para las ramas ocultas y la búsqueda de US9, en `src/webview/state.ts` y `src/map/map-panel.ts` (data-model.md `MapViewState.view.zoom`)
+- [X] T139 [US7] Implementar `gitmap.closeAllMaps` y `gitmap.removeRepo` y el estado vacío al quedar sin repositorios en `src/commands/index.ts` y `package.json`
+- [X] T140 [P] [US7] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: US7 funciona: gestión de repositorios y sesión recuperable.
 

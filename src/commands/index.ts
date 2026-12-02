@@ -84,6 +84,13 @@ export function registerCommands(deps: CommandDeps): vscode.Disposable {
     vscode.commands.registerCommand(OPEN_CHANGED_FILE_COMMAND, (path: unknown) =>
       typeof path === 'string' ? deps.changes.openFile(path) : undefined,
     ),
+    vscode.commands.registerCommand('gitmap.closeAllMaps', () => deps.panels.closeAll()),
+    vscode.commands.registerCommand('gitmap.removeRepo', async (entry?: RepoEntry) => {
+      // "Remove from list" is for the repositories added by hand; their map closes with them.
+      if (!entry || typeof entry.key !== 'string' || entry.source !== 'added') return;
+      deps.panels.close(entry.key);
+      await deps.store.remove(entry.key);
+    }),
     vscode.commands.registerCommand('gitmap.pickParent', () => deps.changes.pickParent()),
     vscode.commands.registerCommand(OPEN_ENTRY_COMMAND, async (entry: RepoEntry) => {
       // The list may hold a folder that was moved: compute the key again to find the open map.

@@ -183,6 +183,12 @@ export interface GitMapTestApi {
   resetState(): Promise<void>;
   /** Hands the map of `repoKey` a message as if its webview had sent it. */
   postFromWebview(repoKey: string, message: unknown): Promise<void>;
+  /** What each row of the "Repositories" view shows: name, tooltip (the full path) and kind. */
+  getRepositoryItems(): Promise<Array<{ label: string; tooltip: string; contextValue: string }>>;
+  /** The keys of the maps that are open. */
+  getOpenMaps(): string[];
+  /** Does what VS Code does for a map tab it brings back after a restart, with its saved state. */
+  restoreMap(state: unknown): Promise<void>;
   /** What the "Commit changes" view shows now, and waits for a load in progress to end. */
   getChanges(): Promise<ChangesSnapshot>;
   /** Runs what a click on a file of "Commit changes" runs. */

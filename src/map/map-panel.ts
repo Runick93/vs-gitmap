@@ -14,7 +14,7 @@ import { readCommitDetail } from '../git/commit-detail';
 import { GitError } from '../git/runner';
 import type { Logger } from '../shared/log';
 import { DEFAULT_STRIP_HEIGHT, savedStripHeight } from '../shared/strip-limits';
-import type { CommitDetail, RepoEntry, TestMessageEvent } from '../shared/types';
+import type { CommitDetail, RepoEntry, TestMessageEvent, ViewState } from '../shared/types';
 import type { ChangesController } from '../views/changes-view';
 import { checkRepository, type GraphClient } from './commit-service';
 import type { NoData } from './nodata';
@@ -63,19 +63,34 @@ class MapPanel {
   /** The commit selected in this map, or null (read by the "Commit changes" view later). */
   private selected: string | null = null;
   private readonly details = new Map<string, CommitDetail>();
+  /**
+   * The last view the webview reported (zoom, pan, selection). The webview is destroyed when its
+   * tab is hidden and built again when it is shown, so the extension gives it back (FR-009).
+   */
+  private lastViewState: ViewState | null;
 
   constructor(
     readonly entry: RepoEntry,
     private readonly deps: MapPanelDeps,
     onDispose: () => void,
+    /** A panel VS Code restored after a restart, and the view it had (FR-011). */
+    restored?: { panel: vscode.WebviewPanel; state: ViewState },
   ) {
     const webviewRoot = vscode.Uri.joinPath(deps.context.extensionUri, 'dist', 'webview');
-    this.panel = vscode.window.createWebviewPanel(
-      MAP_VIEW_TYPE,
-      `GitMap · ${entry.name}`,
-      vscode.ViewColumn.Active,
-      { enableScripts: true, localResourceRoots: [webviewRoot] },
-    );
+    const options = { enableScripts: true, localResourceRoots: [webviewRoot] };
+    this.lastViewState = restored?.state ?? null;
+    if (restored) {
+      this.panel = restored.panel;
+      this.panel.title = `GitMap · ${entry.name}`;
+      this.panel.webview.options = options;
+    } else {
+      this.panel = vscode.window.createWebviewPanel(
+        MAP_VIEW_TYPE,
+        `GitMap · ${entry.name}`,
+        vscode.ViewColumn.Active,
+        options,
+      );
+    }
     const { webview } = this.panel;
     webview.html = buildWebviewHtml({
       cspSource: webview.cspSource,
@@ -163,6 +178,9 @@ class MapPanel {
           await this.deps.changes.open(this.entry, message.hash);
         }
         break;
+      case 'viewState':
+        this.lastViewState = message.state;
+        break;
       case 'setStripHeight':
         await this.deps.context.globalState.update(
           STRIP_HEIGHT_KEY,
@@ -226,7 +244,7 @@ class MapPanel {
         vscode.workspace.getConfiguration('workbench').get<string>('reduceMotion') === 'on',
       stripHeight: this.stripHeight(),
       l10n: webviewStrings(),
-      state: null,
+      state: this.lastViewState,
     });
     await this.load(false);
   }
@@ -313,6 +331,21 @@ export class MapPanels implements vscode.Disposable {
   /** Handles a message as if the webview of the map of `key` had sent it (tests only). */
   async deliver(key: string, raw: unknown): Promise<void> {
     await this.panels.get(key)?.deliver(raw);
+  }
+
+  /** Opens a map VS Code restored, with the view it had; one per repository, as `show`. */
+  restore(entry: RepoEntry, panel: vscode.WebviewPanel, state: ViewState): boolean {
+    if (this.panels.has(entry.key)) return false;
+    this.panels.set(
+      entry.key,
+      new MapPanel(entry, this.deps, () => this.panels.delete(entry.key), { panel, state }),
+    );
+    return true;
+  }
+
+  /** The keys of the open maps. */
+  keys(): string[] {
+    return [...this.panels.keys()];
   }
 
   /** Sends a command to the map that has the focus, or else to the one that is visible. */

@@ -3,7 +3,9 @@
 import * as vscode from 'vscode';
 import { registerCommands } from './commands';
 import { GraphClient } from './map/commit-service';
-import { MapPanels, STRIP_HEIGHT_KEY } from './map/map-panel';
+import { MapPanels, MAP_VIEW_TYPE, STRIP_HEIGHT_KEY } from './map/map-panel';
+import { registerMapSerializer, restoreMap } from './map/map-serializer';
+import { RepoCatalog } from './repos/catalog';
 import { RepoStore } from './repos/repo-store';
 import { createLogger, type Logger } from './shared/log';
 import type { GitMapTestApi, TestMessageEvent } from './shared/types';
@@ -36,6 +38,7 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
 
   // `globalState` is kept per environment: the local machine and each remote have their own list.
   const store = new RepoStore(context.globalState);
+  const catalog = new RepoCatalog(store);
   const graph = new GraphClient(
     vscode.Uri.joinPath(context.extensionUri, 'dist', 'worker.js').fsPath,
   );
@@ -49,16 +52,19 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
   });
   const services: Services = { context, logger, store, panels, testEvents };
 
+  const repositoriesView = registerRepositoriesView(catalog);
   context.subscriptions.push(
     panels,
+    catalog,
     changes,
     registerDecorations(),
     registerBlobProvider(
-      async (path) => (await store.list()).some((entry) => entry.path === path),
+      async (path) => (await catalog.list()).some((entry) => entry.path === path),
       logger,
     ),
+    registerMapSerializer(panels, catalog, logger),
     { dispose: () => graph.dispose() },
-    registerRepositoriesView(services.store),
+    repositoriesView,
     registerCommands({ store: services.store, panels: services.panels, changes, logger }),
   );
 
@@ -66,7 +72,19 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
   if (context.extensionMode === vscode.ExtensionMode.Test) {
     return {
       onMessage: (listener) => testEvents.event(listener),
-      getRepositories: () => store.list(),
+      getRepositories: () => catalog.list(),
+      getRepositoryItems: () => repositoriesView.items(),
+      getOpenMaps: () => panels.keys(),
+      restoreMap: async (state) => {
+        // What VS Code does for each tab it brings back after a restart.
+        const panel = vscode.window.createWebviewPanel(
+          MAP_VIEW_TYPE,
+          'GitMap',
+          vscode.ViewColumn.Active,
+          { enableScripts: true },
+        );
+        await restoreMap(panels, catalog, panel, state, logger);
+      },
       resetState: async () => {
         panels.closeAll();
         await store.clear();

@@ -17,6 +17,16 @@
     "SCM Providers",
     "Visualization"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "%capabilities.untrusted%"
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "%capabilities.virtual%"
+    }
+  },
   "activationEvents": [
     "onView:gitmap.repositories",
     "onWebviewPanel:gitmap.map"

@@ -1,6 +1,8 @@
 {
   "displayName": "GitMap",
   "description": "Mapa de solo lectura de las ramas Git locales de un repositorio.",
+  "capabilities.untrusted": "GitMap lee el repositorio con git, por eso queda desactivado hasta que confíes en esta carpeta.",
+  "capabilities.virtual": "GitMap necesita un repositorio git local y no funciona en espacios de trabajo virtuales.",
   "viewContainer.title": "GitMap",
   "view.repositories.name": "Repositorios",
   "view.repositories.welcome": "Tu historial, en perspectiva.\nAbrí un repositorio Git local para empezar.\n[Abrir carpeta](command:gitmap.openFolder)",

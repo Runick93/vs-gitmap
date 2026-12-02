@@ -242,18 +242,18 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 11 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T105 [P] [US11] Prueba unitaria de las reglas de lint (APIs de escritura de archivos en `src/`, `child_process` fuera de `src/git/`, importaciones de `vscode` o de Node en `src/shared`, `src/graph` y `src/webview`, y módulos o APIs de red y telemetría: `http`, `https`, `net`, `dgram`, `fetch`, `XMLHttpRequest`, `WebSocket`, `navigator.sendBeacon`) con archivos de ejemplo en `tests/unit/lint/rules.test.ts`
-- [ ] T106 [P] [US11] Prueba unitaria del manifiesto: `engines`, `extensionKind`, `capabilities.untrustedWorkspaces.supported: false`, `capabilities.virtualWorkspaces.supported: false`, sin dependencias de ejecución y enlaces de teclado, en `tests/unit/manifest.test.ts` (AC-69)
-- [ ] T107 [P] [US11] Prueba unitaria de que los mensajes de error y del canal de salida no incluyen rutas fuera del repositorio ni datos de autor en `tests/unit/shared/log.test.ts`
-- [ ] T108 [US11] Suite de regresión AC-16 de toda la sesión disponible (abrir, navegar, refrescar, inspeccionar commits), con instantánea de `.git` y del árbol de trabajo antes y después y una escritura de control que el auxiliar debe detectar, en `tests/integration/readonly-session.test.ts` (AC-16); no sustituye las pruebas de cada historia, porque cada prueba de integración ya verifica la instantánea de solo lectura desde US1
+- [X] T105 [P] [US11] Prueba unitaria de las reglas de lint (APIs de escritura de archivos en `src/`, `child_process` fuera de `src/git/`, importaciones de `vscode` o de Node en `src/shared`, `src/graph` y `src/webview`, y módulos o APIs de red y telemetría: `http`, `https`, `net`, `dgram`, `fetch`, `XMLHttpRequest`, `WebSocket`, `navigator.sendBeacon`) con archivos de ejemplo en `tests/unit/lint/rules.test.ts`
+- [X] T106 [P] [US11] Prueba unitaria del manifiesto: `engines`, `extensionKind`, `capabilities.untrustedWorkspaces.supported: false`, `capabilities.virtualWorkspaces.supported: false`, sin dependencias de ejecución y enlaces de teclado, en `tests/unit/manifest.test.ts` (AC-69)
+- [X] T107 [P] [US11] Prueba unitaria de que los mensajes de error y del canal de salida no incluyen rutas fuera del repositorio ni datos de autor en `tests/unit/shared/log.test.ts`
+- [X] T108 [US11] Suite de regresión AC-16 de toda la sesión disponible (abrir, navegar, refrescar, inspeccionar commits), con instantánea de `.git` y del árbol de trabajo antes y después y una escritura de control que el auxiliar debe detectar, en `tests/integration/readonly-session.test.ts` (AC-16); no sustituye las pruebas de cada historia, porque cada prueba de integración ya verifica la instantánea de solo lectura desde US1
 
 ### Implementation for User Story 11
 
-- [ ] T109 [US11] Agregar las reglas de lint de restricción de APIs en `eslint.config.mjs`, incluida la prohibición de red y telemetría (T105)
-- [ ] T110 [US11] Agregar `capabilities`, `activationEvents` y categorías al manifiesto en `package.json` según [contracts/vscode-contributions.md](contracts/vscode-contributions.md) (T106)
-- [ ] T111 [US11] Revisar `src/map/html.ts` contra la prueba de CSP de Foundational y limitar `localResourceRoots` a `dist/webview`
-- [ ] T112 [US11] Implementar el registro puro (sin importar `vscode`) en `src/shared/log.ts` y cablearlo al canal de salida desde `src/extension.ts` (T107)
-- [ ] T113 [US11] Hacer pasar la prueba AC-16 corrigiendo cualquier escritura que detecte en `src/` (T108)
+- [X] T109 [US11] Agregar las reglas de lint de restricción de APIs en `eslint.config.mjs`, incluida la prohibición de red y telemetría (T105)
+- [X] T110 [US11] Agregar `capabilities`, `activationEvents` y categorías al manifiesto en `package.json` según [contracts/vscode-contributions.md](contracts/vscode-contributions.md) (T106)
+- [X] T111 [US11] Revisar `src/map/html.ts` contra la prueba de CSP de Foundational y limitar `localResourceRoots` a `dist/webview`
+- [X] T112 [US11] Implementar el registro puro (sin importar `vscode`) en `src/shared/log.ts` y cablearlo al canal de salida desde `src/extension.ts` (T107)
+- [X] T113 [US11] Hacer pasar la prueba AC-16 corrigiendo cualquier escritura que detecte en `src/` (T108)
 
 **Checkpoint**: Las historias P1 están completas y la garantía de solo lectura verificada.
 

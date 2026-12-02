@@ -16,6 +16,11 @@ const manifest = readJson('package.json') as {
   extensionDependencies?: unknown;
   enabledApiProposals?: unknown;
   activationEvents: string[];
+  categories?: string[];
+  capabilities?: {
+    untrustedWorkspaces?: { supported?: unknown };
+    virtualWorkspaces?: { supported?: unknown };
+  };
   contributes: {
     viewsContainers: { activitybar: Array<{ id: string; title: string; icon: string }> };
     views: Record<string, Array<{ id: string; name: string; type?: string }>>;
@@ -152,5 +157,36 @@ describe('view commands and their key binding (FR-023, FR-032, FR-045)', () => {
     const reset = bindings.find((b) => b.command === 'gitmap.resetView');
     expect(reset).toMatchObject({ key: 'ctrl+0', mac: 'cmd+0' });
     expect(reset?.when).toBe("activeWebviewPanelId == 'gitmap.map'");
+  });
+});
+
+describe('security and environment declarations (AC-69, FR-044)', () => {
+  it('does not run in Restricted Mode until the workspace is trusted', () => {
+    expect(manifest.capabilities?.untrustedWorkspaces?.supported).toBe(false);
+  });
+
+  it('does not run in virtual workspaces, where there is no local git to read', () => {
+    expect(manifest.capabilities?.virtualWorkspaces?.supported).toBe(false);
+  });
+
+  it('lists the categories of the contract', () => {
+    expect(manifest.categories).toEqual(['SCM Providers', 'Visualization']);
+  });
+
+  it('never activates with "*" nor on startup, so nothing runs before it is needed', () => {
+    for (const event of manifest.activationEvents) {
+      expect(event).not.toBe('*');
+      expect(event).not.toBe('onStartupFinished');
+    }
+  });
+
+  it('has no runtime dependencies at all (principle II: nothing to leak or to update)', () => {
+    expect(manifest.dependencies).toBeUndefined();
+  });
+
+  it('contributes no settings about the network or telemetry', () => {
+    for (const key of Object.keys(manifest.contributes.configuration.properties)) {
+      expect(key).not.toMatch(/telemetry|network|proxy|endpoint|url|analytics/i);
+    }
   });
 });

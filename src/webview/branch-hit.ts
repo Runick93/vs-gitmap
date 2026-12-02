@@ -2,6 +2,7 @@
 // between a commit and its first parent. Commits are looked up before, by `hit-test.ts`.
 import { worldX, worldY, type Point } from './geometry';
 import type { MapData } from './state';
+import { lineName } from './line-name';
 import { isEdgeVisible, type Visibility } from './visibility';
 
 /** How far from the line the cursor may be, in pixels of the screen. */
@@ -36,9 +37,7 @@ export function branchAt(
     if (visibility && !isEdgeVisible(visibility, edge)) continue;
     const child = data.commits[edge.from];
     const parent = data.commits[edge.to];
-    const line = data.lineOfCommit[edge.from];
-    // The segments of develop that a merge reveals have no branch of their own, but are develop.
-    const name = line?.branch ?? (line?.kind === 'develop' ? 'develop' : null);
+    const name = lineName(data, data.lineOfCommit[edge.from]);
     if (!child || !parent || !name) continue;
     const a = { x: worldX(parent.x), y: worldY(parent.lane) };
     const b = { x: worldX(child.x), y: worldY(child.lane) };

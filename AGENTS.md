@@ -10,6 +10,7 @@ Extensión de VS Code, de solo lectura, que dibuja el mapa horizontal de ramas l
 
 - `docs/PRD.md`: requisitos funcionales (RF), no funcionales (RNF), criterios de aceptación (AC) y fuera de alcance. Ante cualquier contradicción, vale el PRD.
 - `.specify/memory/constitution.md`: principios que no se negocian. Léela antes de proponer o cambiar código.
+- `specs/001-gitmap-branch-map/`: spec, plan, modelo de datos, contratos y quickstart de la feature.
 - `docs/guia-speckit-claude.md`: flujo de trabajo con Spec Kit.
 - `docs/design/GitMap-Linear-v5.html`: maqueta del mapa y la franja (todavía no está en este repo).
 
@@ -28,7 +29,39 @@ Resumen de la constitución; ante duda, vale la constitución.
 
 ## Stack y comandos
 
-A definir en el plan (`/speckit-plan`). Hasta entonces no hay código, dependencias ni comandos de build o test; no inventes ninguno. Cuando se apruebe el plan, completar esta sección con el stack elegido y los comandos de lint, tipos, tests y empaquetado.
+Definido en `specs/001-gitmap-branch-map/plan.md` (detalle y alternativas en `research.md`).
+
+- **Lenguaje:** TypeScript 5.x en modo estricto, objetivo ES2022. Extension host sobre Node 20 (VS Code 1.90 o superior) y webview sobre el Chromium de VS Code.
+- **Dependencias de ejecución:** ninguna (solo la API de VS Code y el `git` del usuario). No agregar una sin justificarla por escrito (constitución, Restricciones Adicionales).
+- **Compilación:** `esbuild` con tres destinos: `extension` (Node, `vscode` externo), `worker` (`worker_threads`: lectura de `git` y layout) y `webview` (navegador, sin frameworks). Empaquetado con `@vscode/vsce`.
+- **Mapa:** Canvas 2D con recorte por viewport y capa accesible paralela. Vistas con `TreeView`, diff con `vscode.diff` y un `TextDocumentContentProvider` de solo lectura (esquema `gitmap-blob`).
+- **Git:** solo `child_process.spawn` desde `src/git/runner.ts`, con la lista cerrada de `specs/001-gitmap-branch-map/contracts/git-commands.md`. Ningún otro módulo usa `child_process`.
+- **Persistencia:** `globalState` y el estado del webview (`WebviewPanelSerializer`); nunca archivos en el repositorio ni en `.vscode`.
+- **Textos:** `vscode.l10n` y `package.nls*.json` (español e inglés).
+- **Pruebas:** Vitest (unitarias), `@vscode/test-cli` con `@vscode/test-electron` (integración), generadores con `git fast-import` y Playwright solo para medir AC-45. Calidad con ESLint y Prettier.
+- **Estructura:** `src/{shared,git,graph,repos,views,map,diff,watch,commands,l10n,webview}` y `tests/{unit,integration,perf,fixtures}`, como en el plan.
+
+### Comandos
+
+Todavía no hay código ni `package.json`: estos son los *scripts* previstos en `specs/001-gitmap-branch-map/quickstart.md` y existirán cuando se implementen las tareas. No asumas que ya funcionan.
+
+| Para | Comando previsto |
+|------|------------------|
+| Instalar | `npm ci` |
+| Compilar | `npm run build` |
+| Lint y formato | `npm run lint` |
+| Tipos | `npm run typecheck` |
+| Unitarias | `npm run test:unit` |
+| Integración | `npm run test:integration` |
+| Rendimiento (AC-44 a AC-46) | `npm run test:perf` |
+| Repositorios de prueba | `npm run fixtures` |
+| Empaquetar | `npm run package` |
+
+### Reglas de código derivadas del plan
+
+- Una regla de lint prohíbe APIs de escritura de archivos en `src/` y el uso de `child_process` fuera de `src/git/`.
+- `src/shared`, `src/git/parse` y `src/graph` no importan `vscode`; `src/webview` no importa `vscode` ni módulos de Node.
+- Las pruebas de cada historia se escriben antes de su implementación; toda prueba de integración que abre un repositorio verifica que `.git` y el árbol de trabajo no cambian (AC-16).
 
 ## Flujo de trabajo (Spec Kit)
 

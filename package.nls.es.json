@@ -10,6 +10,7 @@
   "command.openFolder.title": "Abrir carpeta…",
   "config.gitPath.description": "Ruta del ejecutable de `git`. Si está vacía, GitMap usa el de la extensión Git integrada (`git.path`) y después el `git` que haya en el `PATH`.",
   "command.refresh.title": "Refrescar",
+  "command.findCommit.title": "Buscar commit por hash",
   "command.fitView.title": "Ajustar vista",
   "command.resetView.title": "Restablecer zoom y centrar en HEAD",
   "view.commitChanges.name": "Cambios del commit",

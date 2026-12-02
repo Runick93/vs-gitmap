@@ -24,10 +24,17 @@ export function legendEntries(data: MapData, palette: Palette): LegendEntry[] {
     });
 }
 
+/** What lets a branch of the legend be hidden and shown again with a click (FR-040). */
+export interface LegendToggles {
+  hidden: ReadonlySet<string>;
+  onToggle(name: string): void;
+}
+
 export function renderLegend(
   root: HTMLElement,
   entries: readonly LegendEntry[],
   merge: { label: string; color: string },
+  toggles?: LegendToggles,
 ): void {
   const list = document.createElement('ul');
   list.className = 'legend-list';
@@ -40,7 +47,20 @@ export function renderLegend(
     const name = document.createElement('span');
     name.className = 'legend-name';
     name.textContent = entry.name;
-    item.append(dot, name);
+    if (toggles) {
+      // A button that is pressed while the branch is shown; "off" is a branch that is hidden.
+      const shown = !toggles.hidden.has(entry.name);
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = shown ? 'legend-toggle' : 'legend-toggle legend-off';
+      toggle.setAttribute('aria-pressed', String(shown));
+      toggle.dataset.branch = entry.name;
+      toggle.addEventListener('click', () => toggles.onToggle(entry.name));
+      toggle.append(dot, name);
+      item.append(toggle);
+    } else {
+      item.append(dot, name);
+    }
     list.append(item);
   }
   const integration = document.createElement('li');

@@ -19,6 +19,8 @@ export interface ChromeDeps {
 export interface ChromeElements {
   root: HTMLElement;
   search: HTMLInputElement;
+  /** The text "1 of N" or "No results", announced as the user types. */
+  searchStatus: HTMLElement;
   area: HTMLElement;
   canvas: HTMLCanvasElement;
   /** Where the floating control of the zoom is mounted. */
@@ -84,15 +86,18 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
     element('h1', 'bar-title', t('Branch map')),
     element('p', 'bar-subtitle', t('History and relationships between commits')),
   );
-  // The search is wired by the search story; until then the field is present but inactive.
   const search = element('input', 'bar-search');
   search.type = 'search';
   search.placeholder = t('Search hash');
   search.setAttribute('aria-label', t('Search hash'));
-  search.disabled = true;
+  search.autocomplete = 'off';
+  search.spellcheck = false;
+  const searchStatus = element('span', 'bar-search-status');
+  searchStatus.setAttribute('aria-live', 'polite');
   const actions = element('div', 'bar-actions');
   actions.append(
     search,
+    searchStatus,
     button(t('Refresh'), 'refresh', deps.onRefresh),
     button(t('Fit view'), 'fit', deps.onFit),
   );
@@ -138,6 +143,7 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
   return {
     root: frame,
     search,
+    searchStatus,
     area,
     canvas,
     floating,

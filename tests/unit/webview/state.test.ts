@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { RawCommit } from '../../../src/shared/types';
 import { snapshotToMessages } from '../../../src/graph/blocks';
 import { layout } from '../../../src/graph/layout';
+import { validateViewState } from '../../../src/shared/protocol';
 import { SnapshotAssembler, loadSavedView, viewToState } from '../../../src/webview/state';
 
 const h = (n: number): string => n.toString(16).padStart(40, '0');
@@ -158,6 +159,17 @@ describe('the view saved in the state of the webview (FR-009, FR-011)', () => {
       panX: 1,
       panY: 2,
     });
+  });
+
+  it('keeps the hidden branches and the search text (FR-009, FR-011)', () => {
+    const state = viewToState('/repo', view, null, null, {
+      hiddenBranches: ['feature/x'],
+      search: 'a1b2c3d',
+    });
+    expect(state.hiddenBranches).toEqual(['feature/x']);
+    expect(state.search).toBe('a1b2c3d');
+    // What was saved comes back with the view of the same repository.
+    expect(validateViewState(state)).toEqual(state);
   });
 
   it('is read back for the same repository', () => {

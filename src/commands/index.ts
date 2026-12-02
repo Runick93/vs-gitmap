@@ -70,6 +70,7 @@ export function registerCommands(deps: CommandDeps): vscode.Disposable {
       openFolder(deps, argument),
     ),
     vscode.commands.registerCommand('gitmap.refresh', () => deps.panels.refresh()),
+    vscode.commands.registerCommand('gitmap.findCommit', () => deps.panels.command('find')),
     vscode.commands.registerCommand('gitmap.fitView', () => deps.panels.command('fit')),
     vscode.commands.registerCommand('gitmap.resetView', () => deps.panels.command('reset')),
     vscode.commands.registerCommand('gitmap.openChanges', async () => {

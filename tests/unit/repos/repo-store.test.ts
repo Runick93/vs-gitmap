@@ -1,4 +1,5 @@
 // FR-005 / FR-007: the list of added repositories, without duplicates, per environment.
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ADDED_REPOS_KEY, RepoStore, type KeyValueStore } from '../../../src/repos/repo-store';
 
@@ -26,15 +27,17 @@ describe('RepoStore', () => {
   it('adds a folder, names it after its folder and remembers it', async () => {
     const storage = memory();
     const store = new RepoStore(storage, keyOf);
-    const { entry, added } = await store.add('C:\\Repos\\Proyecto');
+    // Built with the separator of the platform, since the name comes from the last segment.
+    const folder = join('C:', 'Repos', 'Proyecto');
+    const { entry, added } = await store.add(folder);
     expect(added).toBe(true);
     expect(entry).toEqual({
-      path: 'C:\\Repos\\Proyecto',
-      key: 'c:\\repos\\proyecto',
+      path: folder,
+      key: folder.toLowerCase(),
       name: 'Proyecto',
       source: 'added',
     });
-    expect(storage.data[ADDED_REPOS_KEY]).toEqual(['C:\\Repos\\Proyecto']);
+    expect(storage.data[ADDED_REPOS_KEY]).toEqual([folder]);
     expect(await new RepoStore(storage, keyOf).list()).toEqual([entry]);
   });
 

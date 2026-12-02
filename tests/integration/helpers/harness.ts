@@ -144,6 +144,12 @@ export interface RepoContext {
   repo: FixtureRepo;
   api: GitMapTestApi;
   recorder: Recorder;
+  /**
+   * For a test that changes the repository itself (a commit "from a terminal"): takes the
+   * snapshot of `.git` and the working tree again, so that the final check (AC-16) still catches
+   * anything the extension writes after that point.
+   */
+  rebaseline(): Promise<void>;
 }
 
 /**
@@ -157,11 +163,18 @@ export async function withRepo<T>(
   const repo = await build();
   const api = await getApi();
   const recorder = new Recorder(api);
-  const before = await takeSnapshot(repo.dir);
+  let before = await takeSnapshot(repo.dir);
   let failure: unknown;
   let result: T | undefined;
   try {
-    result = await body({ repo, api, recorder });
+    result = await body({
+      repo,
+      api,
+      recorder,
+      rebaseline: async () => {
+        before = await takeSnapshot(repo.dir);
+      },
+    });
   } catch (error) {
     failure = error;
   }
@@ -186,6 +199,8 @@ export interface ReposContext {
   api: GitMapTestApi;
   /** Sees the messages of every map. */
   recorder: Recorder;
+  /** `rebaseline` of the repository number `index`. */
+  rebaseline(index: number): Promise<void>;
 }
 
 /**
@@ -197,13 +212,20 @@ export async function withRepos<T>(
   body: (context: ReposContext) => Promise<T>,
 ): Promise<T> {
   const repos: FixtureRepo[] = [];
+  const rebaselines: Array<() => Promise<void>> = [];
   const run = (index: number): Promise<T> => {
     const build = builds[index];
     if (!build) throw new Error('withRepos needs at least one repository');
     return withRepo(build, async (context) => {
       repos.push(context.repo);
+      rebaselines.push(context.rebaseline);
       if (index + 1 < builds.length) return run(index + 1);
-      return body({ repos, api: context.api, recorder: context.recorder });
+      return body({
+        repos,
+        api: context.api,
+        recorder: context.recorder,
+        rebaseline: (i) => rebaselines[i]?.() ?? Promise.resolve(),
+      });
     });
   };
   return run(0);

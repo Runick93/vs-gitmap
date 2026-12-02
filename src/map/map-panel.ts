@@ -11,6 +11,8 @@ import {
   type WebviewMessage,
 } from '../shared/protocol';
 import { readCommitDetail } from '../git/commit-detail';
+import { readRepoLayout } from '../git/refs';
+import { watchRefs } from '../watch/ref-watcher';
 import { GitError } from '../git/runner';
 import type { Logger } from '../shared/log';
 import { DEFAULT_STRIP_HEIGHT, savedStripHeight } from '../shared/strip-limits';
@@ -68,6 +70,12 @@ class MapPanel {
    * tab is hidden and built again when it is shown, so the extension gives it back (FR-009).
    */
   private lastViewState: ViewState | null;
+  /** Watches the references of the repository; created once the repository was read. */
+  private watcher: vscode.Disposable | null = null;
+  /** The map changed on disk while its tab was hidden: it is read again when shown (FR-018). */
+  private stale = false;
+  /** A map was drawn already: a failed update leaves it as it is (research R16). */
+  private hasMap = false;
 
   constructor(
     readonly entry: RepoEntry,
@@ -103,8 +111,13 @@ class MapPanel {
 
     this.subscriptions.push(
       webview.onDidReceiveMessage((raw: unknown) => void this.onMessage(raw)),
+      this.panel.onDidChangeViewState(() => {
+        // A tab shown again that changed while it was hidden is read now.
+        if (this.panel.visible && this.stale) void this.refresh();
+      }),
       this.panel.onDidDispose(() => {
         this.disposed = true;
+        this.watcher?.dispose();
         this.generation++;
         this.loading?.abort();
         for (const subscription of this.subscriptions) subscription.dispose();
@@ -116,6 +129,36 @@ class MapPanel {
   /** The commit selected in this map, if any. */
   get selection(): string | null {
     return this.selected;
+  }
+
+  /** Reads the repository again and redraws the map (FR-019). */
+  refresh(): Promise<void> {
+    return this.load(true);
+  }
+
+  /** What the watcher saw: a map in view is read again, a hidden one is only marked (FR-018). */
+  private onRepoChanged(): void {
+    if (this.disposed) return;
+    if (this.panel.visible) void this.refresh();
+    else this.stale = true;
+  }
+
+  /** Starts watching the references, once the repository is known to be readable. */
+  private async watchRepo(cwd: string, gitPath: string): Promise<void> {
+    if (this.watcher || this.disposed) return;
+    try {
+      const layout = await readRepoLayout({ cwd, gitPath });
+      if (!layout || this.watcher || this.disposed) return;
+      this.watcher = watchRefs(
+        cwd,
+        layout,
+        () => this.onRepoChanged(),
+        (error) => this.deps.logger.warn(`map: the watcher failed (${String(error)})`),
+      );
+    } catch {
+      // Without a watcher the map still refreshes by hand.
+      this.deps.logger.warn('map: could not watch the references of the repository');
+    }
   }
 
   /** Asks the webview to do something it owns, such as fitting the view. */
@@ -152,7 +195,7 @@ class MapPanel {
         await this.start();
         break;
       case 'refresh':
-        await this.load(true);
+        await this.refresh();
         break;
       case 'openGitSettings':
         await vscode.commands.executeCommand('workbench.action.openSettings', 'gitmap.gitPath');
@@ -268,6 +311,7 @@ class MapPanel {
     this.loading = controller;
     const generation = ++this.generation;
     const stale = (): boolean => this.disposed || generation !== this.generation;
+    this.stale = false;
 
     this.send({ type: 'status', status: refresh ? 'updating' : 'loading' });
     const cwd = this.entry.path;
@@ -276,9 +320,11 @@ class MapPanel {
     const check = await checkRepository({ cwd, gitPath });
     if (stale()) return;
     if (check.status === 'nodata') {
-      this.sendNoData(check);
+      if (this.keepsLastMap(refresh, check.reason)) this.keepLastMap();
+      else this.sendNoData(check);
       return;
     }
+    void this.watchRepo(cwd, gitPath);
 
     const result = await this.deps.graph.load(
       { cwd, gitPath, recenterOnHead: refresh },
@@ -306,8 +352,26 @@ class MapPanel {
       controller.signal,
     );
     if (stale()) return;
-    if (result.ok) this.send({ type: 'status', status: 'ready' });
+    if (result.ok) {
+      this.hasMap = true;
+      this.send({ type: 'status', status: 'ready' });
+    } else if (this.keepsLastMap(refresh, result.noData.reason)) this.keepLastMap();
     else this.sendNoData(result.noData);
+  }
+
+  /**
+   * A failed update leaves the last valid map on screen (the next change or "Refresh" tries
+   * again); only a folder that is gone replaces it with "No Data" (research R16).
+   */
+  private keepsLastMap(refresh: boolean, reason: NoData['reason']): boolean {
+    return refresh && this.hasMap && reason !== 'missing';
+  }
+
+  private keepLastMap(): void {
+    this.send({ type: 'status', status: 'ready' });
+    void vscode.window.showWarningMessage(
+      vscode.l10n.t('The map could not be updated: the last valid one is still shown.'),
+    );
   }
 }
 
@@ -354,6 +418,13 @@ export class MapPanels implements vscode.Disposable {
     const target = maps.find((map) => map.panel.active) ?? maps.find((map) => map.panel.visible);
     target?.command(name);
     return target !== undefined;
+  }
+
+  /** Reads again the map that has the focus, or else the one that is visible. */
+  refresh(): void {
+    const maps = [...this.panels.values()];
+    const target = maps.find((map) => map.panel.active) ?? maps.find((map) => map.panel.visible);
+    void target?.refresh();
   }
 
   /** The map that has the focus, or else the one that is visible, and its selected commit. */

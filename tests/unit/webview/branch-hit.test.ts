@@ -94,4 +94,33 @@ describe('branchAt', () => {
     expect(branchAt(develop, middle(0, 1, 0), 1, null)).toBe('develop');
     expect(branchAt(develop, middle(1, 2, 0), 1, null)).toBe('develop');
   });
+
+  it('follows the curve with which a line leaves its parent, not the straight segment', () => {
+    // feature/x leaves main at commit 2 (x = 2) and its first commit is at x = 3 on lane 1.
+    const curved = mapOf(
+      [
+        { hash: fullHash(1), x: 0, lane: 0, lineId: 0 },
+        { hash: fullHash(2), x: 5, lane: 1, lineId: 1 },
+      ],
+      [MAIN, FEATURE],
+      { lanes: LANES, edges: [{ from: 1, to: 0, kind: 'first', ghost: false }] },
+    );
+    const x1 = worldX(0);
+    const y1 = worldY(0);
+    const y2 = worldY(1);
+    const reach = Math.min(84.4 * 0.9, worldX(5) - x1);
+    // The point of the bezier curve at t = 0.25.
+    const t = 0.25;
+    const u = 1 - t;
+    const bx =
+      u ** 3 * x1 +
+      3 * u * u * t * (x1 + reach / 2) +
+      3 * u * t * t * (x1 + reach / 2) +
+      t ** 3 * (x1 + reach);
+    const by = u ** 3 * y1 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t ** 3 * y2;
+    expect(branchAt(curved, { x: bx, y: by }, 1, null)).toBe('feature/x');
+    // Over the straight segment between the commits, away from the curve, there is nothing.
+    const straight = { x: (x1 + worldX(5)) / 2, y: (y1 + y2) / 2 + 20 };
+    expect(branchAt(curved, straight, 1, null)).toBeNull();
+  });
 });

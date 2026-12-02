@@ -1,4 +1,8 @@
 {
+  "Hidden": "Oculta",
+  "Show branch": "Mostrar rama",
+  "Hide branch": "Ocultar rama",
+  "Open a map to see its branches.": "Abrí un mapa para ver sus ramas.",
   "Commit {0}: {1}": "Commit {0}: {1}",
   "Commit {0}: {1}, branch {2}": "Commit {0}: {1}, rama {2}",
   "There are no repositories in the list. Use \"Open Folder\" first.": "No hay repositorios en la lista. Usá \"Abrir carpeta\" primero.",

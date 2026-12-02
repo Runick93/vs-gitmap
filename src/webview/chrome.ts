@@ -27,8 +27,6 @@ export interface ChromeElements {
   announcer: HTMLElement;
   /** Where the floating control of the zoom is mounted. */
   floating: HTMLElement;
-  /** The legend of the branches, over the top left corner of the map. */
-  legend: HTMLElement;
   /** Where the states "Loading…" and "No Data" are shown over the map. */
   overlay: HTMLElement;
   strip: HTMLElement;
@@ -115,7 +113,6 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
   announcer.setAttribute('aria-atomic', 'true');
   const canvas = element('canvas', 'canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  const legend = element('div', 'legend');
   const floating = element('div', 'floating-slot');
   const overlay = element('div', 'overlay');
   const hint = element(
@@ -123,7 +120,7 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
     'hint',
     t('Wheel: zoom · Right click + drag: pan · Click: inspect commit'),
   );
-  area.append(canvas, legend, overlay, hint, floating, announcer);
+  area.append(canvas, overlay, hint, floating, announcer);
 
   const stripApi = buildStrip({
     t,
@@ -155,7 +152,6 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
     area,
     canvas,
     floating,
-    legend,
     overlay,
     strip,
     stripApi,

@@ -34,7 +34,8 @@ export async function restoreMap(
     source: 'added',
   };
   // One map per repository: a second tab of the same one is not restored.
-  if (!panels.restore(entry, panel, saved)) panel.dispose();
+  // Hidden branches last as long as the session: a map that comes back shows all of them (RF-40).
+  if (!panels.restore(entry, panel, { ...saved, hiddenBranches: [] })) panel.dispose();
 }
 
 export function registerMapSerializer(

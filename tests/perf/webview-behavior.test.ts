@@ -48,18 +48,26 @@ test('searching a hash prefix finds the commit and says so (AC-39)', async ({ pa
   await expect(page.locator('.bar-search-status')).not.toHaveText('');
 });
 
-test('turning a branch off in the legend fades it and turning it on restores it (AC-41)', async ({
+test('the webview lists its branches for the view and hides and shows one on request (AC-41)', async ({
   page,
 }) => {
   await open(page);
-  const toggles = page.locator('.legend-item [aria-pressed]');
-  expect(await toggles.count()).toBeGreaterThan(0);
-  const first = toggles.first();
-  await expect(first).toHaveAttribute('aria-pressed', 'true');
-  await first.dispatchEvent('click');
-  await expect(first).toHaveAttribute('aria-pressed', 'false');
-  await first.dispatchEvent('click');
-  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  const lastBranches = (): Promise<{ items: { name: string }[]; hidden: string[] }> =>
+    page.evaluate(
+      `window.__sent.filter((message) => message.type === 'branches').at(-1)`,
+    ) as Promise<{ items: { name: string }[]; hidden: string[] }>;
+  await expect.poll(async () => (await lastBranches())?.items.length ?? 0).toBeGreaterThan(0);
+  const name = (await lastBranches()).items[0]?.name ?? '';
+  expect(await page.locator('.legend').count()).toBe(0);
+
+  await page.evaluate(
+    `window.postMessage({ type: 'toggleBranch', name: ${JSON.stringify(name)} }, '*')`,
+  );
+  await expect.poll(async () => (await lastBranches()).hidden).toEqual([name]);
+  await page.evaluate(
+    `window.postMessage({ type: 'toggleBranch', name: ${JSON.stringify(name)} }, '*')`,
+  );
+  await expect.poll(async () => (await lastBranches()).hidden).toEqual([]);
 });
 
 test('the arrows move the selection and announce it to screen readers (AC-62)', async ({

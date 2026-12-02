@@ -140,7 +140,16 @@ export type ExtensionMessage =
   | { type: 'commitDetail'; hash: string; detail?: CommitDetail; error?: string }
   | { type: 'command'; name: CommandName }
   | { type: 'setReduceMotion'; value: boolean }
+  /** Hide or show a branch, from the "Branches" view (RF-40). */
+  | { type: 'toggleBranch'; name: string }
   | { type: 'ping'; id: string | number };
+
+/** A local branch as the "Branches" view shows it. */
+export interface BranchItem {
+  name: string;
+  /** `#rrggbb`: it ends up inside an icon, so nothing else is accepted. */
+  color: string;
+}
 
 export type SnapshotMessage = Extract<ExtensionMessage, { type: 'snapshot' }>;
 export type SnapshotEndMessage = Extract<ExtensionMessage, { type: 'snapshotEnd' }>;
@@ -155,6 +164,8 @@ export type WebviewMessage =
   | { type: 'openGitSettings' }
   | { type: 'setStripHeight'; height: number }
   | { type: 'viewState'; state: ViewState }
+  /** The local branches with their colour and which of them are hidden (RF-34, RF-40). */
+  | { type: 'branches'; items: BranchItem[]; hidden: string[]; merge: string }
   | { type: 'rendered'; ms: number; commits: number }
   | { type: 'log'; level: LogLevel; message: string };
 
@@ -184,6 +195,12 @@ function num(value: unknown, min: number, max: number): number | null {
 
 function text(value: unknown, max: number, min = 0): string | null {
   return typeof value === 'string' && value.length >= min && value.length <= max ? value : null;
+}
+
+const COLOR = /^#[0-9a-fA-F]{6}$/;
+
+function color(value: unknown): string | null {
+  return typeof value === 'string' && COLOR.test(value) ? value : null;
 }
 
 function bool(value: unknown): boolean | null {
@@ -381,6 +398,19 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | null {
     case 'viewState': {
       const state = validateViewState(o.state);
       return state === null ? null : { type: 'viewState', state };
+    }
+    case 'branches': {
+      const items = list(o.items, 10_000, (entry) => {
+        const item = rec(entry);
+        const name = item ? text(item.name, 1024, 1) : null;
+        const paint = item ? color(item.color) : null;
+        return name === null || paint === null ? null : { name, color: paint };
+      });
+      const hidden = list(o.hidden, 10_000, (entry) => text(entry, 1024, 1));
+      const merge = color(o.merge);
+      return items === null || hidden === null || merge === null
+        ? null
+        : { type: 'branches', items, hidden, merge };
     }
     case 'rendered': {
       const ms = num(o.ms, 0, 1e9);
@@ -631,6 +661,10 @@ export function parseExtensionMessage(raw: unknown): ExtensionMessage | null {
     case 'setReduceMotion': {
       const value = bool(o.value);
       return value === null ? null : { type: 'setReduceMotion', value };
+    }
+    case 'toggleBranch': {
+      const name = text(o.name, 1024, 1);
+      return name === null ? null : { type: 'toggleBranch', name };
     }
     case 'ping': {
       const id = typeof o.id === 'string' ? text(o.id, 100) : num(o.id, -1e15, 1e15);

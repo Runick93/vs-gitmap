@@ -193,6 +193,8 @@ export interface GitMapTestApi {
   getChanges(): Promise<ChangesSnapshot>;
   /** Runs what a click on a file of "Commit changes" runs. */
   openChangedFile(path: string): Promise<void>;
+  /** The branches the "Branches" view lists for the map in use. */
+  getBranches(): { name: string; hidden: boolean }[];
   /** Picks the parent number `index` of a merge, as the selector does. */
   pickParentIndex(index: number): Promise<void>;
 }

@@ -509,3 +509,15 @@ Task: "Implementar el analizador de referencias en src/git/parse/refs.ts"
 - [X] T179 Alinear el plan con el código: `src/map/session.ts` no existe y la restauración vive en `src/map/map-serializer.ts`; actualizar `plan.md` o mover el código per plan: estructura de `src/map` (partial)
 - [X] T180 [P] Agregar pruebas de integración que manejen el DOM del webview para búsqueda, ocultar ramas y teclado (hoy solo hay pruebas unitarias) en `tests/integration/` per US9 y US10 (partial)
 - [ ] T181 Definir `publisher` real y la licencia (`LICENSE` y campo `license`) en `package.json` para empaquetar sin `--skip-license`, per T171 (partial)
+
+## Phase 16: Vista "Ramas" (reemplaza la leyenda del mapa; RF-34, RF-40)
+
+Decisiones del usuario: se mantiene la semántica de RF-40 (el mapa no se recalcula); la leyenda sale del mapa; las ramas ocultas solo duran la sesión (no se restauran al reiniciar).
+
+- [X] T182 [P] Pruebas unitarias del protocolo: mensajes `branches` (webview a extensión, colores validados como `#rrggbb`) y `toggleBranch` (extensión a webview), en `tests/unit/protocol.test.ts` per RF-40
+- [X] T183 [P] Pruebas unitarias del modelo de la vista "Ramas" (orden, ojo abierto o cerrado, entrada "merge", icono con el color) en `tests/unit/views/branches-view.test.ts` per RF-34, RF-40
+- [X] T184 [P] Prueba unitaria de que el webview no dibuja leyenda y que `toggleBranch` oculta y muestra la rama y avisa con `branches`, en `tests/unit/webview/` per RF-34
+- [X] T185 [P] Prueba de integración de la vista: ocultar y mostrar desde la vista, y que las ramas ocultas no se restauran al reiniciar, en `tests/integration/branches-view.test.ts` per RF-40, RF-11
+- [X] T186 Implementar los mensajes `branches` y `toggleBranch` en `src/shared/protocol.ts` y el webview (`src/webview/main.ts`, `src/webview/legend.ts`, `src/webview/chrome.ts`), quitando la leyenda del mapa per RF-34
+- [X] T187 Implementar la vista "Ramas" en `src/views/branches-view.ts`, registrarla en `src/extension.ts` y en `package.json` (vista, comandos, menús, textos es y en) per RF-34, RF-40
+- [X] T188 Conectar `MapPanel` y `MapPanels` con la vista (rama activa, `toggleBranch`) y vaciar las ramas ocultas al restaurar la sesión en `src/map/map-panel.ts` y `src/map/map-serializer.ts` per RF-11, RF-40

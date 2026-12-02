@@ -1,9 +1,9 @@
 // The legend and the notes of the map (FR-034, FR-035, FR-017, AC-49).
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { snapshotToMessages } from '../../../src/graph/blocks';
 import { layout } from '../../../src/graph/layout';
 import type { HeadInfo, RawCommit, Ref } from '../../../src/shared/types';
-import { commitNote, legendEntries, pillWidth, renderLegend } from '../../../src/webview/legend';
+import { commitNote, legendEntries, pillWidth } from '../../../src/webview/legend';
 import { SnapshotAssembler, type MapData } from '../../../src/webview/state';
 import { paletteFor } from '../../../src/webview/theme';
 import { branch, c, h, onBranch } from '../graph/helpers';
@@ -112,81 +112,6 @@ describe('legendEntries', () => {
   });
 });
 
-describe('renderLegend', () => {
-  let root: HTMLElement;
-  beforeEach(() => {
-    document.body.innerHTML = '<div id="legend"></div>';
-    root = document.getElementById('legend') as HTMLElement;
-  });
-
-  it('shows a coloured dot and the name of each branch, and the reference "merge"', () => {
-    renderLegend(
-      root,
-      [
-        { name: 'main', color: '#60a5fa' },
-        { name: 'develop', color: '#7fb469' },
-      ],
-      { label: 'merge', color: '#24d2a0' },
-    );
-    const items = [...root.querySelectorAll('li')];
-    expect(items.map((li) => li.textContent?.trim())).toEqual(['main', 'develop', 'merge']);
-    expect((items[0]?.querySelector('.legend-dot') as HTMLElement).style.backgroundColor).not.toBe(
-      '',
-    );
-    expect(items[2]?.classList.contains('legend-merge')).toBe(true);
-  });
-
-  it('never shortens a long name (FR-017)', () => {
-    const long = 'feature/' + 'a-very-long-branch-name-'.repeat(12);
-    renderLegend(root, [{ name: long, color: '#fff' }], { label: 'merge', color: '#0f0' });
-    expect(root.querySelector('li')?.textContent?.trim()).toBe(long);
-    expect(root.querySelector('li')?.textContent).not.toContain('…');
-  });
-
-  it('replaces the previous legend and never interprets a name as HTML', () => {
-    renderLegend(root, [{ name: 'one', color: '#fff' }], { label: 'merge', color: '#0f0' });
-    renderLegend(root, [{ name: '<img src=x onerror=1>', color: '#fff' }], {
-      label: 'merge',
-      color: '#0f0',
-    });
-    expect(root.querySelectorAll('ul')).toHaveLength(1);
-    expect(root.querySelector('img')).toBeNull();
-    expect(root.querySelector('li')?.textContent?.trim()).toBe('<img src=x onerror=1>');
-  });
-});
-
-describe('renderLegend with toggles (FR-040)', () => {
-  const entries = [
-    { name: 'main', color: '#00f' },
-    { name: 'feature/x', color: '#fa0' },
-  ];
-  const merge = { label: 'merge', color: '#888' };
-
-  it('makes every branch a button that is pressed while the branch is shown', () => {
-    const root = document.createElement('div');
-    renderLegend(root, entries, merge, { hidden: new Set(['feature/x']), onToggle: () => {} });
-    const buttons = [...root.querySelectorAll('button')];
-    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
-    expect(buttons[1]?.classList.contains('legend-off')).toBe(true);
-    expect(buttons[1]?.textContent).toBe('feature/x');
-  });
-
-  it('reports the branch that was clicked, by its full name', () => {
-    const root = document.createElement('div');
-    const clicked: string[] = [];
-    renderLegend(root, entries, merge, { hidden: new Set(), onToggle: (n) => clicked.push(n) });
-    (root.querySelector('button[data-branch="feature/x"]') as HTMLButtonElement).click();
-    expect(clicked).toEqual(['feature/x']);
-  });
-
-  it('leaves the reference of the merge edges as plain text', () => {
-    const root = document.createElement('div');
-    renderLegend(root, entries, merge, { hidden: new Set(), onToggle: () => {} });
-    expect(root.querySelectorAll('button')).toHaveLength(2);
-    expect(root.querySelector('.legend-merge')?.textContent).toBe('merge');
-  });
-});
-
 describe('pillWidth (labels of the map)', () => {
   const measure = (text: string): number => text.length * 6.5;
 
@@ -198,5 +123,20 @@ describe('pillWidth (labels of the map)', () => {
 
   it('grows with the text', () => {
     expect(pillWidth(measure, 'ab')).toBeLessThan(pillWidth(measure, 'abcd'));
+  });
+});
+
+describe('the map has no legend (RF-34)', () => {
+  it('draws no legend in the chrome of the map', async () => {
+    const { buildChrome } = await import('../../../src/webview/chrome');
+    document.body.innerHTML = '<div id="app"></div>';
+    const root = document.getElementById('app') as HTMLElement;
+    const parts = buildChrome(root, {
+      t: (key: string) => key,
+      onRefresh: () => undefined,
+      onFit: () => undefined,
+    });
+    expect(root.querySelector('.legend')).toBeNull();
+    expect(parts).not.toHaveProperty('legend');
   });
 });

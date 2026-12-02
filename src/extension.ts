@@ -11,6 +11,7 @@ import { createLogger, type Logger } from './shared/log';
 import type { GitMapTestApi, TestMessageEvent } from './shared/types';
 import { registerBlobProvider } from './diff/blob-provider';
 import { registerDecorations } from './views/decorations';
+import { registerBranchesView } from './views/branches-view';
 import { registerChangesView } from './views/changes-view';
 import { registerRepositoriesView } from './views/repositories-view';
 
@@ -43,13 +44,18 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
     vscode.Uri.joinPath(context.extensionUri, 'dist', 'worker.js').fsPath,
   );
   const changes = registerChangesView(logger);
+  // The view asks the maps to hide a branch, and the maps are created after it.
+  let hideBranch: (key: string, name: string) => void = () => undefined;
+  const branches = registerBranchesView((key, name) => hideBranch(key, name));
   const panels = new MapPanels({
     context,
     logger,
     graph,
     changes: changes.controller,
+    branches: branches.controller,
     emit: (event) => testEvents.fire(event),
   });
+  hideBranch = (key, name) => panels.toggleBranch(key, name);
   const services: Services = { context, logger, store, panels, testEvents };
 
   const repositoriesView = registerRepositoriesView(catalog);
@@ -57,6 +63,7 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
     panels,
     catalog,
     changes,
+    branches,
     registerDecorations(),
     registerBlobProvider((path) => catalog.knows(path), logger),
     registerMapSerializer(panels, catalog, logger),
@@ -94,6 +101,7 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
         await context.globalState.update(STRIP_HEIGHT_KEY, undefined);
       },
       postFromWebview: (repoKey, message) => panels.deliver(repoKey, message),
+      getBranches: () => branches.items(),
       getChanges: () => changes.snapshot(),
       openChangedFile: (path) => changes.openFile(path),
       pickParentIndex: (index) => changes.pickParent(index),

@@ -493,3 +493,42 @@ describe('extension -> webview validators', () => {
     }
   });
 });
+
+describe('branches of the "Branches" view (RF-34, RF-40)', () => {
+  const good = {
+    type: 'branches',
+    items: [
+      { name: 'main', color: '#60a5fa' },
+      { name: 'feat/x', color: '#F472B6' },
+    ],
+    hidden: ['feat/x'],
+    merge: '#24d2a0',
+  };
+
+  it('accepts the list of branches, their colours and the hidden ones from the webview', () => {
+    expect(parseWebviewMessage(good)).toEqual(good);
+  });
+
+  it('refuses a colour that is not #rrggbb, so that it can never reach an icon as markup', () => {
+    for (const color of ['red', '#fff', 'url(x)', '#12345g', '#60a5fa"/><script>']) {
+      const bad = { ...good, items: [{ name: 'main', color }] };
+      expect(parseWebviewMessage(bad), color).toBeNull();
+    }
+    expect(parseWebviewMessage({ ...good, merge: 'blue' })).toBeNull();
+  });
+
+  it('refuses malformed lists', () => {
+    expect(parseWebviewMessage({ ...good, items: 'main' })).toBeNull();
+    expect(parseWebviewMessage({ ...good, hidden: [1] })).toBeNull();
+    expect(parseWebviewMessage({ ...good, items: [{ color: '#60a5fa' }] })).toBeNull();
+  });
+
+  it('sends the webview the order to hide or show a branch', () => {
+    expect(parseExtensionMessage({ type: 'toggleBranch', name: 'main' })).toEqual({
+      type: 'toggleBranch',
+      name: 'main',
+    });
+    expect(parseExtensionMessage({ type: 'toggleBranch' })).toBeNull();
+    expect(parseExtensionMessage({ type: 'toggleBranch', name: 3 })).toBeNull();
+  });
+});

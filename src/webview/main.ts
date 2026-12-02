@@ -1,6 +1,13 @@
 // Webview entry point. Runs in the browser of the webview: no `vscode` module, no Node.
-// For now: the `ready` -> `init` handshake and the loading state; the map comes with US2.
-import { PROTOCOL_VERSION, parseExtensionMessage, type ExtensionMessage } from '../shared/protocol';
+// For now: the `ready` -> `init` handshake and the states of the map; drawing comes with US2.
+import {
+  PROTOCOL_VERSION,
+  parseExtensionMessage,
+  type ExtensionMessage,
+  type StatusName,
+} from '../shared/protocol';
+import type { NoDataReason } from '../shared/types';
+import { renderStatusView, type StatusViewModel } from './status-view';
 
 interface VsCodeApi {
   postMessage(message: unknown): void;
@@ -12,25 +19,38 @@ declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
 const app = document.getElementById('app');
+
 let strings: Record<string, string> = {};
+let model: StatusViewModel = { status: 'loading', repoName: '', repoPath: '' };
 
 function t(key: string): string {
   return strings[key] ?? key;
 }
 
-function show(text: string): void {
-  if (app) app.textContent = text;
+function show(next: Partial<StatusViewModel> & { status: StatusName }): void {
+  model = { ...model, reason: undefined, detail: undefined, ...next };
+  if (app) {
+    renderStatusView(app, model, {
+      t,
+      openGitSettings: () => vscode.postMessage({ type: 'openGitSettings' }),
+    });
+  }
 }
 
 function handle(message: ExtensionMessage): void {
   switch (message.type) {
     case 'init':
       strings = message.l10n;
+      model = { ...model, repoName: message.repo.name, repoPath: message.repo.path };
       // An unknown protocol version is shown as "No Data" instead of failing.
-      show(message.protocolVersion === PROTOCOL_VERSION ? t('Loading…') : t('No Data'));
+      show(
+        message.protocolVersion === PROTOCOL_VERSION
+          ? { status: 'loading' }
+          : { status: 'nodata', reason: 'corrupt' as NoDataReason },
+      );
       break;
     case 'status':
-      show(message.status === 'nodata' ? t('No Data') : t('Loading…'));
+      show({ status: message.status, reason: message.reason, detail: message.detail });
       break;
     default:
       break;

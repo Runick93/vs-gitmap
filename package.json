@@ -13,7 +13,66 @@
   ],
   "main": "./dist/extension.js",
   "l10n": "./l10n",
-  "activationEvents": [],
+  "categories": [
+    "SCM Providers",
+    "Visualization"
+  ],
+  "activationEvents": [
+    "onView:gitmap.repositories",
+    "onWebviewPanel:gitmap.map"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gitmap",
+          "title": "%viewContainer.title%",
+          "icon": "resources/gitmap.svg"
+        }
+      ]
+    },
+    "views": {
+      "gitmap": [
+        {
+          "id": "gitmap.repositories",
+          "name": "%view.repositories.name%"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "gitmap.repositories",
+        "contents": "%view.repositories.welcome%"
+      }
+    ],
+    "commands": [
+      {
+        "command": "gitmap.openFolder",
+        "category": "%command.category%",
+        "title": "%command.openFolder.title%"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "gitmap.openFolder",
+          "when": "view == gitmap.repositories",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "GitMap",
+      "properties": {
+        "gitmap.gitPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "%config.gitPath.description%"
+        }
+      }
+    }
+  },
   "scripts": {
     "build": "node esbuild.config.mjs",
     "watch": "node esbuild.config.mjs --watch",

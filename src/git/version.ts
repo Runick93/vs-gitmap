@@ -1,5 +1,5 @@
 // `git --version` parsing and the minimums of FR-006 (git 2.30; reftable from 2.45).
-import { runGit, type RunGitOptions } from './runner';
+import { runGit, type GitResult, type RunGitOptions } from './runner';
 
 export interface GitVersion {
   major: number;
@@ -46,7 +46,10 @@ export function supportsReftable(version: GitVersion): boolean {
 }
 
 /** Runs `git --version`; returns null when the output cannot be parsed. */
-export async function readGitVersion(options: RunGitOptions): Promise<GitVersion | null> {
-  const result = await runGit(['--version'], options);
+export async function readGitVersion(
+  options: RunGitOptions,
+  run: (args: readonly string[], options: RunGitOptions) => Promise<GitResult> = runGit,
+): Promise<GitVersion | null> {
+  const result = await run(['--version'], options);
   return parseGitVersion(result.stdout.toString('utf8'));
 }

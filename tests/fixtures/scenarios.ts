@@ -32,8 +32,12 @@ function commit(
 const MAIN = 'refs/heads/main';
 
 export function linearSpec(count = 5): RepoSpec {
+  // The first commit also creates a subfolder (to test that subfolders are rejected as repositories).
   const commits = Array.from({ length: count }, (_, i) =>
-    commit(`c${i + 1}`, MAIN, i + 1, { [`file${i + 1}.txt`]: `content ${i + 1}\n` }),
+    commit(`c${i + 1}`, MAIN, i + 1, {
+      [`file${i + 1}.txt`]: `content ${i + 1}\n`,
+      ...(i === 0 ? { 'docs/readme.txt': 'docs\n' } : {}),
+    }),
   );
   return { commits };
 }

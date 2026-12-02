@@ -1,4 +1,10 @@
 {
   "displayName": "GitMap",
-  "description": "Mapa de solo lectura de las ramas Git locales de un repositorio."
+  "description": "Mapa de solo lectura de las ramas Git locales de un repositorio.",
+  "viewContainer.title": "GitMap",
+  "view.repositories.name": "Repositorios",
+  "view.repositories.welcome": "Tu historial, en perspectiva.\nAbrí un repositorio Git local para empezar.\n[Abrir carpeta](command:gitmap.openFolder)",
+  "command.category": "GitMap",
+  "command.openFolder.title": "Abrir carpeta…",
+  "config.gitPath.description": "Ruta del ejecutable de `git`. Si está vacía, GitMap usa el de la extensión Git integrada (`git.path`) y después el `git` que haya en el `PATH`."
 }

@@ -67,6 +67,20 @@ describe('webview CSP', () => {
     expect(policy.get('img-src')).toEqual([CSP_SOURCE, 'data:']);
   });
 
+  it('accepts the real cspSource of VS Code, a list of sources', () => {
+    const html = buildWebviewHtml(options({ cspSource: "'self' https://*.vscode-cdn.net" }));
+    const policy = policyOf(html);
+    expect(policy.get('style-src')).toEqual(["'self'", 'https://*.vscode-cdn.net']);
+    expect(policy.get('img-src')).toEqual(["'self'", 'https://*.vscode-cdn.net', 'data:']);
+    expect(policy.get('script-src')).toHaveLength(1);
+  });
+
+  it('rejects a cspSource that could add directives', () => {
+    for (const cspSource of ['', '   ', "'self'; script-src *", '"x', '<x>', 'a\nb']) {
+      expect(() => buildWebviewHtml(options({ cspSource }))).toThrow();
+    }
+  });
+
   it('forbids base uris and form submissions', () => {
     const policy = policyOf(buildWebviewHtml(options()));
     expect(policy.get('base-uri')).toEqual(["'none'"]);

@@ -3,5 +3,18 @@
   "Up to date": "Actualizado",
   "Updating…": "Actualizando…",
   "No Data": "Sin datos",
-  "Read-only": "Solo lectura"
+  "Read-only": "Solo lectura",
+  "Open Git settings": "Abrir ajustes de Git",
+  "This repository has no commits yet.": "Este repositorio todavía no tiene commits.",
+  "The repository is damaged or cannot be read.": "El repositorio está dañado o no se puede leer.",
+  "The folder no longer exists.": "La carpeta ya no existe.",
+  "Git was not found. Set the path of the git executable.": "No se encontró Git. Indicá la ruta del ejecutable de git.",
+  "Git {0} or later is required, but version {1} is installed.": "Se requiere Git {0} o posterior, pero está instalada la versión {1}.",
+  "This repository uses the reftable reference format, which needs Git 2.45 or later.": "Este repositorio usa el formato de referencias reftable, que requiere Git 2.45 o posterior.",
+  "Git considers this folder unsafe (dubious ownership). Mark it as safe in your Git configuration.": "Git considera insegura esta carpeta (propiedad dudosa). Marcala como segura en tu configuración de Git.",
+  "Open Folder": "Abrir carpeta",
+  "Repositories: {0}": "Repositorios: {0}",
+  "The folder \"{0}\" is not the root of a Git repository. Only folders that directly contain .git can be opened.": "La carpeta \"{0}\" no es la raíz de un repositorio Git. Solo se pueden abrir carpetas que contengan .git directamente.",
+  "The folder \"{0}\" does not exist.": "La carpeta \"{0}\" no existe.",
+  "\"{0}\" is not a folder.": "\"{0}\" no es una carpeta."
 }

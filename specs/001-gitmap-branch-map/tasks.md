@@ -88,27 +88,27 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 1 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T031 [P] [US1] Prueba unitaria de la clave de identidad de rutas (mayúsculas, barras finales, enlaces simbólicos) en `tests/unit/repos/path-key.test.ts` (AC-06)
-- [ ] T032 [P] [US1] Prueba unitaria de la validación de carpeta (`.git` directorio o archivo, subcarpeta rechazada) en `tests/unit/repos/validate.test.ts` (AC-04, AC-05)
-- [ ] T033 [P] [US1] Prueba unitaria de la traducción de resultados de `git` a razones de "Sin datos" (vacío, dañado, carpeta ausente, `git` ausente, `git` viejo, `reftable` no soportado, directorio no seguro) en `tests/unit/map/nodata.test.ts` (AC-07, AC-08, AC-09, AC-71)
-- [ ] T034 [P] [US1] Prueba unitaria del manifiesto: estado vacío con "Tu historial, en perspectiva." y "Abrí un repositorio Git local para empezar." y el botón "Abrir carpeta", y que no declara autenticación ni pantallas de registro, en `tests/unit/manifest.test.ts` (AC-01, AC-02)
-- [ ] T035 [P] [US1] Prueba de integración de apertura: carpeta válida abre un mapa y entra en la lista, carpeta sin `.git` y subcarpeta se rechazan, *worktree* se acepta y la misma carpeta con otras mayúsculas enfoca el mapa existente, en `tests/integration/open-repo.test.ts` (AC-03, AC-04, AC-05, AC-06)
-- [ ] T036 [P] [US1] Prueba de integración de "Sin datos" con repositorio vacío, dañado, `gitmap.gitPath` inexistente y `gitmap.gitPath` apuntando a una versión menor a 2.30, en `tests/integration/nodata.test.ts` (AC-07, AC-08, AC-09, AC-71)
+- [X] T031 [P] [US1] Prueba unitaria de la clave de identidad de rutas (mayúsculas, barras finales, enlaces simbólicos) en `tests/unit/repos/path-key.test.ts` (AC-06)
+- [X] T032 [P] [US1] Prueba unitaria de la validación de carpeta (`.git` directorio o archivo, subcarpeta rechazada) en `tests/unit/repos/validate.test.ts` (AC-04, AC-05)
+- [X] T033 [P] [US1] Prueba unitaria de la traducción de resultados de `git` a razones de "Sin datos" (vacío, dañado, carpeta ausente, `git` ausente, `git` viejo, `reftable` no soportado, directorio no seguro) en `tests/unit/map/nodata.test.ts` (AC-07, AC-08, AC-09, AC-71)
+- [X] T034 [P] [US1] Prueba unitaria del manifiesto: estado vacío con "Tu historial, en perspectiva." y "Abrí un repositorio Git local para empezar." y el botón "Abrir carpeta", y que no declara autenticación ni pantallas de registro, en `tests/unit/manifest.test.ts` (AC-01, AC-02)
+- [X] T035 [P] [US1] Prueba de integración de apertura: carpeta válida abre un mapa y entra en la lista, carpeta sin `.git` y subcarpeta se rechazan, *worktree* se acepta y la misma carpeta con otras mayúsculas enfoca el mapa existente, en `tests/integration/open-repo.test.ts` (AC-03, AC-04, AC-05, AC-06)
+- [X] T036 [P] [US1] Prueba de integración de "Sin datos" con repositorio vacío, dañado, `gitmap.gitPath` inexistente y `gitmap.gitPath` apuntando a una versión menor a 2.30, en `tests/integration/nodata.test.ts` (AC-07, AC-08, AC-09, AC-71)
 
 ### Implementation for User Story 1
 
-- [ ] T037 [P] [US1] Implementar la clave de identidad de rutas en `src/repos/path-key.ts` (`realpath.native`, sin barras finales, minúsculas en Windows y macOS) (data-model.md `Repo.key`)
-- [ ] T038 [P] [US1] Implementar la validación de carpeta en `src/repos/validate.ts` (data-model.md `Repo.gitDirKind`)
-- [ ] T039 [US1] Implementar el almacén de repositorios agregados en `src/repos/repo-store.ts` sobre `globalState` (data-model.md `Persisted.gitmap.addedRepos`, `Repo.source`) (depende de T037)
-- [ ] T040 [US1] Implementar la detección de formato de referencias y del estado del repositorio en `src/git/refs.ts` (data-model.md `Repo.refFormat`), usando `git rev-parse --show-toplevel --git-dir --git-common-dir` y `--show-ref-format` (depende de T020)
-- [ ] T041 [US1] Implementar el servicio de carga con los estados del mapa y las razones de "Sin datos" en `src/map/commit-service.ts` (data-model.md `MapViewState.status`) (depende de T022, T040)
-- [ ] T042 [US1] Implementar el panel del mapa en `src/map/map-panel.ts`: un panel por clave de repositorio, título "GitMap · <nombre>", ruta en la descripción emergente y enfoque del panel existente (depende de T029, T041)
-- [ ] T043 [US1] Agregar las contribuciones de la vista y el contenedor "GitMap" (`gitmap`, `gitmap.repositories`, `viewsWelcome`) y el comando `gitmap.openFolder` en `package.json` y `package.nls.json` según [contracts/vscode-contributions.md](contracts/vscode-contributions.md)
-- [ ] T044 [US1] Implementar la vista "Repositorios" con la insignia de cantidad en `src/views/repositories-view.ts` (depende de T039)
-- [ ] T045 [US1] Implementar el comando "Abrir carpeta" en `src/commands/index.ts`: selector de carpetas, validación con mensaje claro, alta en la lista, apertura del mapa y enfoque del duplicado (depende de T038, T039, T042, T044)
-- [ ] T046 [US1] Agregar a `src/shared/protocol.ts` y a [contracts/webview-protocol.md](contracts/webview-protocol.md) el mensaje `openGitSettings` (webview a extensión) que abre el ajuste `gitmap.gitPath`, y manejarlo en `src/map/map-panel.ts`
-- [ ] T047 [US1] Mostrar en el webview los estados "Cargando…" y "Sin datos" con el motivo y la acción de abrir el ajuste de `git` en `src/webview/main.ts` y `src/webview/styles.css`, con las variables del tema
-- [ ] T048 [P] [US1] Agregar los textos de esta historia en español e inglés (incluido "Sin datos" y "No Data") en `package.nls.json`, `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [X] T037 [P] [US1] Implementar la clave de identidad de rutas en `src/repos/path-key.ts` (`realpath.native`, sin barras finales, minúsculas en Windows y macOS) (data-model.md `Repo.key`)
+- [X] T038 [P] [US1] Implementar la validación de carpeta en `src/repos/validate.ts` (data-model.md `Repo.gitDirKind`)
+- [X] T039 [US1] Implementar el almacén de repositorios agregados en `src/repos/repo-store.ts` sobre `globalState` (data-model.md `Persisted.gitmap.addedRepos`, `Repo.source`) (depende de T037)
+- [X] T040 [US1] Implementar la detección de formato de referencias y del estado del repositorio en `src/git/refs.ts` (data-model.md `Repo.refFormat`), usando `git rev-parse --show-toplevel --git-dir --git-common-dir` y `--show-ref-format` (depende de T020)
+- [X] T041 [US1] Implementar el servicio de carga con los estados del mapa y las razones de "Sin datos" en `src/map/commit-service.ts` (data-model.md `MapViewState.status`) (depende de T022, T040)
+- [X] T042 [US1] Implementar el panel del mapa en `src/map/map-panel.ts`: un panel por clave de repositorio, título "GitMap · <nombre>", ruta en la descripción emergente y enfoque del panel existente (depende de T029, T041)
+- [X] T043 [US1] Agregar las contribuciones de la vista y el contenedor "GitMap" (`gitmap`, `gitmap.repositories`, `viewsWelcome`) y el comando `gitmap.openFolder` en `package.json` y `package.nls.json` según [contracts/vscode-contributions.md](contracts/vscode-contributions.md)
+- [X] T044 [US1] Implementar la vista "Repositorios" con la insignia de cantidad en `src/views/repositories-view.ts` (depende de T039)
+- [X] T045 [US1] Implementar el comando "Abrir carpeta" en `src/commands/index.ts`: selector de carpetas, validación con mensaje claro, alta en la lista, apertura del mapa y enfoque del duplicado (depende de T038, T039, T042, T044)
+- [X] T046 [US1] Agregar a `src/shared/protocol.ts` y a [contracts/webview-protocol.md](contracts/webview-protocol.md) el mensaje `openGitSettings` (webview a extensión) que abre el ajuste `gitmap.gitPath`, y manejarlo en `src/map/map-panel.ts`
+- [X] T047 [US1] Mostrar en el webview los estados "Cargando…" y "Sin datos" con el motivo y la acción de abrir el ajuste de `git` en `src/webview/main.ts` y `src/webview/styles.css`, con las variables del tema
+- [X] T048 [P] [US1] Agregar los textos de esta historia en español e inglés (incluido "Sin datos" y "No Data") en `package.nls.json`, `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: US1 funciona por sí sola: se abre la pestaña con sus estados; el dibujo del mapa llega en US2.
 

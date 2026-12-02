@@ -1,0 +1,178 @@
+// One editor tab per repository, titled "GitMap · <name>" (FR-008). Talks to its webview with
+// the protocol of contracts/webview-protocol.md.
+import * as vscode from 'vscode';
+import { webviewStrings } from '../l10n/strings';
+import {
+  PROTOCOL_VERSION,
+  parseWebviewMessage,
+  type ExtensionMessage,
+  type ThemeKind,
+  type WebviewMessage,
+} from '../shared/protocol';
+import type { Logger } from '../shared/log';
+import type { RepoEntry, TestMessageEvent } from '../shared/types';
+import { checkRepository } from './commit-service';
+import { resolveGitPath } from './git-path';
+import { buildWebviewHtml, createNonce } from './html';
+
+export const MAP_VIEW_TYPE = 'gitmap.map';
+export const STRIP_HEIGHT_KEY = 'gitmap.stripHeight';
+export const DEFAULT_STRIP_HEIGHT = 240;
+
+export interface MapPanelDeps {
+  context: vscode.ExtensionContext;
+  logger: Logger;
+  /** Reports every message of both directions (only listened to by the test harness). */
+  emit(event: TestMessageEvent): void;
+}
+
+function themeKind(): ThemeKind {
+  switch (vscode.window.activeColorTheme.kind) {
+    case vscode.ColorThemeKind.Light:
+      return 'light';
+    case vscode.ColorThemeKind.HighContrast:
+      return 'hc';
+    case vscode.ColorThemeKind.HighContrastLight:
+      return 'hc-light';
+    default:
+      return 'dark';
+  }
+}
+
+class MapPanel {
+  readonly panel: vscode.WebviewPanel;
+  private readonly subscriptions: vscode.Disposable[] = [];
+  private disposed = false;
+  /** Identifies the current load, so a slow answer of an old one is dropped. */
+  private generation = 0;
+
+  constructor(
+    readonly entry: RepoEntry,
+    private readonly deps: MapPanelDeps,
+    onDispose: () => void,
+  ) {
+    const webviewRoot = vscode.Uri.joinPath(deps.context.extensionUri, 'dist', 'webview');
+    this.panel = vscode.window.createWebviewPanel(
+      MAP_VIEW_TYPE,
+      `GitMap · ${entry.name}`,
+      vscode.ViewColumn.Active,
+      { enableScripts: true, localResourceRoots: [webviewRoot] },
+    );
+    const { webview } = this.panel;
+    webview.html = buildWebviewHtml({
+      cspSource: webview.cspSource,
+      nonce: createNonce(),
+      scriptUri: webview.asWebviewUri(vscode.Uri.joinPath(webviewRoot, 'main.js')).toString(),
+      styleUri: webview.asWebviewUri(vscode.Uri.joinPath(webviewRoot, 'styles.css')).toString(),
+      title: this.panel.title,
+      lang: vscode.env.language,
+    });
+
+    this.subscriptions.push(
+      webview.onDidReceiveMessage((raw: unknown) => void this.onMessage(raw)),
+      this.panel.onDidDispose(() => {
+        this.disposed = true;
+        this.generation++;
+        for (const subscription of this.subscriptions) subscription.dispose();
+        onDispose();
+      }),
+    );
+  }
+
+  private send(message: ExtensionMessage): void {
+    if (this.disposed) return;
+    this.deps.emit({ repoKey: this.entry.key, direction: 'toWebview', message });
+    void this.panel.webview.postMessage(message);
+  }
+
+  private async onMessage(raw: unknown): Promise<void> {
+    const message: WebviewMessage | null = parseWebviewMessage(raw);
+    if (!message) {
+      this.deps.logger.warn('Ignored an invalid message from the map');
+      return;
+    }
+    this.deps.emit({ repoKey: this.entry.key, direction: 'fromWebview', message });
+
+    switch (message.type) {
+      case 'ready':
+        await this.start();
+        break;
+      case 'openGitSettings':
+        await vscode.commands.executeCommand('workbench.action.openSettings', 'gitmap.gitPath');
+        break;
+      case 'log':
+        this.deps.logger[message.level](`map: ${message.message}`);
+        break;
+      default:
+        // The other messages belong to later stories (selection, detail, strip height...).
+        break;
+    }
+  }
+
+  /** Answers `ready` with `init`, then shows "Loading…" and the state of the repository. */
+  private async start(): Promise<void> {
+    const generation = ++this.generation;
+    this.send({
+      type: 'init',
+      protocolVersion: PROTOCOL_VERSION,
+      repo: { name: this.entry.name, path: this.entry.path },
+      theme: themeKind(),
+      reduceMotion:
+        vscode.workspace.getConfiguration('workbench').get<string>('reduceMotion') === 'on',
+      stripHeight: this.deps.context.globalState.get<number>(
+        STRIP_HEIGHT_KEY,
+        DEFAULT_STRIP_HEIGHT,
+      ),
+      l10n: webviewStrings(),
+      state: null,
+    });
+    this.send({ type: 'status', status: 'loading' });
+
+    const result = await checkRepository({ cwd: this.entry.path, gitPath: resolveGitPath() });
+    if (generation !== this.generation) return;
+    if (result.status === 'ready') {
+      this.send({ type: 'status', status: 'ready' });
+    } else {
+      this.send({
+        type: 'status',
+        status: 'nodata',
+        reason: result.reason,
+        ...(result.detail ? { detail: result.detail } : {}),
+      });
+    }
+  }
+}
+
+/** The open maps, at most one per repository (FR-008). */
+export class MapPanels implements vscode.Disposable {
+  private readonly panels = new Map<string, MapPanel>();
+
+  constructor(private readonly deps: MapPanelDeps) {}
+
+  /** Opens the map of `entry`, or focuses the one that is already open. */
+  show(entry: RepoEntry): 'opened' | 'focused' {
+    const existing = this.panels.get(entry.key);
+    if (existing) {
+      existing.panel.reveal(undefined, false);
+      return 'focused';
+    }
+    this.panels.set(entry.key, new MapPanel(entry, this.deps, () => this.panels.delete(entry.key)));
+    return 'opened';
+  }
+
+  has(key: string): boolean {
+    return this.panels.has(key);
+  }
+
+  close(key: string): void {
+    this.panels.get(key)?.panel.dispose();
+  }
+
+  closeAll(): void {
+    for (const panel of [...this.panels.values()]) panel.panel.dispose();
+  }
+
+  dispose(): void {
+    this.closeAll();
+  }
+}

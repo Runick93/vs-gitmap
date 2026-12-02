@@ -1,6 +1,7 @@
 **
 !dist/**
 !l10n/**
+!resources/**
 !package.json
 !package.nls.json
 !package.nls.*.json

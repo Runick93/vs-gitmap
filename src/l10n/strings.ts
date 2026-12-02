@@ -1,6 +1,7 @@
 // Texts for the webview: the extension resolves them with `vscode.l10n.t()` and sends them in
 // the `init` message, so there is a single source (research R12). Each call must use a string
-// literal so that `l10n-dev export` can extract it.
+// literal so that `l10n-dev export` can extract it; the reasons must match
+// `REASON_TEXT_KEYS` (checked by tests/unit/l10n.test.ts).
 import * as vscode from 'vscode';
 
 /** English text (the key) mapped to its translation in the language of VS Code. */
@@ -11,12 +12,45 @@ export function webviewStrings(): Record<string, string> {
     ['Updating…', vscode.l10n.t('Updating…')],
     ['No Data', vscode.l10n.t('No Data')],
     ['Read-only', vscode.l10n.t('Read-only')],
+    ['Open Git settings', vscode.l10n.t('Open Git settings')],
+    [
+      'This repository has no commits yet.',
+      vscode.l10n.t('This repository has no commits yet.'),
+    ],
+    [
+      'The repository is damaged or cannot be read.',
+      vscode.l10n.t('The repository is damaged or cannot be read.'),
+    ],
+    ['The folder no longer exists.', vscode.l10n.t('The folder no longer exists.')],
+    [
+      'Git was not found. Set the path of the git executable.',
+      vscode.l10n.t('Git was not found. Set the path of the git executable.'),
+    ],
+    [
+      'Git {0} or later is required, but version {1} is installed.',
+      vscode.l10n.t('Git {0} or later is required, but version {1} is installed.'),
+    ],
+    [
+      'This repository uses the reftable reference format, which needs Git 2.45 or later.',
+      vscode.l10n.t(
+        'This repository uses the reftable reference format, which needs Git 2.45 or later.',
+      ),
+    ],
+    [
+      'Git considers this folder unsafe (dubious ownership). Mark it as safe in your Git configuration.',
+      vscode.l10n.t(
+        'Git considers this folder unsafe (dubious ownership). Mark it as safe in your Git configuration.',
+      ),
+    ],
   ];
   return Object.fromEntries(entries);
 }
 
 /** Date and time in the language of VS Code (FR-026). `epochSeconds` is a Git committer time. */
-export function formatDateTime(epochSeconds: number, language: string = vscode.env.language): string {
+export function formatDateTime(
+  epochSeconds: number,
+  language: string = vscode.env.language,
+): string {
   try {
     return new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(
       new Date(epochSeconds * 1000),

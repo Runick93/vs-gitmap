@@ -143,6 +143,13 @@ describe('closed list of subcommands (git-commands.md)', () => {
     expect(() => buildGitArgs(args)).toThrow(GitError);
   });
 
+  it('allows the rev-parse queries of the contract, which look like global options', () => {
+    expect(() =>
+      buildGitArgs(['rev-parse', '--show-toplevel', '--git-dir', '--git-common-dir']),
+    ).not.toThrow();
+    expect(() => buildGitArgs(['rev-parse', '--show-ref-format'])).not.toThrow();
+  });
+
   it('allows git --version on its own', () => {
     expect(buildGitArgs(['--version'])).toEqual(['--version']);
     expect(() => buildGitArgs(['--version', 'log'])).toThrow(GitError);

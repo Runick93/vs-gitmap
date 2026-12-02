@@ -18,6 +18,7 @@
   "command.fitView.title": "Fit view",
   "command.resetView.title": "Reset zoom and center on HEAD",
   "view.branches.name": "Branches",
+  "command.goToBranch.title": "Go to the origin of the branch",
   "command.toggleBranch.title": "Hide or show branch",
   "command.hideBranch.title": "Hide branch",
   "command.showBranch.title": "Show branch",

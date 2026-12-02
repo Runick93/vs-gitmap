@@ -22,6 +22,7 @@ import {
 import { commitNote, pillWidth } from './legend';
 import { textVisible } from './lod';
 import type { MapData } from './state';
+import { BAR_FONT_PX, barRanks, barStride, formatBar } from './time-bars';
 import type { Palette, UiColors } from './theme';
 import type { Viewport } from './viewport';
 import { isEdgeVisible, type Visibility } from './visibility';
@@ -303,14 +304,65 @@ function drawLaneNames(
   }
 }
 
+/** The ring takes the colour of the branch of the selected commit (grey when it is not known). */
+export function ringColor(data: MapData, selected: number, palette: Palette): string {
+  return palette.lines[data.lineOfCommit[selected]?.colorKey ?? 'grey'];
+}
+
+/**
+ * A faint bar over each commit and, at the top edge of what is in view, its date and, below, its
+ * time (RF-49). The bars are thinned out with the zoom so that the texts never overlap.
+ */
+function drawTimeBars(
+  ctx: CanvasRenderingContext2D,
+  scene: RenderScene,
+  data: MapData,
+  range: [number, number],
+  bounds: { minY: number; maxY: number },
+): void {
+  const ranks = barRanks(data.commits, range, barStride(scene.view.zoom), (i) =>
+    scene.visibility ? scene.visibility.commits[i] === true : true,
+  );
+  if (ranks.length === 0) return;
+  ctx.save();
+  ctx.font = `${BAR_FONT_PX}px ${scene.ui.monoFont}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  const top = bounds.minY + 3;
+  const lineHeight = BAR_FONT_PX + 3;
+  for (const i of ranks) {
+    const commit = data.commits[i];
+    if (!commit) continue;
+    const x = worldX(commit.x);
+    ctx.globalAlpha = 0.16;
+    ctx.strokeStyle = scene.ui.muted;
+    ctx.lineWidth = 1 / scene.view.zoom;
+    ctx.beginPath();
+    ctx.moveTo(x, bounds.minY);
+    ctx.lineTo(x, bounds.maxY);
+    ctx.stroke();
+
+    const { date, time } = formatBar(commit.time);
+    const width = ctx.measureText(date).width + 8;
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = scene.ui.background;
+    ctx.fillRect(x - width / 2, top - 2, width, 2 * lineHeight + 2);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = scene.ui.muted;
+    ctx.fillText(date, x, top);
+    ctx.fillText(time, x, top + lineHeight);
+  }
+  ctx.restore();
+}
+
 function drawRing(ctx: CanvasRenderingContext2D, scene: RenderScene, data: MapData): void {
   const commit = data.commits[scene.selected];
   if (!commit) return;
   ctx.save();
   ctx.translate(worldX(commit.x), worldY(commit.lane));
   ctx.rotate((scene.ringTime / 4000) * Math.PI * 2);
-  // The ring takes the accent of the theme; it never changes the colours of the branches.
-  ctx.strokeStyle = scene.ui.focus;
+  // The ring has the colour of the branch of the commit, so it reads as part of the map.
+  ctx.strokeStyle = ringColor(data, scene.selected, scene.palette);
   ctx.lineWidth = RING_WIDTH;
   ctx.setLineDash([4, 3]);
   ctx.beginPath();
@@ -336,6 +388,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: RenderScene): vo
   const lanes = laneRange(bounds, LANE_GAP, data.lanes.length);
 
   drawGuides(ctx, scene, data, bounds, lanes);
+  if (textVisible(BAR_FONT_PX, view.zoom)) drawTimeBars(ctx, scene, data, range, bounds);
   drawEdges(ctx, scene, data);
   drawNodes(ctx, scene, data, range, lanes);
   // Below the detail threshold the texts are skipped; nodes and edges are always drawn.

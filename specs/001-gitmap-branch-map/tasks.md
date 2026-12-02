@@ -539,3 +539,14 @@ Decisión del usuario: la franja le saca alto al código al revisar un diff; se 
 - [ ] T196 [P] Agregar una prueba que compruebe que el webview oculta la franja y no deja hueco en el mapa cuando `init` trae `detailsInPanel` en verdadero, y la muestra cuando es falso, en `tests/unit/webview/` o `tests/perf/webview-behavior.test.ts` per RF-47 (partial)
 - [ ] T197 [P] Agregar una prueba de integración de ocultar y mostrar una rama desde la vista "Ramas" cuando la pestaña del mapa está oculta (camino sin webview en `MapPanel.toggleBranch`), en `tests/integration/branches-view.test.ts` per RF-40 (partial)
 - [ ] T198 [P] Agregar una prueba de integración de que la pestaña "Detalle del commit" se revela una sola vez por sesión y sin tomar el foco, en `tests/integration/details-view.test.ts` per RF-47 (partial)
+
+## Phase 19: Tooltip de rama, barras de fecha y hora, ir al origen y anillo de color (RF-48 a RF-50)
+
+- [X] T199 [P] Pruebas unitarias del color del anillo de selección (color de la rama del commit) en `tests/unit/webview/ring.test.ts` per AC-65
+- [X] T200 [P] Pruebas unitarias de la barra de fecha y hora: formato DD/MM/AAAA y HH:MM, ralo por zoom, commits que llevan barra, en `tests/unit/webview/time-bars.test.ts` per RF-49
+- [X] T201 [P] Pruebas unitarias de qué rama hay bajo el cursor (línea de una rama, commit, segmento sin rama, ramas ocultas), en `tests/unit/webview/branch-hit.test.ts` per RF-48
+- [X] T202 [P] Pruebas unitarias del origen de una rama (primer commit propio, punta si no tiene, rama desconocida), en `tests/unit/webview/branch-origin.test.ts`, y del mensaje `goToBranch` en `tests/unit/shared/protocol.test.ts` per RF-50
+- [X] T203 Implementar el color del anillo y las barras de fecha y hora en `src/webview/canvas-renderer.ts` y `src/webview/time-bars.ts` per AC-65, RF-49
+- [X] T204 Implementar la descripción emergente de rama en `src/webview/branch-hit.ts` y `src/webview/main.ts` per RF-48
+- [X] T205 Implementar ir al origen de la rama: `src/webview/branch-origin.ts`, mensaje `goToBranch` en `src/shared/protocol.ts`, comando `gitmap.goToBranch` en `src/views/branches-view.ts`, `src/map/map-panel.ts` y el manifiesto per RF-50
+- [X] T206 [P] Prueba de integración: el click en una rama de la vista "Ramas" selecciona el primer commit propio y el ojito sigue ocultando, en `tests/integration/branches-view.test.ts` per RF-50

@@ -7,6 +7,7 @@ import { branchIcon, branchRows, type BranchRow, type BranchesInput } from './br
 
 export const BRANCHES_VIEW_ID = 'gitmap.branches';
 export const TOGGLE_BRANCH_COMMAND = 'gitmap.toggleBranch';
+export const GO_TO_BRANCH_COMMAND = 'gitmap.goToBranch';
 
 /** What the maps tell the view. */
 export interface BranchesController {
@@ -27,7 +28,10 @@ class BranchesView
   private readonly inputs = new Map<string, BranchesInput>();
   private currentKey: string | null = null;
 
-  constructor(private readonly toggle: (key: string, name: string) => void) {
+  constructor(
+    private readonly toggle: (key: string, name: string) => void,
+    private readonly goTo: (key: string, name: string) => void,
+  ) {
     this.view = vscode.window.createTreeView(BRANCHES_VIEW_ID, { treeDataProvider: this });
     this.render();
   }
@@ -54,6 +58,11 @@ class BranchesView
   /** Hides or shows a branch of the map in use. */
   toggleBranch(name: string): void {
     if (this.currentKey !== null) this.toggle(this.currentKey, name);
+  }
+
+  /** Takes the map in use to where a branch was born (RF-50). */
+  goToBranch(name: string): void {
+    if (this.currentKey !== null) this.goTo(this.currentKey, name);
   }
 
   /** The branches that are listed, for the tests. */
@@ -90,9 +99,10 @@ class BranchesView
     item.description = row.hidden ? vscode.l10n.t('Hidden') : undefined;
     item.tooltip = row.name;
     item.contextValue = row.hidden ? 'branch.hidden' : 'branch.shown';
+    // A click on the row goes to the origin of the branch; only the eye hides or shows it (RF-50).
     item.command = {
-      command: TOGGLE_BRANCH_COMMAND,
-      title: row.hidden ? vscode.l10n.t('Show branch') : vscode.l10n.t('Hide branch'),
+      command: GO_TO_BRANCH_COMMAND,
+      title: vscode.l10n.t('Go to the origin of the branch'),
       arguments: [row.name],
     };
     return item;
@@ -124,17 +134,29 @@ export interface BranchesViewHandle extends vscode.Disposable {
 /** The view and its commands. `toggle` asks the map of a repository to hide or show a branch. */
 export function registerBranchesView(
   toggle: (key: string, name: string) => void,
+  goTo: (key: string, name: string) => void,
 ): BranchesViewHandle {
-  const view = new BranchesView(toggle);
-  // The row, its eye and "show" are the same action: the state of the branch says which it is.
-  const run = (argument: unknown): void => {
+  const view = new BranchesView(toggle, goTo);
+  const nameOf = (argument: unknown): string | null => {
     const name =
       typeof argument === 'string' ? argument : (argument as { name?: unknown } | undefined)?.name;
-    if (typeof name === 'string' && name !== '') view.toggleBranch(name);
+    return typeof name === 'string' && name !== '' ? name : null;
   };
-  const commands = [TOGGLE_BRANCH_COMMAND, 'gitmap.hideBranch', 'gitmap.showBranch'].map((id) =>
-    vscode.commands.registerCommand(id, run),
-  );
+  // The eye and "show" are the same action: the state of the branch says which it is.
+  const run = (argument: unknown): void => {
+    const name = nameOf(argument);
+    if (name !== null) view.toggleBranch(name);
+  };
+  const goToOrigin = (argument: unknown): void => {
+    const name = nameOf(argument);
+    if (name !== null) view.goToBranch(name);
+  };
+  const commands = [
+    ...[TOGGLE_BRANCH_COMMAND, 'gitmap.hideBranch', 'gitmap.showBranch'].map((id) =>
+      vscode.commands.registerCommand(id, run),
+    ),
+    vscode.commands.registerCommand(GO_TO_BRANCH_COMMAND, goToOrigin),
+  ];
   return {
     controller: view,
     items: () => view.items(),

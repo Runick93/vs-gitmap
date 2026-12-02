@@ -62,6 +62,25 @@ suite('Branches view (RF-34, RF-40)', () => {
     });
   });
 
+  test('a click on a branch goes to where it was born and does not hide it (RF-50)', async () => {
+    await withRepo(twoBranches, async (context) => {
+      await openMap(context, context.repo.dir);
+      await context.recorder.waitFor(() => context.api.getBranches().length === 2, 30_000);
+
+      await vscode.commands.executeCommand('gitmap.goToBranch', 'feat/x');
+      await context.recorder.waitFor(
+        () =>
+          context.recorder
+            .messages('selectCommit', 'fromWebview')
+            .some(
+              (event) => (event.message as { hash: string | null }).hash === context.repo.sha('c2'),
+            ),
+        15_000,
+      );
+      assert.ok(context.api.getBranches().every((branch) => !branch.hidden));
+    });
+  });
+
   test('the map no longer draws a legend of its own (RF-34)', async () => {
     await withRepo(twoBranches, async (context) => {
       await openMap(context, context.repo.dir);

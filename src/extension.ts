@@ -47,7 +47,11 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
   const changes = registerChangesView(logger);
   // The view asks the maps to hide a branch, and the maps are created after it.
   let hideBranch: (key: string, name: string) => void = () => undefined;
-  const branches = registerBranchesView((key, name) => hideBranch(key, name));
+  let goToBranch: (key: string, name: string) => void = () => undefined;
+  const branches = registerBranchesView(
+    (key, name) => hideBranch(key, name),
+    (key, name) => goToBranch(key, name),
+  );
   // "View changes" and "copy hash" of the panel go back to the map that owns the commit.
   let actOnMap: (key: string, message: unknown) => void = () => undefined;
   const details = registerDetailsView(context.extensionUri, (entry, action) =>
@@ -63,6 +67,7 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
     emit: (event) => testEvents.fire(event),
   });
   hideBranch = (key, name) => panels.toggleBranch(key, name);
+  goToBranch = (key, name) => panels.goToBranch(key, name);
   actOnMap = (key, message) => void panels.deliver(key, message);
   const services: Services = { context, logger, store, panels, testEvents };
 

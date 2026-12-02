@@ -1,0 +1,173 @@
+// Shared types. Canonical definitions: specs/001-gitmap-branch-map/data-model.md.
+// This module must not import `vscode` or Node modules.
+
+export type NoDataReason =
+  | 'empty'
+  | 'corrupt'
+  | 'missing'
+  | 'gitNotFound'
+  | 'gitTooOld'
+  | 'reftableUnsupported'
+  | 'unsafeDirectory';
+
+export type MapStatus = 'loading' | 'ready' | 'updating' | 'nodata';
+
+/** Repo.source: `added` ones live in globalState and can be removed (FR-007). */
+export type RepoSource = 'workspace' | 'added';
+/** Repo.gitDirKind: `.git` is a directory, or a file in worktrees and submodules (FR-004). */
+export type GitDirKind = 'dir' | 'file';
+/** Repo.refFormat: `reftable` needs git 2.45 or later (FR-006). */
+export type RefFormat = 'files' | 'reftable';
+
+export interface Repo {
+  /** Absolute path of the root folder, as chosen. */
+  path: string;
+  /** Identity key (FR-005): realpath, no trailing slash, lower case on Windows and macOS. */
+  key: string;
+  /** Folder name; not unique. */
+  name: string;
+  source: RepoSource;
+  gitDirKind: GitDirKind;
+  refFormat: RefFormat;
+}
+
+export type CommitKind = 'commit' | 'merge' | 'revert';
+
+export interface Commit {
+  /** 40 or 64 hexadecimal characters. */
+  hash: string;
+  /** First 7 characters of the hash. */
+  short: string;
+  /** 0 for the initial commit, 2 or more for merges. */
+  parents: string[];
+  /** Committer date in seconds; basis of "most recent commit" (FR-023). */
+  committerTime: number;
+  subject: string;
+  kind: CommitKind;
+  /** Topological rank; 0 is the oldest. Parents always have a smaller `x`. */
+  x: number;
+  lane: number;
+  lineId: number;
+  /** On the `develop` lane, the real commit this ghost node repeats (FR-015). */
+  ghostOf: string | null;
+}
+
+export interface ParentInfo {
+  short: string;
+  /** False when the parent is not part of the map. */
+  available: boolean;
+}
+
+export interface CommitDetail {
+  hash: string;
+  authorName: string;
+  authorEmail: string;
+  committerTime: number;
+  /** Full message (subject and body). */
+  message: string;
+  /** Body lines starting with `- ` or `* `. */
+  bulletLines: string[];
+  /** `Name <email>` of each `Co-authored-by:` line. */
+  coAuthors: string[];
+  parents: ParentInfo[];
+}
+
+export type RefKind = 'branch' | 'tag' | 'head';
+
+export interface Ref {
+  name: string;
+  kind: RefKind;
+  /** Commit hash; annotated tags are resolved to their commit. */
+  target: string;
+  isHead: boolean;
+}
+
+export interface HeadInfo {
+  detached: boolean;
+  branch?: string;
+  target: string;
+}
+
+export type EdgeKind = 'first' | 'merge';
+
+export interface Edge {
+  /** Index of the child commit in the snapshot. */
+  from: number;
+  /** Index of the parent commit in the snapshot. */
+  to: number;
+  kind: EdgeKind;
+  /** True for the green line of the repeated `develop` node. */
+  ghost: boolean;
+}
+
+export type LineKind = 'main' | 'develop' | 'feature' | 'fix' | 'other' | 'head' | 'unnamed';
+export type ColorKey = 'blue' | 'green' | 'yellow' | 'red' | 'violet' | 'pink' | 'grey';
+
+export interface Line {
+  id: number;
+  /** Null for merged segments without a branch. */
+  branch: string | null;
+  kind: LineKind;
+  colorKey: ColorKey;
+  lane: number;
+}
+
+export interface Lane {
+  index: number;
+  /** True for main, master, develop, the priority branch and a detached HEAD. */
+  own: boolean;
+  /** Name at the end of the lane; only on own lanes. */
+  label: string | null;
+}
+
+export type FileStatus = 'A' | 'M' | 'D' | 'R';
+
+export interface ChangedFile {
+  path: string;
+  /** Only for renames. */
+  oldPath: string | null;
+  status: FileStatus;
+  /** Blob ids to read each side with `git cat-file blob`; null where the side does not exist. */
+  oldOid: string | null;
+  newOid: string | null;
+  /** Binary files are dropped from the list (FR-030). */
+  binary: boolean;
+}
+
+export interface Snapshot {
+  /** Ordered by `x`. */
+  commits: Commit[];
+  edges: Edge[];
+  lines: Line[];
+  lanes: Lane[];
+  refs: Ref[];
+  head: HeadInfo;
+  counts: { branches: number; commits: number };
+  /** Always false: there is no fixed limit (FR-013). */
+  truncated: false;
+}
+
+/** State persisted by the webview (setState and the panel serializer). */
+export interface ViewState {
+  repoKey: string;
+  zoom: number;
+  panX: number;
+  panY: number;
+  selected: string | null;
+  hiddenBranches: string[];
+  search: string;
+}
+
+/**
+ * What the extension returns from `activate()` when running under the test harness
+ * (`ExtensionMode.Test`), so integration tests can wait for map messages.
+ */
+export interface GitMapTestApi {
+  onMessage(listener: (event: TestMessageEvent) => void): { dispose(): void };
+}
+
+export interface TestMessageEvent {
+  repoKey: string;
+  direction: 'toWebview' | 'fromWebview';
+  message: unknown;
+}

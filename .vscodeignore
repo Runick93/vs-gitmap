@@ -1,0 +1,10 @@
+**
+!dist/**
+!l10n/**
+!package.json
+!package.nls.json
+!package.nls.*.json
+!README.md
+!LICENSE*
+!CHANGELOG.md
+dist/**/*.map

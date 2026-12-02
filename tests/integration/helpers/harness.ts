@@ -88,6 +88,19 @@ export function openTabLabels(): string[] {
   return vscode.window.tabGroups.all.flatMap((group) => group.tabs.map((tab) => tab.label));
 }
 
+/** Resolves once a tab with this label is open (the tab list updates asynchronously). */
+export async function waitForTab(label: string, timeoutMs = 10_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (!openTabLabels().includes(label)) {
+    if (Date.now() > deadline) {
+      throw new Error(
+        `no tab labelled ${JSON.stringify(label)}; open: ${openTabLabels().join(', ')}`,
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
 export async function closeAllEditors(): Promise<void> {
   await vscode.commands.executeCommand('workbench.action.closeAllEditors');
 }
@@ -153,6 +166,7 @@ export async function withRepo<T>(
     failure = error;
   }
   try {
+    await api.resetState();
     await closeAllEditors();
     await removeAddedFolders();
     recorder.dispose();

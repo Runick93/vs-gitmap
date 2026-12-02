@@ -1,13 +1,19 @@
 // Entry point of the extension (extension host). Wires the modules together; features are
 // registered here by their own phases (see specs/001-gitmap-branch-map/tasks.md).
 import * as vscode from 'vscode';
+import { registerCommands } from './commands';
+import { MapPanels } from './map/map-panel';
+import { RepoStore } from './repos/repo-store';
 import { createLogger, type Logger } from './shared/log';
 import type { GitMapTestApi, TestMessageEvent } from './shared/types';
+import { registerRepositoriesView } from './views/repositories-view';
 
 /** Everything the modules share. */
 export interface Services {
   context: vscode.ExtensionContext;
   logger: Logger;
+  store: RepoStore;
+  panels: MapPanels;
   /** Emits the map messages of both directions; only exposed to the test harness. */
   testEvents: vscode.EventEmitter<TestMessageEvent>;
 }
@@ -24,12 +30,31 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
   );
   logger.info('GitMap activated');
 
-  const services: Services = { context, logger, testEvents };
-  void services;
+  // `globalState` is kept per environment: the local machine and each remote have their own list.
+  const store = new RepoStore(context.globalState);
+  const panels = new MapPanels({
+    context,
+    logger,
+    emit: (event) => testEvents.fire(event),
+  });
+  const services: Services = { context, logger, store, panels, testEvents };
+
+  context.subscriptions.push(
+    panels,
+    registerRepositoriesView(services.store),
+    registerCommands({ store: services.store, panels: services.panels, logger }),
+  );
 
   // Only the integration tests get an API (`ExtensionMode.Test`); real users get none.
   if (context.extensionMode === vscode.ExtensionMode.Test) {
-    return { onMessage: (listener) => testEvents.event(listener) };
+    return {
+      onMessage: (listener) => testEvents.event(listener),
+      getRepositories: () => store.list(),
+      resetState: async () => {
+        panels.closeAll();
+        await store.clear();
+      },
+    };
   }
   return undefined;
 }

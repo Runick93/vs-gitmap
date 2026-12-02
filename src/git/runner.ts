@@ -47,8 +47,6 @@ const FORBIDDEN_PREFIXES = [
   '--receive-pack',
   '--exec-path',
   '--open-files-in-pager',
-  '--git-dir',
-  '--work-tree',
 ];
 const MAX_STDERR = 64 * 1024;
 

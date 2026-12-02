@@ -164,7 +164,20 @@ export interface ViewState {
  */
 export interface GitMapTestApi {
   onMessage(listener: (event: TestMessageEvent) => void): { dispose(): void };
+  /** The list of the "Repositories" view. */
+  getRepositories(): Promise<RepoEntry[]>;
+  /** Closes every map and empties the list of added repositories (isolates the tests). */
+  resetState(): Promise<void>;
 }
+
+/** What the list of repositories knows about each entry (no Git state). */
+export type RepoEntry = Pick<Repo, 'path' | 'key' | 'name' | 'source'>;
+
+/** Result of `gitmap.openFolder`, so a caller (and the tests) can tell what happened. */
+export type OpenFolderResult =
+  | { outcome: 'opened' | 'focused'; key: string }
+  | { outcome: 'rejected'; reason: 'notFound' | 'notFolder' | 'notRepository' }
+  | { outcome: 'cancelled' };
 
 export interface TestMessageEvent {
   repoKey: string;

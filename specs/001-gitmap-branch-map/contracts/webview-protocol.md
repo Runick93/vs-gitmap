@@ -35,6 +35,7 @@ Reglas:
 | `openChanges` | `hash` | Revela la vista y abre el primer diff (FR-025) |
 | `copyHash` | `hash` | Copia el hash completo al portapapeles de VS Code |
 | `refresh` | (ninguno) | Relee el repositorio (FR-019) |
+| `openGitSettings` | (ninguno) | Abre el ajuste `gitmap.gitPath`; lo envía el botón del estado "Sin datos" cuando `git` no se encuentra o es anterior a 2.30 (FR-006) |
 | `setStripHeight` | `height` | Guarda el alto en `globalState` (FR-042) |
 | `viewState` | `state` | Opcional: copia del estado para el serializador de paneles |
 | `rendered` | `ms`, `commits` | Medición del primer dibujo (pruebas AC-44) |

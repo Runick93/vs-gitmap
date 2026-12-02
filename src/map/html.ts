@@ -32,7 +32,8 @@ function escapeHtml(value: string): string {
 export function buildWebviewHtml(options: WebviewHtmlOptions): string {
   const { cspSource, nonce, scriptUri, styleUri } = options;
   if (!/^[A-Za-z0-9]{16,}$/.test(nonce)) throw new Error('invalid nonce');
-  if (/["'<>;\s]/.test(cspSource)) throw new Error('invalid cspSource');
+  // `webview.cspSource` is a list of sources, such as "'self' https://*.vscode-cdn.net".
+  if (/["<>;\r\n]/.test(cspSource) || cspSource.trim() === '') throw new Error('invalid cspSource');
 
   // Dynamic styles are applied from code (CSSOM), never with `style` attributes or blocks.
   const csp = [

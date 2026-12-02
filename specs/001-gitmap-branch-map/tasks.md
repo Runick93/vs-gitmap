@@ -395,12 +395,12 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 **Purpose**: Mejoras transversales, empaquetado y verificaciones manuales
 
-- [ ] T166 [P] Prueba unitaria de paridad de textos: todo texto de `vscode.l10n.t()` y de las claves de `package.nls.json` tiene su equivalente en español (AC-68), en `tests/unit/l10n/parity.test.ts`
-- [ ] T167 Completar las traducciones faltantes que detecte T166 en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
-- [ ] T168 [P] Actualizar `AGENTS.md` (los comandos ya existen) y escribir el `README.md` con instalación, uso y la garantía de solo lectura
-- [ ] T169 Ejecutar todas las pruebas de rendimiento (AC-44, AC-45 y AC-46) y registrar el equipo de medición (CPU, memoria y disco), que es el equipo de referencia de los umbrales, y los resultados en `specs/001-gitmap-branch-map/quickstart.md`
-- [ ] T170 Revisar la seguridad: CSP, validación de mensajes, lista cerrada de `git`, `untrustedWorkspaces`, y ausencia de dependencias de ejecución, en `src/map/html.ts`, `src/shared/protocol.ts` y `src/git/runner.ts`
-- [ ] T171 Empaquetar el `.vsix` con `npm run package` (`@vscode/vsce`), comprobar que no incluye fuentes, pruebas ni mapas de fuente, instalarlo en un VS Code limpio con `code --install-extension` y repetir los escenarios 1, 2 y 5 de [quickstart.md](quickstart.md), en `package.json` y `.vscodeignore`
+- [X] T166 [P] Prueba unitaria de paridad de textos: todo texto de `vscode.l10n.t()` y de las claves de `package.nls.json` tiene su equivalente en español (AC-68), en `tests/unit/l10n/parity.test.ts`
+- [X] T167 Completar las traducciones faltantes que detecte T166 en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [X] T168 [P] Actualizar `AGENTS.md` (los comandos ya existen) y escribir el `README.md` con instalación, uso y la garantía de solo lectura
+- [X] T169 Ejecutar todas las pruebas de rendimiento (AC-44, AC-45 y AC-46) y registrar el equipo de medición (CPU, memoria y disco), que es el equipo de referencia de los umbrales, y los resultados en `specs/001-gitmap-branch-map/quickstart.md`
+- [X] T170 Revisar la seguridad: CSP, validación de mensajes, lista cerrada de `git`, `untrustedWorkspaces`, y ausencia de dependencias de ejecución, en `src/map/html.ts`, `src/shared/protocol.ts` y `src/git/runner.ts`
+- [X] T171 Empaquetar el `.vsix` con `npm run package` (`@vscode/vsce`), comprobar que no incluye fuentes, pruebas ni mapas de fuente, instalarlo en un VS Code limpio con `code --install-extension` y repetir los escenarios 1, 2 y 5 de [quickstart.md](quickstart.md), en `package.json` y `.vscodeignore`
 - [ ] T172 Prueba manual en un entorno remoto (WSL o SSH) de los escenarios 2, 9, 11 y 14 de [quickstart.md](quickstart.md): selector de carpetas del equipo remoto, actualización automática y lista por entorno (AC-43, AC-72), y registrar el resultado en `specs/001-gitmap-branch-map/quickstart.md`
 - [ ] T173 Prueba manual en macOS y en Linux arm64 de los escenarios 1, 2 y 5 de [quickstart.md](quickstart.md) y registrar el resultado en `specs/001-gitmap-branch-map/quickstart.md` (SC-005)
 - [ ] T174 Prueba manual de las verificaciones pendientes de [research.md](research.md) (estado del webview al reiniciar, vigilancia en WSL y SSH, atajos con foco en el mapa, colores `gitDecoration.*`, error de `reftable` en `git` viejo) y de Modo restringido (AC-69), y registrar el resultado en `specs/001-gitmap-branch-map/quickstart.md`

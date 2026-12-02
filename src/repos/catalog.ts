@@ -20,9 +20,12 @@ export class RepoCatalog implements vscode.Disposable {
   private readonly subscriptions: vscode.Disposable[] = [];
   private gitApi: GitApi | undefined;
   private gitSubscriptions: vscode.Disposable[] = [];
+  /** The paths of the last list, so that the reading of a file does not rebuild the list each time. */
+  private knownPaths: Promise<Set<string>> | null = null;
 
   constructor(private readonly store: RepoStore) {
     const storeSubscription = store.onDidChange(() => this.changed.fire());
+    this.subscriptions.push(this.onDidChange(() => (this.knownPaths = null)));
     this.subscriptions.push(
       { dispose: () => storeSubscription.dispose() },
       vscode.workspace.onDidChangeWorkspaceFolders(() => this.changed.fire()),
@@ -67,6 +70,18 @@ export class RepoCatalog implements vscode.Disposable {
       { validate: async (path) => (await validateRepoFolder(path)).ok, keyOf: repoKey },
     );
     return mergeRepos(discovered, await this.store.list());
+  }
+
+  /**
+   * Whether `path` is the folder of a repository of the list. Answers from the last list, which is
+   * rebuilt only when the list changes (every file of a diff asks), and looks again once before
+   * saying no.
+   */
+  async knows(path: string): Promise<boolean> {
+    this.knownPaths ??= this.list().then((entries) => new Set(entries.map((entry) => entry.path)));
+    if ((await this.knownPaths).has(path)) return true;
+    this.knownPaths = this.list().then((entries) => new Set(entries.map((entry) => entry.path)));
+    return (await this.knownPaths).has(path);
   }
 
   dispose(): void {

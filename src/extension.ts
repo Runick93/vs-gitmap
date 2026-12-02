@@ -58,10 +58,7 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
     catalog,
     changes,
     registerDecorations(),
-    registerBlobProvider(
-      async (path) => (await catalog.list()).some((entry) => entry.path === path),
-      logger,
-    ),
+    registerBlobProvider((path) => catalog.knows(path), logger),
     registerMapSerializer(panels, catalog, logger),
     { dispose: () => graph.dispose() },
     repositoriesView,

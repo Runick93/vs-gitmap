@@ -4,6 +4,10 @@
   "description": "%description%",
   "version": "0.0.1",
   "publisher": "gitmap",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Runick93/vs-gitmap.git"
+  },
   "private": true,
   "engines": {
     "vscode": "^1.90.0"

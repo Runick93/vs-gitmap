@@ -34,9 +34,9 @@ jobs:
           npm run typecheck
           npm run test:unit
 
-      # TODO: remove both flags once `publisher`, `license` and `repository` are set in package.json.
+      # Private use, no license: the license check is skipped on purpose.
       - name: Package the extension
-        run: npm run package -- --skip-license --allow-missing-repository
+        run: npm run package -- --skip-license
 
       - name: Name of the file
         id: vsix

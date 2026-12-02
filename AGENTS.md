@@ -12,7 +12,7 @@ Extensión de VS Code, de solo lectura, que dibuja el mapa horizontal de ramas l
 - `.specify/memory/constitution.md`: principios que no se negocian. Léela antes de proponer o cambiar código.
 - `specs/001-gitmap-branch-map/`: spec, plan, modelo de datos, contratos y quickstart de la feature.
 - `docs/guia-speckit-claude.md`: flujo de trabajo con Spec Kit.
-- `docs/design/GitMap-Linear-v5.html`: maqueta del mapa y la franja (todavía no está en este repo).
+- `docs/design/GitMap-Linear-v5.html` (con las capturas `maqueta-mapa.png` y `maqueta-panel.png`): maqueta del mapa y la franja, copiada del proyecto de escritorio. Es una referencia visual de la app de escritorio: la barra lateral, el encabezado, "Apariencia" y el panel inspector no se implementan (los reemplaza la interfaz de VS Code). Ante una diferencia, vale el PRD.
 
 ## Reglas que no se negocian
 

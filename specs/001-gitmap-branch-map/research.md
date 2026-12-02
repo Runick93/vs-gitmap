@@ -132,3 +132,21 @@ Estos puntos no estaban definidos en la spec y el plan los cierra con un valor p
 
 - **Decisión**: los comandos y menús están en [vscode-contributions.md](contracts/vscode-contributions.md): vista "Repositorios" con estado vacío por `viewsWelcome`, `explorer/context` para "GitMap: Abrir mapa aquí" y `scm/title` para "GitMap: Abrir mapa" (condicionado al proveedor `git`). "Abrir carpeta" no tiene atajo por defecto; `Ctrl+0` y `Ctrl+F` se enlazan solo con el foco en un mapa.
 - **Justificación**: sigue las convenciones de contribución de VS Code y es reasignable por el usuario.
+
+## R18. Referencia visual: maqueta y app de escritorio
+
+- **Fuentes**: la maqueta `docs/design/GitMap-Linear-v5.html` y sus capturas (`maqueta-mapa.png`, `maqueta-panel.png`), y la app de escritorio en Rust ya compilada (revisada ejecutándola con un repositorio real de 94 commits y 16 ramas locales). Ante diferencias con el PRD, vale el PRD.
+- **Se adopta como referencia del mapa y la franja** (valores de la maqueta, a 100 % de zoom y tema oscuro):
+  - Medidas base: separación horizontal de 84,4 px entre commits y vertical de 71 px entre carriles; radio del nodo 6 px (7 px en las puntas de rama y 8 px en los nodos huecos de merge); grosor de arista 2,3 px; radio de acierto del click 15 px; anillo de selección de radio 13 px y 1,7 px de trazo.
+  - Guías de carril punteadas (2 px de trazo y 4 px de hueco) en un gris casi del color del fondo; nombre del carril propio al final, grande y en tipografía monoespaciada, con la guía punteada que continúa más allá del último commit.
+  - Colores de la variante oscura: azul `#60a5fa` (`main`), verde `#7fb469` (`develop`), amarillo `#ffc21c` (`feature/...`), verde azulado `#24d2a0` (integraciones y nota "merge"), gris `#929299` (tags y anotaciones) y fondo del mapa `#080809`. Las variantes clara y de alto contraste se derivan con las reglas de contraste de R5.
+  - Etiquetas de rama, tag, `HEAD`, "merge <rama>" y "revert" como cajas redondeadas (radio 5 px, alto 19 px) de borde del color del carril; el hash corto en negrita sobre el nodo en los carriles superiores y debajo en el carril inferior. Tipografía monoespaciada del editor (`--vscode-editor-font-family`) para hashes, etiquetas y leyenda.
+  - Leyenda arriba a la izquierda, sobre el mapa, con un punto de color y el nombre de cada rama en una pastilla; en la app real las pastillas se reparten en varias líneas cuando los nombres son largos y no se recortan.
+  - Control flotante inferior centrado (`−`, porcentaje, `+`, restablecer), pista de uso abajo a la izquierda y campo "Buscar hash" junto a "Refrescar".
+  - Franja (app real): arriba, pastilla de rama con ícono, tipo ("Commit", "Merge" o "Revert"), pastilla del hash corto con ícono de copiar y botón principal "Ver diff"; debajo, el mensaje con viñetas a la izquierda (con barra de desplazamiento) y una tabla a la derecha con "Hash completo", "Autor", "Fecha", "Padre" y "Ramas". La fecha se muestra como "29 ago 2026, 22:48" (formato del idioma, sin segundos), lo que confirma el valor por defecto de R16.
+- **No se adopta** (por decisión del PRD o de plataforma): barra lateral propia, encabezado "Repositorios / <nombre>", "Apariencia", panel inspector con diff propio (lo reemplaza la vista "Cambios del commit" y el editor nativo), `Ctrl O`, minimapa (oculto en la maqueta) y el anillo de selección continuo (el PRD pide punteado y giratorio, y la app real lo implementa así). En la extensión el botón se llama "Ver cambios" y no "Ver diff".
+- **Diferencias abiertas entre maqueta, app real y PRD**:
+  - Los botones "Anterior" y "Siguiente" de la franja existen en la maqueta, pero no en la app real ni en el PRD: no se implementan.
+  - La anotación sobre la arista de `develop` ("develop (merge --no-ff)") aparece solo en la maqueta y no está en el PRD: no se implementa.
+  - La colocación de etiquetas y hashes con más de tres carriles no está definida en la maqueta (solo tiene tres): regla propuesta de R5, hash sobre el nodo salvo en el carril más bajo, sujeta a ajuste al ver mapas reales.
+  - A 10 % de zoom la app real muestra solo marcas pequeñas, lo que confirma el nivel de detalle por zoom de R5.

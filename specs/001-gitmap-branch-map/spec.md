@@ -383,7 +383,7 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 
 - Las personas usuarias tienen VS Code 1.90 o superior y `git` instalado; las versiones mínimas son un requisito firme: `git` 2.30 (2.45 para `reftable`) y VS Code 1.90.
 - Los repositorios a visualizar son locales; el usuario actualiza sus ramas locales fuera de GitMap (por ejemplo con `git pull`) para reflejar cambios remotos.
-- La maqueta `docs/design/GitMap-Linear-v5.html` define el aspecto del mapa y la franja; todavía no está en este repositorio y se copiará desde el proyecto de escritorio. Ante diferencias, vale el PRD.
+- La maqueta `docs/design/GitMap-Linear-v5.html` define el aspecto del mapa y la franja; está en este repositorio (copiada del proyecto de escritorio) junto con dos capturas. Ante diferencias, vale el PRD.
 - Los textos de esta especificación son los de la versión en español; la versión en inglés conserva su significado.
 - Las tecnologías, bibliotecas y el stack concreto se definen en `/speckit-plan`, no en esta especificación.
 - Queda fuera de alcance, y no se especifica aquí: búsqueda de commits por título, autor u otro dato distinto del hash; filtrado de commits y búsqueda de Pull Requests o ramas; ramas remotas; comparación de commits arbitrarios que no sean padre e hijo; un visualizador de diff propio, la vista combinada de merges y el contador de cambios por archivo; previsualización de binarios; selector de acento o tema propio y exportación del mapa como imagen o SVG; VS Code para la Web, workspaces virtuales y otros registros de extensiones; operaciones de escritura de Git; integración con plataformas cloud; cuentas, sincronización en la nube y telemetría.

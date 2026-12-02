@@ -373,19 +373,19 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 10 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T156 [P] [US10] Prueba unitaria de la navegación por teclado (padre, hijo, carril contiguo, `Enter`, `+` y `−`, selección siempre a la vista) en `tests/unit/webview/keyboard.test.ts` (AC-64)
-- [ ] T157 [P] [US10] Prueba unitaria de los anuncios accesibles (selección, estados del pie, nombres accesibles de botones, leyenda y búsqueda, reducción de movimiento) en `tests/unit/webview/a11y.test.ts` (AC-65)
-- [ ] T158 [P] [US10] Prueba unitaria del manifiesto: todos los comandos de la paleta, `explorer/context`, `scm/title` y el ajuste `gitmap.gitPath` con alcance `machine-overridable` en `tests/unit/manifest.test.ts` (AC-66, AC-67)
-- [ ] T159 [P] [US10] Prueba de integración de comandos y ajuste: los comandos existen con el prefijo `GitMap:`, "Abrir mapa aquí" sobre una carpeta válida, y `gitmap.gitPath` válido e inválido, en `tests/integration/commands.test.ts` (AC-66, AC-67)
+- [X] T156 [P] [US10] Prueba unitaria de la navegación por teclado (padre, hijo, carril contiguo, `Enter`, `+` y `−`, selección siempre a la vista) en `tests/unit/webview/keyboard.test.ts` (AC-64)
+- [X] T157 [P] [US10] Prueba unitaria de los anuncios accesibles (selección, estados del pie, nombres accesibles de botones, leyenda y búsqueda, reducción de movimiento) en `tests/unit/webview/a11y.test.ts` (AC-65)
+- [X] T158 [P] [US10] Prueba unitaria del manifiesto: todos los comandos de la paleta, `explorer/context`, `scm/title` y el ajuste `gitmap.gitPath` con alcance `machine-overridable` en `tests/unit/manifest.test.ts` (AC-66, AC-67)
+- [X] T159 [P] [US10] Prueba de integración de comandos y ajuste: los comandos existen con el prefijo `GitMap:`, "Abrir mapa aquí" sobre una carpeta válida, y `gitmap.gitPath` válido e inválido, en `tests/integration/commands.test.ts` (AC-66, AC-67)
 
 ### Implementation for User Story 10
 
-- [ ] T160 [US10] [PROVISIONAL R16] Implementar la navegación por teclado del mapa con las reglas de [research.md](research.md) R16 en `src/webview/keyboard.ts`
-- [ ] T161 [P] [US10] Implementar la región `aria-live`, los nombres accesibles y la reducción de movimiento en `src/webview/a11y.ts` y `src/webview/main.ts`
-- [ ] T162 [US10] Implementar los comandos restantes (`gitmap.openMap`, `gitmap.openMapHere`, `gitmap.openMapFromScm`, `gitmap.copyHash`) en `src/commands/index.ts`
-- [ ] T163 [US10] Agregar los menús `explorer/context` y `scm/title`, la configuración `gitmap.gitPath` y los títulos de comandos en `package.json` y `package.nls.json` (data-model.md `Persisted.gitmap.gitPath`)
-- [ ] T164 [US10] Aplicar el acento del tema (`--vscode-focusBorder` y botones) a botones, selección y marcas sin afectar los colores de ramas en `src/webview/theme.ts` y `src/webview/styles.css`
-- [ ] T165 [P] [US10] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [X] T160 [US10] [PROVISIONAL R16] Implementar la navegación por teclado del mapa con las reglas de [research.md](research.md) R16 en `src/webview/keyboard.ts`
+- [X] T161 [P] [US10] Implementar la región `aria-live`, los nombres accesibles y la reducción de movimiento en `src/webview/a11y.ts` y `src/webview/main.ts`
+- [X] T162 [US10] Implementar los comandos restantes (`gitmap.openMap`, `gitmap.openMapHere`, `gitmap.openMapFromScm`, `gitmap.copyHash`) en `src/commands/index.ts`
+- [X] T163 [US10] Agregar los menús `explorer/context` y `scm/title`, la configuración `gitmap.gitPath` y los títulos de comandos en `package.json` y `package.nls.json` (data-model.md `Persisted.gitmap.gitPath`)
+- [X] T164 [US10] Aplicar el acento del tema (`--vscode-focusBorder` y botones) a botones, selección y marcas sin afectar los colores de ramas en `src/webview/theme.ts` y `src/webview/styles.css`
+- [X] T165 [P] [US10] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: Todas las historias están completas.
 

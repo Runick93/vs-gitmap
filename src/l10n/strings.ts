@@ -20,6 +20,8 @@ export function webviewStrings(): Record<string, string> {
     ],
     ['Search hash', vscode.l10n.t('Search hash')],
     ['No results', vscode.l10n.t('No results')],
+    ['Commit {0}: {1}', vscode.l10n.t('Commit {0}: {1}')],
+    ['Commit {0}: {1}, branch {2}', vscode.l10n.t('Commit {0}: {1}, branch {2}')],
     ['{0} of {1}', vscode.l10n.t('{0} of {1}')],
     ['Refresh', vscode.l10n.t('Refresh')],
     ['Fit view', vscode.l10n.t('Fit view')],

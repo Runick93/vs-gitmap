@@ -309,7 +309,8 @@ function drawRing(ctx: CanvasRenderingContext2D, scene: RenderScene, data: MapDa
   ctx.save();
   ctx.translate(worldX(commit.x), worldY(commit.lane));
   ctx.rotate((scene.ringTime / 4000) * Math.PI * 2);
-  ctx.strokeStyle = lineColor(scene, data.lineOfCommit[scene.selected]);
+  // The ring takes the accent of the theme; it never changes the colours of the branches.
+  ctx.strokeStyle = scene.ui.focus;
   ctx.lineWidth = RING_WIDTH;
   ctx.setLineDash([4, 3]);
   ctx.beginPath();

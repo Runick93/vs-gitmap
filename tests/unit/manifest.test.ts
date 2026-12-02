@@ -160,6 +160,83 @@ describe('view commands and their key binding (FR-023, FR-032, FR-045)', () => {
   });
 });
 
+describe('commands of the palette and menus (FR-045, AC-66)', () => {
+  const EXPECTED: Record<string, { en: string; es: string }> = {
+    'gitmap.openFolder': { en: 'Open Folder…', es: 'Abrir carpeta…' },
+    'gitmap.openMap': { en: 'Open repository map…', es: 'Abrir mapa de un repositorio…' },
+    'gitmap.refresh': { en: 'Refresh', es: 'Refrescar' },
+    'gitmap.fitView': { en: 'Fit view', es: 'Ajustar vista' },
+    'gitmap.resetView': {
+      en: 'Reset zoom and center on HEAD',
+      es: 'Restablecer zoom y centrar en HEAD',
+    },
+    'gitmap.findCommit': { en: 'Find commit by hash', es: 'Buscar commit por hash' },
+    'gitmap.openChanges': {
+      en: 'View changes of the selected commit',
+      es: 'Ver cambios del commit seleccionado',
+    },
+    'gitmap.copyHash': {
+      en: 'Copy hash of the selected commit',
+      es: 'Copiar hash del commit seleccionado',
+    },
+    'gitmap.closeAllMaps': { en: 'Close all maps', es: 'Cerrar todos los mapas' },
+  };
+
+  it('lists every command of RF-45 under the "GitMap" prefix, in both languages', () => {
+    for (const [id, titles] of Object.entries(EXPECTED)) {
+      const command = manifest.contributes.commands.find((c) => c.command === id);
+      expect(command, id).toBeDefined();
+      expect(resolve(command?.category ?? '', en), id).toBe('GitMap');
+      expect(resolve(command?.category ?? '', es), id).toBe('GitMap');
+      expect(resolve(command?.title ?? '', en), id).toBe(titles.en);
+      expect(resolve(command?.title ?? '', es), id).toBe(titles.es);
+    }
+  });
+
+  it('does not hide any of them from the palette', () => {
+    const hidden = (manifest.contributes.menus.commandPalette ?? [])
+      .filter((entry) => entry.when === 'false')
+      .map((entry) => entry.command);
+    for (const id of Object.keys(EXPECTED)) expect(hidden).not.toContain(id);
+  });
+
+  it('offers "Open map here" on the folders of the Explorer', () => {
+    const entry = (manifest.contributes.menus['explorer/context'] ?? []).find(
+      (item) => item.command === 'gitmap.openMapHere',
+    );
+    expect(entry?.when).toContain('explorerResourceIsFolder');
+    const command = manifest.contributes.commands.find((c) => c.command === 'gitmap.openMapHere');
+    expect(resolve(command?.title ?? '', en)).toBe('Open map here');
+    expect(resolve(command?.title ?? '', es)).toBe('Abrir mapa aquí');
+    expect(resolve(command?.category ?? '', en)).toBe('GitMap');
+  });
+
+  it('offers "Open map" in the title of each repository of Source Control', () => {
+    const entry = (manifest.contributes.menus['scm/title'] ?? []).find(
+      (item) => item.command === 'gitmap.openMapFromScm',
+    );
+    expect(entry?.when).toContain('scmProvider == git');
+    const command = manifest.contributes.commands.find(
+      (c) => c.command === 'gitmap.openMapFromScm',
+    );
+    expect(resolve(command?.title ?? '', en)).toBe('Open map');
+    expect(resolve(command?.title ?? '', es)).toBe('Abrir mapa');
+  });
+
+  it('keeps the two contextual commands out of the palette, where they have no folder to act on', () => {
+    const hidden = (manifest.contributes.menus.commandPalette ?? []).map((entry) => entry.command);
+    expect(hidden).toContain('gitmap.openMapHere');
+    expect(hidden).toContain('gitmap.openMapFromScm');
+  });
+
+  it('declares gitmap.gitPath as machine-overridable and described in both languages (AC-67)', () => {
+    const setting = manifest.contributes.configuration.properties['gitmap.gitPath'];
+    expect(setting?.scope).toBe('machine-overridable');
+    expect(en['config.gitPath.description']).toBeTruthy();
+    expect(es['config.gitPath.description']).toBeTruthy();
+  });
+});
+
 describe('security and environment declarations (AC-69, FR-044)', () => {
   it('does not run in Restricted Mode until the workspace is trusted', () => {
     expect(manifest.capabilities?.untrustedWorkspaces?.supported).toBe(false);

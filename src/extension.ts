@@ -65,7 +65,13 @@ export function activate(context: vscode.ExtensionContext): GitMapTestApi | unde
     registerMapSerializer(panels, catalog, logger),
     { dispose: () => graph.dispose() },
     repositoriesView,
-    registerCommands({ store: services.store, panels: services.panels, changes, logger }),
+    registerCommands({
+      store: services.store,
+      catalog,
+      panels: services.panels,
+      changes,
+      logger,
+    }),
   );
 
   // Only the integration tests get an API (`ExtensionMode.Test`); real users get none.

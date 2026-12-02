@@ -1,4 +1,8 @@
 {
+  "Commit {0}: {1}": "Commit {0}: {1}",
+  "Commit {0}: {1}, branch {2}": "Commit {0}: {1}, rama {2}",
+  "There are no repositories in the list. Use \"Open Folder\" first.": "No hay repositorios en la lista. Usá \"Abrir carpeta\" primero.",
+  "Select a repository": "Elegí un repositorio",
   "No results": "Sin resultados",
   "{0} of {1}": "{0} de {1}",
   "The map could not be updated: the last valid one is still shown.": "No se pudo actualizar el mapa: se sigue mostrando el último válido.",

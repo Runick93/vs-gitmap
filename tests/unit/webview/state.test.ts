@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { RawCommit } from '../../../src/shared/types';
 import { snapshotToMessages } from '../../../src/graph/blocks';
 import { layout } from '../../../src/graph/layout';
-import { SnapshotAssembler } from '../../../src/webview/state';
+import { SnapshotAssembler, loadSavedView, viewToState } from '../../../src/webview/state';
 
 const h = (n: number): string => n.toString(16).padStart(40, '0');
 const raw = (n: number, parents: number[], time = n): RawCommit => ({
@@ -142,5 +142,36 @@ describe('focus of the view (FR-023)', () => {
     const assembler = new SnapshotAssembler();
     blocks.forEach((b) => assembler.apply(b));
     expect(assembler.finish(end)?.focusIndex).toBe(1);
+  });
+});
+
+describe('the view saved in the state of the webview (FR-009, FR-011)', () => {
+  const view = { zoom: 1.5, panX: -120.5, panY: 40 };
+
+  it('keeps the zoom and the pan, and what else was in the state', () => {
+    const state = viewToState('/repo', view, null);
+    expect(state).toMatchObject({ repoKey: '/repo', zoom: 1.5, panX: -120.5, panY: 40 });
+    const previous = { ...state, selected: 'a'.repeat(40), hiddenBranches: ['x'], search: 'fix' };
+    expect(viewToState('/repo', { zoom: 2, panX: 1, panY: 2 }, previous)).toEqual({
+      ...previous,
+      zoom: 2,
+      panX: 1,
+      panY: 2,
+    });
+  });
+
+  it('is read back for the same repository', () => {
+    expect(loadSavedView(viewToState('/repo', view, null), '/repo')).toEqual(view);
+  });
+
+  it('is not used for another repository', () => {
+    expect(loadSavedView(viewToState('/repo', view, null), '/other')).toBeNull();
+  });
+
+  it('is ignored when it is missing or damaged', () => {
+    expect(loadSavedView(undefined, '/repo')).toBeNull();
+    expect(loadSavedView(null, '/repo')).toBeNull();
+    expect(loadSavedView({ repoKey: '/repo', zoom: 99 }, '/repo')).toBeNull();
+    expect(loadSavedView('state', '/repo')).toBeNull();
   });
 });

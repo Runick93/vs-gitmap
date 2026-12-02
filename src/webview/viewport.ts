@@ -50,3 +50,27 @@ export function fitView(content: Bounds, area: Size, focus: Point): Viewport {
   const center = { x: (content.minX + content.maxX) / 2, y: (content.minY + content.maxY) / 2 };
   return centerOn(center, area, Math.min(1, fit));
 }
+
+/** What the buttons of the floating control multiply the zoom by (FR-033). */
+export const ZOOM_STEP = 1.25;
+
+/** One step of zoom in (`1`) or out (`-1`) around the centre of the area. */
+export function stepZoom(view: Viewport, direction: 1 | -1, area: Size): Viewport {
+  const factor = direction > 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
+  return zoomAt(view, factor, { x: area.width / 2, y: area.height / 2 });
+}
+
+/** 100 % of zoom with `focus` (HEAD or the most recent commit) in the middle of the area (FR-023). */
+export function resetView(focus: Point, area: Size): Viewport {
+  return centerOn(focus, area, 1);
+}
+
+/**
+ * The zoom factor of one turn of the wheel. Turns measured in lines or pages are converted to
+ * pixels, and a single event is capped so that it cannot jump across the whole range.
+ */
+export function wheelFactor(delta: number, deltaMode: number): number {
+  if (!Number.isFinite(delta)) return 1;
+  const pixels = deltaMode === 1 ? delta * 16 : deltaMode === 2 ? delta * 400 : delta;
+  return Math.exp(-Math.max(-300, Math.min(300, pixels)) * 0.0015);
+}

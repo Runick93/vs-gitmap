@@ -6,5 +6,7 @@
   "view.repositories.welcome": "Your history, in perspective.\nOpen a local Git repository to get started.\n[Open Folder](command:gitmap.openFolder)",
   "command.category": "GitMap",
   "command.openFolder.title": "Open Folder…",
-  "config.gitPath.description": "Path of the `git` executable. When empty, GitMap uses the one of the built-in Git extension (`git.path`) and then the `git` found in the `PATH`."
+  "config.gitPath.description": "Path of the `git` executable. When empty, GitMap uses the one of the built-in Git extension (`git.path`) and then the `git` found in the `PATH`.",
+  "command.fitView.title": "Fit view",
+  "command.resetView.title": "Reset zoom and center on HEAD"
 }

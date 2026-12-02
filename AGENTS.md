@@ -43,7 +43,7 @@ Definido en `specs/001-gitmap-branch-map/plan.md` (detalle y alternativas en `re
 
 ### Comandos
 
-Son los *scripts* de `package.json` (detalle en `specs/001-gitmap-branch-map/quickstart.md`). Con las fases 1 y 2 de `tasks.md` hechas funcionan `build`, `lint`, `typecheck`, `test:unit`, `test:integration` y `fixtures`; `test:perf` espera `tests/perf/` (T086 y las pruebas de rendimiento) y `package` espera la fase de empaquetado. Lo que depende de tareas pendientes no se debe dar por funcionando.
+Son los *scripts* de `package.json` (detalle en `specs/001-gitmap-branch-map/quickstart.md`). Con las fases hechas de `tasks.md` funcionan `build`, `lint`, `typecheck`, `test:unit`, `test:integration`, `fixtures` y `test:perf` (hoy mide AC-44 y AC-45; AC-46 llega con su historia); `package` espera la fase de empaquetado. Lo que depende de tareas pendientes no se debe dar por funcionando.
 
 | Para | Comando previsto |
 |------|------------------|

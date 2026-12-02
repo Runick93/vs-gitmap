@@ -130,3 +130,27 @@ describe('Open Folder command and settings', () => {
     }
   });
 });
+
+describe('view commands and their key binding (FR-023, FR-032, FR-045)', () => {
+  it('offers Fit view and Reset zoom in the palette, in both languages', () => {
+    const fit = manifest.contributes.commands.find((c) => c.command === 'gitmap.fitView');
+    const reset = manifest.contributes.commands.find((c) => c.command === 'gitmap.resetView');
+    expect(resolve(fit?.category ?? '', en)).toBe('GitMap');
+    expect(resolve(fit?.title ?? '', en)).toBe('Fit view');
+    expect(resolve(fit?.title ?? '', es)).toBe('Ajustar vista');
+    expect(resolve(reset?.title ?? '', en)).toBe('Reset zoom and center on HEAD');
+    expect(resolve(reset?.title ?? '', es)).toBe('Restablecer zoom y centrar en HEAD');
+  });
+
+  it('binds Ctrl+0 (Cmd+0 on macOS) to reset only while a map has the focus', () => {
+    const bindings = (manifest.contributes.keybindings ?? []) as Array<{
+      command: string;
+      key: string;
+      mac?: string;
+      when?: string;
+    }>;
+    const reset = bindings.find((b) => b.command === 'gitmap.resetView');
+    expect(reset).toMatchObject({ key: 'ctrl+0', mac: 'cmd+0' });
+    expect(reset?.when).toBe("activeWebviewPanelId == 'gitmap.map'");
+  });
+});

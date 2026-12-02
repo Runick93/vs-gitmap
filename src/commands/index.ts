@@ -67,6 +67,8 @@ export function registerCommands(deps: CommandDeps): vscode.Disposable {
     vscode.commands.registerCommand('gitmap.openFolder', (argument?: unknown) =>
       openFolder(deps, argument),
     ),
+    vscode.commands.registerCommand('gitmap.fitView', () => deps.panels.command('fit')),
+    vscode.commands.registerCommand('gitmap.resetView', () => deps.panels.command('reset')),
     vscode.commands.registerCommand(OPEN_ENTRY_COMMAND, async (entry: RepoEntry) => {
       // The list may hold a folder that was moved: compute the key again to find the open map.
       deps.panels.show({ ...entry, key: entry.key || (await repoKey(entry.path)) });

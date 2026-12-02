@@ -50,6 +50,16 @@
         "command": "gitmap.openFolder",
         "category": "%command.category%",
         "title": "%command.openFolder.title%"
+      },
+      {
+        "command": "gitmap.fitView",
+        "category": "%command.category%",
+        "title": "%command.fitView.title%"
+      },
+      {
+        "command": "gitmap.resetView",
+        "category": "%command.category%",
+        "title": "%command.resetView.title%"
       }
     ],
     "menus": {
@@ -71,7 +81,15 @@
           "markdownDescription": "%config.gitPath.description%"
         }
       }
-    }
+    },
+    "keybindings": [
+      {
+        "command": "gitmap.resetView",
+        "key": "ctrl+0",
+        "mac": "cmd+0",
+        "when": "activeWebviewPanelId == 'gitmap.map'"
+      }
+    ]
   },
   "scripts": {
     "build": "node esbuild.config.mjs",
@@ -80,7 +98,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/webview/tsconfig.json --noEmit",
     "test:unit": "vitest run",
     "test:integration": "node esbuild.config.mjs --tests && vscode-test --label integration --label integration-min",
-    "test:perf": "node esbuild.config.mjs --tests && vscode-test --label perf && playwright test --config tests/perf/playwright.config.ts",
+    "test:perf": "node esbuild.config.mjs && node esbuild.config.mjs --tests && vscode-test --label perf && playwright test --config tests/perf/playwright.config.ts",
     "fixtures": "tsx tests/fixtures/cli.ts",
     "l10n:extract": "l10n-dev export --outDir ./l10n ./src",
     "package": "node esbuild.config.mjs --production && vsce package --no-dependencies"

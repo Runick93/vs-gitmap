@@ -22,6 +22,8 @@ export interface MapData {
   /** `x` of every commit, ascending; what the culling searches. */
   ranks: number[];
   indexByHash: Map<string, number>;
+  /** The repeated node of develop of a real commit, by the index of the real commit. */
+  ghostByReal: Map<number, number>;
   /** References by the index of the commit they point to (references to unknown commits are left out). */
   refsByCommit: Map<number, Ref[]>;
   /** The line of each local branch, by the name of the branch. */
@@ -123,6 +125,7 @@ export class SnapshotAssembler {
       counts: end.counts,
       ranks: commits.map((commit) => commit.x),
       indexByHash,
+      ghostByReal: ghostOfReal,
       refsByCommit,
       lineByBranch,
       lineOfCommit,
@@ -161,12 +164,13 @@ export function viewToState(
   repoKey: string,
   view: Viewport,
   previous: ViewState | null,
+  selected: string | null = previous?.selected ?? null,
 ): ViewState {
   return {
-    selected: null,
     hiddenBranches: [],
     search: '',
     ...previous,
+    selected,
     repoKey,
     zoom: view.zoom,
     panX: view.panX,

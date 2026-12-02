@@ -10,8 +10,11 @@ import {
   type ThemeKind,
   type WebviewMessage,
 } from '../shared/protocol';
+import { readCommitDetail } from '../git/commit-detail';
+import { GitError } from '../git/runner';
 import type { Logger } from '../shared/log';
-import type { RepoEntry, TestMessageEvent } from '../shared/types';
+import { DEFAULT_STRIP_HEIGHT, savedStripHeight } from '../shared/strip-limits';
+import type { CommitDetail, RepoEntry, TestMessageEvent } from '../shared/types';
 import { checkRepository, type GraphClient } from './commit-service';
 import type { NoData } from './nodata';
 import { resolveGitPath } from './git-path';
@@ -19,7 +22,8 @@ import { buildWebviewHtml, createNonce } from './html';
 
 export const MAP_VIEW_TYPE = 'gitmap.map';
 export const STRIP_HEIGHT_KEY = 'gitmap.stripHeight';
-export const DEFAULT_STRIP_HEIGHT = 240;
+/** Details kept per map, so that going back to a commit does not read it again. */
+const DETAIL_CACHE_SIZE = 64;
 
 export interface MapPanelDeps {
   context: vscode.ExtensionContext;
@@ -50,6 +54,12 @@ class MapPanel {
   /** Identifies the current load, so a slow answer of an old one is dropped. */
   private generation = 0;
   private loading: AbortController | null = null;
+  /** The commits of the map, by hash: the only ones whose detail may be read (FR-026). */
+  private known = new Set<string>();
+  private incoming = new Set<string>();
+  /** The commit selected in this map, or null (read by the "Commit changes" view later). */
+  private selected: string | null = null;
+  private readonly details = new Map<string, CommitDetail>();
 
   constructor(
     readonly entry: RepoEntry,
@@ -96,6 +106,16 @@ class MapPanel {
     void this.panel.webview.postMessage(message);
   }
 
+  /** Handles a message as if the webview had sent it (the integration tests play the webview). */
+  deliver(raw: unknown): Promise<void> {
+    return this.onMessage(raw);
+  }
+
+  /** The height saved for the strip, or the starting one. */
+  private stripHeight(): number {
+    return this.deps.context.globalState.get<number>(STRIP_HEIGHT_KEY, DEFAULT_STRIP_HEIGHT);
+  }
+
   private async onMessage(raw: unknown): Promise<void> {
     const message: WebviewMessage | null = parseWebviewMessage(raw);
     if (!message) {
@@ -117,9 +137,65 @@ class MapPanel {
       case 'log':
         this.deps.logger[message.level](`map: ${message.message}`);
         break;
-      default:
-        // The other messages belong to later stories (selection, detail, strip height...).
+      case 'requestDetail':
+        await this.sendDetail(message.hash);
         break;
+      case 'copyHash':
+        // Only a commit of this map is copied (the webview could be sending anything).
+        if (this.known.has(message.hash)) await vscode.env.clipboard.writeText(message.hash);
+        break;
+      case 'selectCommit':
+        this.selected = message.hash !== null && this.known.has(message.hash) ? message.hash : null;
+        break;
+      case 'setStripHeight':
+        await this.deps.context.globalState.update(
+          STRIP_HEIGHT_KEY,
+          savedStripHeight(message.height),
+        );
+        break;
+      default:
+        // The other messages belong to later stories (changes of the commit, search...).
+        break;
+    }
+  }
+
+  /** Answers `requestDetail`: the detail of a commit of the map, or why it could not be read. */
+  private async sendDetail(hash: string): Promise<void> {
+    if (!this.known.has(hash)) {
+      this.send({
+        type: 'commitDetail',
+        hash,
+        error: vscode.l10n.t('This commit is no longer on the map.'),
+      });
+      return;
+    }
+    const cached = this.details.get(hash);
+    if (cached) {
+      this.send({ type: 'commitDetail', hash, detail: cached });
+      return;
+    }
+    try {
+      const detail = await readCommitDetail(hash, {
+        cwd: this.entry.path,
+        gitPath: resolveGitPath(),
+        isAvailable: (parent) => this.known.has(parent),
+      });
+      if (this.disposed) return;
+      this.details.set(hash, detail);
+      if (this.details.size > DETAIL_CACHE_SIZE) {
+        const oldest = this.details.keys().next().value;
+        if (oldest !== undefined) this.details.delete(oldest);
+      }
+      this.send({ type: 'commitDetail', hash, detail });
+    } catch (error) {
+      if (this.disposed) return;
+      const kind = error instanceof GitError ? error.kind : 'unexpected';
+      this.deps.logger.warn(`map: could not read the detail of a commit (${kind})`);
+      this.send({
+        type: 'commitDetail',
+        hash,
+        error: vscode.l10n.t('Could not read the commit details.'),
+      });
     }
   }
 
@@ -132,10 +208,7 @@ class MapPanel {
       theme: themeKind(),
       reduceMotion:
         vscode.workspace.getConfiguration('workbench').get<string>('reduceMotion') === 'on',
-      stripHeight: this.deps.context.globalState.get<number>(
-        STRIP_HEIGHT_KEY,
-        DEFAULT_STRIP_HEIGHT,
-      ),
+      stripHeight: this.stripHeight(),
       l10n: webviewStrings(),
       state: null,
     });
@@ -177,10 +250,19 @@ class MapPanel {
       { cwd, gitPath, recenterOnHead: refresh },
       {
         onBlock: (message) => {
-          if (!stale()) this.send(message);
+          if (stale()) return;
+          // The hashes of the map are collected as the blocks arrive.
+          if (message.first) this.incoming = new Set();
+          for (const hash of message.commits.hash) this.incoming.add(hash);
+          this.send(message);
         },
         onEnd: (message) => {
-          if (!stale()) this.send(message);
+          if (stale()) return;
+          // The new map replaces the old one; what was read of its parents is read again.
+          this.known = this.incoming;
+          this.details.clear();
+          if (this.selected !== null && !this.known.has(this.selected)) this.selected = null;
+          this.send(message);
         },
       },
       controller.signal,
@@ -206,6 +288,11 @@ export class MapPanels implements vscode.Disposable {
     }
     this.panels.set(entry.key, new MapPanel(entry, this.deps, () => this.panels.delete(entry.key)));
     return 'opened';
+  }
+
+  /** Handles a message as if the webview of the map of `key` had sent it (tests only). */
+  async deliver(key: string, raw: unknown): Promise<void> {
+    await this.panels.get(key)?.deliver(raw);
   }
 
   /** Sends a command to the map that has the focus, or else to the one that is visible. */

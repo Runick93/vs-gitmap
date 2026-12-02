@@ -14,11 +14,23 @@ import { buildChrome, updateFooter, type ChromeElements } from './chrome';
 import { buildFloatingControl, type FloatingControl } from './floating-control';
 import { attachInput } from './input';
 import { legendEntries, renderLegend } from './legend';
-import { MARGIN_X, MARGIN_Y, X_STEP, worldX, worldY, type Bounds, type Size } from './geometry';
+import {
+  HIT_RADIUS,
+  MARGIN_X,
+  MARGIN_Y,
+  X_STEP,
+  worldX,
+  worldY,
+  type Bounds,
+  type Size,
+} from './geometry';
+import { buildHitGrid, commitTitle, hitTest, type HitGrid } from './hit-test';
 import { SnapshotAssembler, loadSavedView, viewToState, type MapData } from './state';
 import { renderStatusView } from './status-view';
+import { attachStripResize, type StripCommit } from './strip';
+import { DEFAULT_STRIP_HEIGHT, shownStripHeight } from './strip-height';
 import { paletteFor, readUiColors, themeFromClasses, type Palette, type UiColors } from './theme';
-import { centerOn, fitView, resetView, stepZoom, type Viewport } from './viewport';
+import { centerOn, fitView, resetView, screenToWorld, stepZoom, type Viewport } from './viewport';
 
 interface VsCodeApi {
   postMessage(message: unknown): void;
@@ -44,6 +56,13 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let area: Size = { width: 0, height: 0 };
 let data: MapData | null = null;
 let view: Viewport = { zoom: 1, panX: 0, panY: 0 };
+let hitGrid: HitGrid | null = null;
+/** The selected commit by hash, and the node that was clicked (a repeated node of develop counts). */
+let selectedHash: string | null = null;
+let selectedNode = -1;
+/** The height of the strip that was chosen; what is shown may be smaller in a low editor. */
+let chosenStripHeight = DEFAULT_STRIP_HEIGHT;
+let hoverFrame = 0;
 let status: StatusName = 'loading';
 let reason: NoDataReason | undefined;
 let detail: { required?: string; installed?: string } | undefined;
@@ -94,7 +113,12 @@ function setView(next: Viewport): void {
 /** The zoom and the pan survive the map being hidden and shown again (FR-009). */
 function saveView(): void {
   const previous = validateViewState(vscode.getState());
-  const state = viewToState(repo.path, view, previous?.repoKey === repo.path ? previous : null);
+  const state = viewToState(
+    repo.path,
+    view,
+    previous?.repoKey === repo.path ? previous : null,
+    selectedHash,
+  );
   vscode.setState(state);
   vscode.postMessage({ type: 'viewState', state });
 }
@@ -121,7 +145,17 @@ function paint(): void {
   if (needsPlacement) placeView();
   const pixelRatio = window.devicePixelRatio || 1;
   mapCanvas.resize(area, pixelRatio);
-  mapCanvas.draw({ data, view, area, pixelRatio, palette, ui, t, selected: -1, ringTime: 0 });
+  mapCanvas.draw({
+    data,
+    view,
+    area,
+    pixelRatio,
+    palette,
+    ui,
+    t,
+    selected: selectedNode,
+    ringTime: 0,
+  });
   if (reportPending && data) {
     reportPending = false;
     vscode.postMessage({
@@ -134,6 +168,87 @@ function paint(): void {
 
 function invalidate(): void {
   if (frame === 0) frame = requestAnimationFrame(paint);
+}
+
+/** What the strip shows of a node, from what the map already knows (FR-026). */
+function stripCommitOf(map: MapData, node: number): StripCommit | null {
+  const clicked = map.commits[node];
+  if (!clicked) return null;
+  // A repeated node of develop means the real commit, which holds the line and the parents.
+  const realIndex = clicked.ghostOf === -1 ? node : clicked.ghostOf;
+  const real = map.commits[realIndex];
+  if (!real) return null;
+  const refs = [
+    ...(map.refsByCommit.get(realIndex) ?? []),
+    ...(map.refsByCommit.get(map.ghostByReal.get(realIndex) ?? -1) ?? []),
+  ].flatMap((ref) =>
+    ref.kind === 'branch' || ref.kind === 'tag' ? [{ name: ref.name, kind: ref.kind }] : [],
+  );
+  return {
+    hash: real.hash,
+    short: real.short,
+    kind: real.kind,
+    branch: map.lineOfCommit[realIndex]?.branch ?? null,
+    title: real.subject === '' ? real.short : real.subject,
+    refs,
+    parents: real.parents.map((parent) => {
+      const found = parent < 0 ? undefined : map.commits[parent];
+      return found ? { short: found.short, available: true } : { short: '…', available: false };
+    }),
+  };
+}
+
+/** Selects the node `index` (or nothing, with -1) and asks for the detail of its commit. */
+function select(index: number): void {
+  const next = data ? stripCommitOf(data, index) : null;
+  if (!next) {
+    if (selectedHash === null) return;
+    selectedHash = null;
+    selectedNode = -1;
+    chrome?.stripApi.show(null);
+    vscode.postMessage({ type: 'selectCommit', hash: null });
+  } else {
+    if (selectedNode === index) return;
+    const changed = selectedHash !== next.hash;
+    selectedHash = next.hash;
+    selectedNode = index;
+    chrome?.stripApi.show(next);
+    if (changed) {
+      vscode.postMessage({ type: 'selectCommit', hash: next.hash });
+      vscode.postMessage({ type: 'requestDetail', hash: next.hash });
+    }
+  }
+  invalidate();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveView, 250);
+}
+
+/** Keeps the selection after the map was replaced: it goes if its commit is gone. */
+function revalidateSelection(map: MapData): void {
+  if (selectedHash === null) return;
+  const index = map.indexByHash.get(selectedHash);
+  if (index === undefined) {
+    select(-1);
+    return;
+  }
+  // The same commit, found again; the strip keeps what it shows (and its scroll).
+  selectedNode = index;
+  const next = stripCommitOf(map, index);
+  if (next) chrome?.stripApi.show(next);
+}
+
+function nodeAt(event: MouseEvent): number {
+  if (!chrome || !data || !hitGrid) return -1;
+  const rect = chrome.area.getBoundingClientRect();
+  const point = screenToWorld(view, { x: event.clientX - rect.left, y: event.clientY - rect.top });
+  return hitTest(hitGrid, data, point, { radius: HIT_RADIUS / view.zoom });
+}
+
+/** The height of the strip that is drawn, which depends on the room the editor leaves. */
+function applyStripHeight(): void {
+  if (!chrome) return;
+  const available = chrome.area.clientHeight + chrome.strip.offsetHeight;
+  chrome.strip.style.height = `${shownStripHeight(chosenStripHeight, available)}px`;
 }
 
 function refreshLegend(): void {
@@ -175,6 +290,8 @@ function buildUi(stripHeight: number): void {
     t,
     onRefresh: () => vscode.postMessage({ type: 'refresh' }),
     onFit: fit,
+    onCopyHash: (hash) => vscode.postMessage({ type: 'copyHash', hash }),
+    onViewChanges: (hash) => vscode.postMessage({ type: 'openChanges', hash }),
   });
   floating = buildFloatingControl({
     t,
@@ -186,13 +303,37 @@ function buildUi(stripHeight: number): void {
   chrome.floating.replaceChildren(floating.element);
   detachInput?.();
   detachInput = attachInput(chrome.area, { getView: () => view, setView, onReset: reset });
-  chrome.strip.style.height = `${stripHeight}px`;
+  chosenStripHeight = stripHeight;
+  attachStripResize(chrome.stripApi.grip, {
+    getHeight: () => chrome?.strip.offsetHeight ?? chosenStripHeight,
+    getAvailable: () => (chrome ? chrome.area.clientHeight + chrome.strip.offsetHeight : 0),
+    onChange: (height) => {
+      chosenStripHeight = height;
+      applyStripHeight();
+    },
+    onCommit: (height) => vscode.postMessage({ type: 'setStripHeight', height }),
+  });
+  chrome.area.addEventListener('click', (event) => {
+    // Only a click on the map itself: the buttons over it have their own meaning.
+    if (event.target === chrome?.canvas) select(nodeAt(event));
+  });
+  chrome.area.addEventListener('mousemove', (event) => {
+    if (hoverFrame !== 0) return;
+    hoverFrame = requestAnimationFrame(() => {
+      hoverFrame = 0;
+      if (!chrome) return;
+      const node = event.buttons === 0 ? nodeAt(event) : -1;
+      chrome.area.title = data && node >= 0 ? commitTitle(data, node) : '';
+    });
+  });
   mapCanvas = new MapCanvas(chrome.canvas);
   new ResizeObserver(() => {
     if (!chrome) return;
     area = { width: chrome.area.clientWidth, height: chrome.area.clientHeight };
+    applyStripHeight();
     invalidate();
   }).observe(chrome.area);
+  applyStripHeight();
   area = { width: chrome.area.clientWidth, height: chrome.area.clientHeight };
 }
 
@@ -236,6 +377,7 @@ function handle(message: ExtensionMessage): void {
       } else {
         const firstMap = data === null;
         data = map;
+        hitGrid = buildHitGrid(map);
         needsPlacement = firstMap || map.recenterOnHead;
         keepZoomOnPlacement = !firstMap;
         // A view saved by the webview (it was hidden and shown again) comes back as it was.
@@ -246,11 +388,25 @@ function handle(message: ExtensionMessage): void {
           floating?.update(view.zoom);
         }
         reportPending = true;
+        if (firstMap) {
+          // A selection saved with the view (the tab was hidden and shown again) comes back.
+          const savedSelection = validateViewState(vscode.getState());
+          if (savedSelection?.repoKey === repo.path && savedSelection.selected !== null) {
+            const index = map.indexByHash.get(savedSelection.selected);
+            if (index !== undefined) select(index);
+          }
+        } else revalidateSelection(map);
       }
       refreshStates();
       invalidate();
       break;
     }
+    case 'commitDetail':
+      // The answer for a commit that is no longer the selected one is of no use.
+      if (message.hash !== selectedHash) break;
+      if (message.detail) chrome?.stripApi.setDetail(message.detail);
+      else if (message.error !== undefined) chrome?.stripApi.setError(message.error);
+      break;
     case 'command':
       if (message.name === 'fit') fit();
       else if (message.name === 'reset') reset();

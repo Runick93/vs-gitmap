@@ -171,6 +171,25 @@ export function successiveFeaturesSpec(): RepoSpec {
   return { commits };
 }
 
+/** Commits to inspect in the strip (US5): bullets, a co-author, a tag and a commit of a line without a branch. */
+export function stripSpec(): RepoSpec {
+  return {
+    commits: [
+      commit('c1', MAIN, 1, { 'a.txt': 'a\n' }),
+      {
+        ...commit('c2', MAIN, 2, { 'a.txt': 'a2\n', 'b.txt': 'b\n' }),
+        message:
+          'Add login form\n\nThe form now:\n- validates the email\n* shows the errors\n\nCo-authored-by: Grace Hopper <grace@example.com>\n',
+      },
+      commit('u1', 'refs/heads/topic', 3, { 'u.txt': 'u\n' }, { parents: ['c2'] }),
+      { ...commit('m1', MAIN, 4, {}), message: "Merge branch 'topic'", parents: ['c2', 'u1'] },
+    ],
+    tags: [{ name: 'v1.0', target: 'c2' }],
+    // `topic` is gone: its commit is only reachable through the merge (a line without a branch).
+    deleteRefs: ['refs/heads/topic'],
+  };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Factories (build the repository on disk)
 // ---------------------------------------------------------------------------------------------
@@ -184,6 +203,7 @@ export const binaries = (): Promise<FixtureRepo> => buildRepo(binariesSpec());
 export const nonUtf8 = (): Promise<FixtureRepo> => buildRepo(nonUtf8Spec());
 export const remoteBranches = (): Promise<FixtureRepo> => buildRepo(remoteBranchesSpec());
 export const successiveFeatures = (): Promise<FixtureRepo> => buildRepo(successiveFeaturesSpec());
+export const stripScenario = (): Promise<FixtureRepo> => buildRepo(stripSpec());
 
 /** A repository with no commits (FR-008: "No Data"). */
 export const empty = (): Promise<FixtureRepo> => initEmptyRepo();

@@ -214,21 +214,21 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 5 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T093 [P] [US5] Prueba unitaria del analizador del detalle (viñetas `- ` y `* `, coautores `Co-authored-by:` fuera del cuerpo, fecha del committer, padres no disponibles) en `tests/unit/git/parse-detail.test.ts` (AC-37)
-- [ ] T094 [P] [US5] Prueba unitaria de la selección y del acierto de click (nodo, fondo vacío, ramas ocultas) y del título al pasar el cursor en `tests/unit/webview/hit-test.test.ts` (AC-33)
-- [ ] T095 [P] [US5] Prueba unitaria del alto de la franja (inicio en 240, mínimo 210, el mapa nunca menos de 200, achicado en un editor bajo sin cambiar el valor elegido) en `tests/unit/webview/strip-height.test.ts` (AC-61)
-- [ ] T096 [P] [US5] Prueba unitaria del desplazamiento del mensaje de la franja (se mueve el mensaje y no las demás fichas, y otro commit empieza desde arriba) en `tests/unit/webview/strip-scroll.test.ts` (AC-63)
-- [ ] T097 [P] [US5] Prueba de integración de la franja: detalle de un commit con tag, copiar el hash al portapapeles con "Hash copiado", rama en un commit de una línea sin rama, el aviso de la franja cuando el detalle no se puede leer o un padre no está disponible, y el alto de la franja guardado entre ventanas, en `tests/integration/strip.test.ts` (AC-35, AC-36, AC-50, AC-62)
+- [X] T093 [P] [US5] Prueba unitaria del analizador del detalle (viñetas `- ` y `* `, coautores `Co-authored-by:` fuera del cuerpo, fecha del committer, padres no disponibles) en `tests/unit/git/parse-detail.test.ts` (AC-37)
+- [X] T094 [P] [US5] Prueba unitaria de la selección y del acierto de click (nodo, fondo vacío, ramas ocultas) y del título al pasar el cursor en `tests/unit/webview/hit-test.test.ts` (AC-33)
+- [X] T095 [P] [US5] Prueba unitaria del alto de la franja (inicio en 240, mínimo 210, el mapa nunca menos de 200, achicado en un editor bajo sin cambiar el valor elegido) en `tests/unit/webview/strip-height.test.ts` (AC-61)
+- [X] T096 [P] [US5] Prueba unitaria del desplazamiento del mensaje de la franja (se mueve el mensaje y no las demás fichas, y otro commit empieza desde arriba) en `tests/unit/webview/strip-scroll.test.ts` (AC-63)
+- [X] T097 [P] [US5] Prueba de integración de la franja: detalle de un commit con tag, copiar el hash al portapapeles con "Hash copiado", rama en un commit de una línea sin rama, el aviso de la franja cuando el detalle no se puede leer o un padre no está disponible, y el alto de la franja guardado entre ventanas, en `tests/integration/strip.test.ts` (AC-35, AC-36, AC-50, AC-62)
 
 ### Implementation for User Story 5
 
-- [ ] T098 [P] [US5] Implementar la lectura del detalle bajo demanda en `src/git/commit-detail.ts` y su analizador en `src/git/parse/detail.ts` (data-model.md `CommitDetail.bulletLines`, `CommitDetail.coAuthors`, `CommitDetail.parents`)
-- [ ] T099 [US5] Manejar `requestDetail`, `commitDetail` y `copyHash` validando el hash contra el snapshot en `src/map/commit-service.ts` y `src/map/map-panel.ts` (depende de T098)
-- [ ] T100 [P] [US5] Implementar la selección, el acierto de click con grilla espacial y el título del commit al pasar el cursor (*tooltip*, con el mismo texto que se anuncia al seleccionar con teclado) en `src/webview/hit-test.ts` y `src/webview/canvas-renderer.ts`
-- [ ] T101 [US5] Implementar la franja en `src/webview/strip.ts`: arriba rama con ícono, tipo, hash corto con copia y botón "Ver cambios"; abajo mensaje con viñetas con barra de desplazamiento y tabla de datos de una línea cada uno; sin selección "Sin selección" con el botón deshabilitado; y el aviso de lectura fallida del detalle (`commitDetail.error`) y de padres no disponibles (depende de T099, T100)
-- [ ] T102 [US5] Implementar el redimensionado por arrastre del borde superior y guardar el alto en `globalState` con `setStripHeight` en `src/webview/strip.ts` y `src/map/map-panel.ts` (data-model.md `Persisted.gitmap.stripHeight`)
-- [ ] T103 [P] [US5] Agregar el formato de fecha y hora del idioma de VS Code y los textos de esta historia en `src/l10n/strings.ts`, `package.nls.es.json` y `l10n/bundle.l10n.es.json`
-- [ ] T104 [US5] Enviar `selectCommit` al seleccionar o deseleccionar y marcar el anillo de selección en `src/webview/main.ts` y `src/webview/canvas-renderer.ts`
+- [X] T098 [P] [US5] Implementar la lectura del detalle bajo demanda en `src/git/commit-detail.ts` y su analizador en `src/git/parse/detail.ts` (data-model.md `CommitDetail.bulletLines`, `CommitDetail.coAuthors`, `CommitDetail.parents`)
+- [X] T099 [US5] Manejar `requestDetail`, `commitDetail` y `copyHash` validando el hash contra el snapshot en `src/map/commit-service.ts` y `src/map/map-panel.ts` (depende de T098)
+- [X] T100 [P] [US5] Implementar la selección, el acierto de click con grilla espacial y el título del commit al pasar el cursor (*tooltip*, con el mismo texto que se anuncia al seleccionar con teclado) en `src/webview/hit-test.ts` y `src/webview/canvas-renderer.ts`
+- [X] T101 [US5] Implementar la franja en `src/webview/strip.ts`: arriba rama con ícono, tipo, hash corto con copia y botón "Ver cambios"; abajo mensaje con viñetas con barra de desplazamiento y tabla de datos de una línea cada uno; sin selección "Sin selección" con el botón deshabilitado; y el aviso de lectura fallida del detalle (`commitDetail.error`) y de padres no disponibles (depende de T099, T100)
+- [X] T102 [US5] Implementar el redimensionado por arrastre del borde superior y guardar el alto en `globalState` con `setStripHeight` en `src/webview/strip.ts` y `src/map/map-panel.ts` (data-model.md `Persisted.gitmap.stripHeight`)
+- [X] T103 [P] [US5] Agregar el formato de fecha y hora del idioma de VS Code y los textos de esta historia en `src/l10n/strings.ts`, `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [X] T104 [US5] Enviar `selectCommit` al seleccionar o deseleccionar y marcar el anillo de selección en `src/webview/main.ts` y `src/webview/canvas-renderer.ts`
 
 **Checkpoint**: US1 a US5 funcionan: el flujo central de la extensión está completo.
 

@@ -3,12 +3,17 @@
 // Built with the DOM API only.
 import { fillPlaceholders } from '../shared/nodata-text';
 import type { StatusName } from '../shared/protocol';
+import { buildStrip, type Strip } from './strip';
 
 export interface ChromeDeps {
   /** Translation of an English text; returns the text itself when there is none. */
   t(key: string): string;
   onRefresh(): void;
   onFit(): void;
+  /** Date and time in the language of VS Code; defaults to the language of the page. */
+  formatDate?(seconds: number): string;
+  onCopyHash?(hash: string): void;
+  onViewChanges?(hash: string): void;
 }
 
 export interface ChromeElements {
@@ -23,7 +28,8 @@ export interface ChromeElements {
   /** Where the states "Loading…" and "No Data" are shown over the map. */
   overlay: HTMLElement;
   strip: HTMLElement;
-  stripButton: HTMLButtonElement;
+  /** The content and the behaviour of the strip. */
+  stripApi: Strip;
   footerStatus: HTMLElement;
   footerBranches: HTMLElement;
   footerCommits: HTMLElement;
@@ -52,6 +58,20 @@ function button(label: string, action: string, onClick: () => void): HTMLButtonE
   node.dataset.action = action;
   node.addEventListener('click', onClick);
   return node;
+}
+
+/** Date and time in the language of the page, which is the one of VS Code (FR-026). */
+function defaultFormatDate(seconds: number): string {
+  const language = document.documentElement.lang || undefined;
+  try {
+    return new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(
+      new Date(seconds * 1000),
+    );
+  } catch {
+    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
+      new Date(seconds * 1000),
+    );
+  }
 }
 
 export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements {
@@ -93,12 +113,13 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
   );
   area.append(canvas, legend, overlay, hint, floating);
 
-  const strip = element('section', 'strip');
-  const stripTitle = element('p', 'strip-title', t('No selection'));
-  const stripText = element('p', 'strip-text', t('Select a commit on the map'));
-  const stripButton = button(t('View changes'), 'view-changes', () => undefined);
-  stripButton.disabled = true;
-  strip.append(stripTitle, stripText, stripButton);
+  const stripApi = buildStrip({
+    t,
+    formatDate: deps.formatDate ?? defaultFormatDate,
+    onCopyHash: deps.onCopyHash ?? (() => undefined),
+    onViewChanges: deps.onViewChanges ?? (() => undefined),
+  });
+  const strip = stripApi.element;
 
   const footer = element('footer', 'footer');
   const footerStatus = element('span', 'footer-status');
@@ -123,7 +144,7 @@ export function buildChrome(root: HTMLElement, deps: ChromeDeps): ChromeElements
     legend,
     overlay,
     strip,
-    stripButton,
+    stripApi,
     footerStatus,
     footerBranches,
     footerCommits,

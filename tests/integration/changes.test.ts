@@ -71,24 +71,47 @@ suite('the changes of a commit (US6)', () => {
     });
   });
 
-  test('opens the diff of the first file in a group beside the map, which stays as it is (AC-34)', async () => {
+  const setDiffLocation = (value: string | undefined): Thenable<void> =>
+    vscode.workspace
+      .getConfiguration('gitmap')
+      .update('diffLocation', value, vscode.ConfigurationTarget.Global);
+
+  test('opens the diff in a tab of the group of the map, with no new group (AC-77)', async () => {
     await withRepo(changesScenario, async (context) => {
       const key = await openMap(context);
+      const groups = vscode.window.tabGroups.all.length;
       const mapColumn = vscode.window.tabGroups.activeTabGroup.viewColumn;
       await openChanges(context, key, 'c3');
       const short = context.repo.sha('c3').slice(0, 7);
       const diff = await waitForDiff(`a.txt (${short})`);
-      assert.notStrictEqual(diff.column, mapColumn, 'the diff is not in the group of the map');
-      const maps = vscode.window.tabGroups.all
-        .flatMap((group) => group.tabs)
-        .filter((tab) => tab.label.startsWith('GitMap'));
-      assert.strictEqual(maps.length, 1, 'the map is still open');
-      // A second file goes to the same group: no third group appears.
-      const groups = vscode.window.tabGroups.all.length;
-      await context.api.openChangedFile('c.txt');
-      await waitForDiff(`c.txt (${short})`);
-      assert.strictEqual(vscode.window.tabGroups.all.length, groups);
+      assert.strictEqual(diff.column, mapColumn, 'the diff is in the group of the map');
+      assert.strictEqual(vscode.window.tabGroups.all.length, groups, 'no group appears');
     });
+  });
+
+  test('opens the diff of the first file in a group beside the map, which stays as it is (AC-34, AC-77)', async () => {
+    await setDiffLocation('beside');
+    try {
+      await withRepo(changesScenario, async (context) => {
+        const key = await openMap(context);
+        const mapColumn = vscode.window.tabGroups.activeTabGroup.viewColumn;
+        await openChanges(context, key, 'c3');
+        const short = context.repo.sha('c3').slice(0, 7);
+        const diff = await waitForDiff(`a.txt (${short})`);
+        assert.notStrictEqual(diff.column, mapColumn, 'the diff is not in the group of the map');
+        const maps = vscode.window.tabGroups.all
+          .flatMap((group) => group.tabs)
+          .filter((tab) => tab.label.startsWith('GitMap'));
+        assert.strictEqual(maps.length, 1, 'the map is still open');
+        // A second file goes to the same group: no third group appears.
+        const groups = vscode.window.tabGroups.all.length;
+        await context.api.openChangedFile('c.txt');
+        await waitForDiff(`c.txt (${short})`);
+        assert.strictEqual(vscode.window.tabGroups.all.length, groups);
+      });
+    } finally {
+      await setDiffLocation(undefined);
+    }
   });
 
   test('shows the version of the parent on the left and the one of the commit on the right (AC-38)', async () => {

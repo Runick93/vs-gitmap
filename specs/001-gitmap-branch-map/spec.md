@@ -360,6 +360,7 @@ La persona puede abrir cualquier repositorio, incluso no confiable, con la certe
 - **FR-048** (RF-48): Al pasar el mouse sobre la línea de una rama, el mapa DEBE mostrar una descripción emergente con su nombre completo; sobre un commit, su título; sobre un segmento sin rama, nada.
 - **FR-049** (RF-49): El mapa DEBE dibujar sobre cada commit y merge una barra vertical tenue y, en el borde superior del área visible, la fecha DD/MM/AAAA y debajo la hora HH:MM, ralas con poco zoom y ausentes bajo el umbral de detalle; sin barra los commits ocultos y los nodos repetidos de `develop`.
 - **FR-050** (RF-50): Un click en una rama de la vista "Ramas" DEBE seleccionar y centrar su primer commit propio (o su punta si no tiene) y mostrarla si estaba oculta; ocultar y mostrar se hace solo con su ojito.
+- **FR-051** (RF-51): El diff de un commit se abre, según `gitmap.diffLocation`, en una pestaña del grupo del mapa (`tab`, por defecto) o en un grupo al costado (`beside`). (AC-77)
 
 ### Key Entities *(include if feature involves data)*
 

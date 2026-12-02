@@ -550,3 +550,8 @@ Decisión del usuario: la franja le saca alto al código al revisar un diff; se 
 - [X] T204 Implementar la descripción emergente de rama en `src/webview/branch-hit.ts` y `src/webview/main.ts` per RF-48
 - [X] T205 Implementar ir al origen de la rama: `src/webview/branch-origin.ts`, mensaje `goToBranch` en `src/shared/protocol.ts`, comando `gitmap.goToBranch` en `src/views/branches-view.ts`, `src/map/map-panel.ts` y el manifiesto per RF-50
 - [X] T206 [P] Prueba de integración: el click en una rama de la vista "Ramas" selecciona el primer commit propio y el ojito sigue ocultando, en `tests/integration/branches-view.test.ts` per RF-50
+
+## Phase 20: Ubicación del diff (RF-51)
+
+- [X] T207 [P] Prueba de integración de AC-77 en `tests/integration/changes.test.ts`: con `tab` el diff queda en el grupo del mapa sin crear grupos; con `beside`, en otro grupo
+- [X] T208 Implementar el ajuste `gitmap.diffLocation` en `src/diff/open-diff.ts`, `package.json`, `package.nls*.json` per RF-51 (depende de T207)

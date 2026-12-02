@@ -94,6 +94,7 @@ Que cualquier usuario de VS Code pueda abrir sus repositorios Git locales en una
 - RF-48: Al pasar el mouse sobre la línea de una rama (no sobre un commit) el mapa debe mostrar una descripción emergente con el nombre completo de la rama; sobre un commit sigue mostrando su título (RF-35); sobre la línea de una rama ya borrada muestra el nombre que dice el merge que la integró (`Merge branch 'x'`, `Merge pull request #N from o/x`, `Merged in x`) y, si el merge no lo dice, no muestra nada.
 - RF-49: El mapa debe dibujar sobre cada commit y merge una barra vertical tenue y, en el borde superior del área visible, la fecha (DD/MM/AAAA) y debajo la hora (HH:MM) del commit, en la zona horaria de VS Code. Con poco zoom las barras se ralean para que los textos no se superpongan y bajo el umbral de detalle (RF-21, R5) no se dibujan; los commits ocultos (RF-40) y los nodos repetidos de `develop` no llevan barra.
 - RF-50: Un click en una rama de la vista "Ramas" debe llevar el mapa al origen de esa rama: selecciona y centra su primer commit propio, el que sale del padre donde se bifurcó, y si la rama no tiene commits propios, su punta; si la rama está oculta, la vuelve a mostrar. Ocultar y mostrar una rama pasa a hacerse solo con su ojito (RF-40).
+- RF-51: El diff de un commit debe abrirse, según el ajuste `gitmap.diffLocation`, en una pestaña nueva del mismo grupo de editores que el mapa (`tab`, por defecto), de modo que use todo el ancho del editor, o en un grupo al costado del mapa (`beside`). Con `tab`, los diffs siguientes reemplazan la pestaña de vista previa y el mapa queda en su pestaña, con su zoom, posición y selección al volver (RF-09). El ajuste rige para los diffs que se abren después de cambiarlo.
 
 ## Requerimientos No Funcionales
 
@@ -187,6 +188,7 @@ Que cualquier usuario de VS Code pueda abrir sus repositorios Git locales en una
 - AC-74 (RF-48): Dado un mapa con las ramas `main` y `feature/x`, cuando el usuario pasa el mouse sobre la línea de `feature/x` lejos de un commit, entonces ve una descripción emergente "feature/x"; sobre un commit ve su título.
 - AC-75 (RF-49): Dado un commit con fecha 05/03/2026 14:07, cuando el usuario mira el mapa con zoom de 100 %, entonces ve una barra vertical sobre el commit con "05/03/2026" y debajo "14:07" en el borde superior; con zoom de 30 % no se ven las barras.
 - AC-76 (RF-50): Dadas las ramas `main` y `feature/x` (con commits propios), cuando el usuario hace click en `feature/x` en la vista "Ramas", entonces el mapa selecciona y centra el primer commit propio de `feature/x`; con la rama oculta, además la vuelve a mostrar.
+- AC-77 (RF-51): Dado un commit con cambios, cuando el usuario abre su diff con el ajuste `gitmap.diffLocation` en `tab`, entonces el diff se abre en una pestaña del mismo grupo que el mapa y no aparece un grupo nuevo; con `beside`, se abre en otro grupo al costado y el mapa sigue visible.
 
 ## Fuera de Alcance
 

@@ -50,29 +50,36 @@ suite('a refresh that fails or loses the selection (US8)', () => {
   });
 
   test('a selected commit that disappears is reported and its diffs stay open (R16)', async () => {
-    await withRepo(linear, async (context) => {
-      const entry = await openMap(context, context.repo.dir);
-      const tip = context.repo.sha('c3');
-      await context.api.postFromWebview(entry.key, { type: 'selectCommit', hash: tip });
-      await context.api.postFromWebview(entry.key, { type: 'openChanges', hash: tip });
-      const changes = await context.api.getChanges();
-      assert.strictEqual(changes.status, 'ready');
-      const file = changes.files[0];
-      assert.ok(file);
-      await context.api.openChangedFile(file.path);
-      const diffs = (): number =>
-        vscode.window.tabGroups.all
-          .flatMap((group) => group.tabs)
-          .filter((tab) => tab.input instanceof vscode.TabInputTextDiff).length;
-      assert.strictEqual(diffs(), 1);
+    // The map must stay visible to read the change, so the diff goes beside it (RF-51).
+    const diffLocation = vscode.workspace.getConfiguration('gitmap');
+    await diffLocation.update('diffLocation', 'beside', vscode.ConfigurationTarget.Global);
+    try {
+      await withRepo(linear, async (context) => {
+        const entry = await openMap(context, context.repo.dir);
+        const tip = context.repo.sha('c3');
+        await context.api.postFromWebview(entry.key, { type: 'selectCommit', hash: tip });
+        await context.api.postFromWebview(entry.key, { type: 'openChanges', hash: tip });
+        const changes = await context.api.getChanges();
+        assert.strictEqual(changes.status, 'ready');
+        const file = changes.files[0];
+        assert.ok(file);
+        await context.api.openChangedFile(file.path);
+        const diffs = (): number =>
+          vscode.window.tabGroups.all
+            .flatMap((group) => group.tabs)
+            .filter((tab) => tab.input instanceof vscode.TabInputTextDiff).length;
+        assert.strictEqual(diffs(), 1);
 
-      // The branch goes back one commit from outside: the selected one is no longer on the map.
-      await context.repo.git('update-ref', 'refs/heads/main', context.repo.sha('c2'));
-      await context.rebaseline();
-      await untilMap(context, entry.key, (end) => end.counts.commits === 2, 15_000);
+        // The branch goes back one commit from outside: the selected one is no longer on the map.
+        await context.repo.git('update-ref', 'refs/heads/main', context.repo.sha('c2'));
+        await context.rebaseline();
+        await untilMap(context, entry.key, (end) => end.counts.commits === 2, 15_000);
 
-      assert.strictEqual((await context.api.getChanges()).status, 'gone');
-      assert.strictEqual(diffs(), 1);
-    });
+        assert.strictEqual((await context.api.getChanges()).status, 'gone');
+        assert.strictEqual(diffs(), 1);
+      });
+    } finally {
+      await diffLocation.update('diffLocation', undefined, vscode.ConfigurationTarget.Global);
+    }
   });
 });

@@ -31,12 +31,14 @@ export function branchAt(
   const reach = BRANCH_HIT_PX / zoom;
   let best: { name: string; distance: number } | null = null;
   for (const edge of data.edges) {
-    // Only the line of a branch: not integrations, and not the link of a repeated node.
-    if (edge.kind !== 'first' || edge.ghost) continue;
+    // Only the line of a branch, not the integrations.
+    if (edge.kind !== 'first') continue;
     if (visibility && !isEdgeVisible(visibility, edge)) continue;
     const child = data.commits[edge.from];
     const parent = data.commits[edge.to];
-    const name = data.lineOfCommit[edge.from]?.branch;
+    const line = data.lineOfCommit[edge.from];
+    // The segments of develop that a merge reveals have no branch of their own, but are develop.
+    const name = line?.branch ?? (line?.kind === 'develop' ? 'develop' : null);
     if (!child || !parent || !name) continue;
     const a = { x: worldX(parent.x), y: worldY(parent.lane) };
     const b = { x: worldX(child.x), y: worldY(child.lane) };

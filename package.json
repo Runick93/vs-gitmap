@@ -290,6 +290,19 @@
           "default": "panel",
           "description": "%config.detailsLocation.description%"
         },
+        "gitmap.diffLocation": {
+          "type": "string",
+          "enum": [
+            "tab",
+            "beside"
+          ],
+          "enumDescriptions": [
+            "%config.diffLocation.tab%",
+            "%config.diffLocation.beside%"
+          ],
+          "default": "tab",
+          "description": "%config.diffLocation.description%"
+        },
         "gitmap.gitPath": {
           "type": "string",
           "default": "",

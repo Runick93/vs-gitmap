@@ -1,5 +1,5 @@
 // Opens the native diff editor for one file of a commit (FR-027): the version of the parent on
-// the left, the version of the commit on the right, in an editor group beside the map.
+// the left, the version of the commit on the right, in a tab of the group of the map or beside it.
 import * as vscode from 'vscode';
 import type { ChangedFile } from '../shared/types';
 import { BLOB_SCHEME, EMPTY_SIDE, blobPath, blobQuery, diffTitle } from './blob-text';
@@ -41,6 +41,12 @@ export function diffUris(target: DiffTarget): { left: vscode.Uri; right: vscode.
   };
 }
 
+/** Where the diff goes: a tab of the active group (the map's) or the group beside it (RF-51). */
+function viewColumn(): vscode.ViewColumn {
+  const where = vscode.workspace.getConfiguration('gitmap').get<string>('diffLocation', 'tab');
+  return where === 'beside' ? (diffColumn() ?? vscode.ViewColumn.Beside) : vscode.ViewColumn.Active;
+}
+
 export async function openDiff(target: DiffTarget): Promise<void> {
   const { left, right } = diffUris(target);
   await vscode.commands.executeCommand(
@@ -50,7 +56,7 @@ export async function openDiff(target: DiffTarget): Promise<void> {
     diffTitle(target.file, target.short),
     {
       // The map keeps the focus, its zoom, its position and its selection (AC-34).
-      viewColumn: diffColumn() ?? vscode.ViewColumn.Beside,
+      viewColumn: viewColumn(),
       preserveFocus: true,
       preview: true,
     } satisfies vscode.TextDocumentShowOptions,

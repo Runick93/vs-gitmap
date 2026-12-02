@@ -71,6 +71,11 @@
         "title": "%command.openFolder.title%"
       },
       {
+        "command": "gitmap.refresh",
+        "category": "%command.category%",
+        "title": "%command.refresh.title%"
+      },
+      {
         "command": "gitmap.fitView",
         "category": "%command.category%",
         "title": "%command.fitView.title%"

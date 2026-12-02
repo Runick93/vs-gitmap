@@ -326,18 +326,18 @@ description: "Lista de tareas de GitMap para VS Code — Mapa interactivo de ram
 
 ### Tests for User Story 8 (escribirlos primero y verlos fallar) ⚠️
 
-- [ ] T141 [P] [US8] Prueba unitaria del *debounce* (cola de 250 ms, máximo de espera de 600 ms) y de la espera de archivos `.lock` en `tests/unit/watch/debounce.test.ts`
-- [ ] T142 [P] [US8] Prueba de integración de actualización: un commit y un cambio de rama externos se reflejan en menos de 1 s (AC-27, SC-012), un mapa oculto se actualiza al mostrarse, "Refrescar" relee (AC-28), el zoom se conserva y la vista se centra en `HEAD` (AC-70), en `tests/integration/auto-refresh.test.ts`
-- [ ] T143 [P] [US8] Prueba de integración de la lectura fallida (se conserva el último mapa válido y el siguiente evento reintenta) y del commit seleccionado que desaparece tras actualizar (la lista avisa y los diffs abiertos siguen) en `tests/integration/refresh-failure.test.ts`
+- [X] T141 [P] [US8] Prueba unitaria del *debounce* (cola de 250 ms, máximo de espera de 600 ms) y de la espera de archivos `.lock` en `tests/unit/watch/debounce.test.ts`
+- [X] T142 [P] [US8] Prueba de integración de actualización: un commit y un cambio de rama externos se reflejan en menos de 1 s (AC-27, SC-012), un mapa oculto se actualiza al mostrarse, "Refrescar" relee (AC-28), el zoom se conserva y la vista se centra en `HEAD` (AC-70), en `tests/integration/auto-refresh.test.ts`
+- [X] T143 [P] [US8] Prueba de integración de la lectura fallida (se conserva el último mapa válido y el siguiente evento reintenta) y del commit seleccionado que desaparece tras actualizar (la lista avisa y los diffs abiertos siguen) en `tests/integration/refresh-failure.test.ts`
 
 ### Implementation for User Story 8
 
-- [ ] T144 [P] [US8] Implementar el *debounce* con máximo de espera en `src/watch/debounce.ts`
-- [ ] T145 [US8] Implementar el vigilante de `HEAD`, `refs/`, `packed-refs`, `reftable/` y de *worktrees* con espera de `.lock` en `src/watch/ref-watcher.ts` (depende de T144)
-- [ ] T146 [US8] [PROVISIONAL R16] Implementar la actualización (estado "Actualizando…", marca de desactualizado en mapas ocultos, lectura al mostrarse, `recenterOnHead` y conservación del último mapa válido) en `src/map/commit-service.ts` y `src/map/map-panel.ts` (depende de T145)
-- [ ] T147 [US8] Implementar el botón "Refrescar" y el comando `gitmap.refresh` en `src/webview/main.ts`, `src/commands/index.ts` y `package.json`
-- [ ] T148 [US8] Aplicar `recenterOnHead` conservando el zoom en `src/webview/viewport.ts` y `src/webview/state.ts`
-- [ ] T149 [P] [US8] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
+- [X] T144 [P] [US8] Implementar el *debounce* con máximo de espera en `src/watch/debounce.ts`
+- [X] T145 [US8] Implementar el vigilante de `HEAD`, `refs/`, `packed-refs`, `reftable/` y de *worktrees* con espera de `.lock` en `src/watch/ref-watcher.ts` (depende de T144)
+- [X] T146 [US8] [PROVISIONAL R16] Implementar la actualización (estado "Actualizando…", marca de desactualizado en mapas ocultos, lectura al mostrarse, `recenterOnHead` y conservación del último mapa válido) en `src/map/commit-service.ts` y `src/map/map-panel.ts` (depende de T145)
+- [X] T147 [US8] Implementar el botón "Refrescar" y el comando `gitmap.refresh` en `src/webview/main.ts`, `src/commands/index.ts` y `package.json`
+- [X] T148 [US8] Aplicar `recenterOnHead` conservando el zoom en `src/webview/viewport.ts` y `src/webview/state.ts`
+- [X] T149 [P] [US8] Agregar los textos de esta historia en `package.nls.es.json` y `l10n/bundle.l10n.es.json`
 
 **Checkpoint**: US8 funciona: el mapa se mantiene al día.
 
